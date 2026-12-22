@@ -9,7 +9,9 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { ask, claudeState } from "./claude.js";
 import { readPhoto } from "./brain.js";
 import { letsSearch } from "./showcase.js";
+import { content } from "./words.js";
 import { runSearch } from "../../lib/scan.js";
+import { langOf } from "./language.js";
 
 const SAMPLE = 10;
 const STORE_CHECKS = 8;
@@ -36,7 +38,7 @@ export async function readProducts(store, products) {
   await Promise.all(
     products.map(async (p) => {
       if (store.captions[p.id]) return;
-      const r = await readPhoto({ imageUrl: p.image, title: p.title, hebrew: store.hebrew });
+      const r = await readPhoto({ imageUrl: p.image, title: p.title, hebrew: langOf(store) === "he" });
       if (r?.words?.length) store.captions[p.id] = { caption: r.caption, words: r.words, prompt: r.prompt, at: new Date().toISOString() };
     }),
   );
@@ -46,14 +48,8 @@ const Searches = z.object({
   products: z.array(z.object({ id: z.string(), searches: z.array(z.string()) })),
 });
 
-const WRITE = `For each product of an online store you get: the store's name for it, the start of its description, and what is seen in its photo. Write two searches a shopper might type into the store's search box when looking for something like it, in the store's language.
-
-- Two to four everyday words: the kind of thing, and how it looks (colour, material, pattern, shape, style) as the photo shows it.
-- Do not use any word of the store's name, description or tags, except the word for the kind of thing.
-- Natural grammar: in Hebrew, adjectives agree with the noun in gender and number.
-- No brands, no prices, no sizes.
-
-Answer with one JSON object: {"products": [{"id": "...", "searches": ["...", "..."]}]}`;
+// what Claude is asked to write (pitch/content/agents/shopper-searches.md)
+const WRITE = () => content("agents/shopper-searches.md");
 
 async function shopperSearches(store, products) {
   const list = products.map((p) => ({
@@ -64,8 +60,8 @@ async function shopperSearches(store, products) {
     seen_in_photo: store.captions[p.id].words,
   }));
   const out = await ask({
-    system: WRITE,
-    messages: [{ role: "user", content: `Store language: ${store.hebrew ? "Hebrew" : "English"}\n${JSON.stringify(list)}` }],
+    system: WRITE(),
+    messages: [{ role: "user", content: `Store language: ${langOf(store) === "he" ? "Hebrew" : "English"}\n${JSON.stringify(list)}` }],
     output_config: { effort: "low", format: zodOutputFormat(Searches) },
   });
   return out?.products || [];

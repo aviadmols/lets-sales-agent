@@ -4,21 +4,27 @@
   "params": {
     "screen": "settings"
   },
-  "order": 48,
+  "order": 28,
   "name": "ההגדרות",
   "chip": "הגדרות",
   "shows": "The settings: what appears in the search window and how the assistant talks (photo search, questions in the search box, similar items, add to cart, tone, wishlist, update sign-up).",
   "control": "Full control of each switch and choice.",
   "use_when": "They ask what they control or can turn off.",
-  "next": null,
+  "next": "search.photo",
   "intro": [
     [
-      "ההגדרות: מה מופיע בחיפוש ואיך העוזר מדבר.",
-      "שליטה מלאה: חיפוש לפי תמונה, שאלות, פריטים דומים, טון."
+      "פה קובעים מה מופיע בחיפוש ואיך הוא מדבר עם הקונים.",
+      "חיפוש לפי תמונה, שאלות, מוצרים דומים, הטון. הכל אצלך."
+    ]
+  ],
+  "how": [
+    [
+      "כל מה שחלון החיפוש מציג, ואיך הוא מדבר, נקבע מכאן.",
+      "כל מתג אפשר להדליק או לכבות."
     ]
   ],
   "offer": [
-    "רוצה לראות על מה אתה שולט?",
-    "להראות לך את ההגדרות?"
+    "והכל בשליטה שלך. להראות את ההגדרות?",
+    "רוצה לראות על מה אתה שולט?"
   ]
 }

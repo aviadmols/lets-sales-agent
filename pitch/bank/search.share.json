@@ -1,0 +1,34 @@
+{
+  "id": "search.share",
+  "runs": "search",
+  "params": {
+    "focus": "share"
+  },
+  "order": 13,
+  "name": "שיתוף והעתקת חיפוש",
+  "chip": "שיתוף חיפוש",
+  "shows": "Sharing a search: the shopper copies a link to the results as they are, or sends it on WhatsApp; the link opens the store on that search.",
+  "control": "Nothing to set: every search can be shared.",
+  "use_when": "After saving a search; when they ask about word of mouth, sharing, or shoppers buying for someone else.",
+  "next": "tags",
+  "why": [
+    [
+      "ומי שמקבל את הקישור נוחת בדיוק על אותן תוצאות."
+    ]
+  ],
+  "intro": [
+    [
+      "כל חיפוש אפשר לשלוח: להעתיק קישור, או ישר לוואטסאפ."
+    ]
+  ],
+  "how": [
+    [
+      "כל חיפוש מקבל לינק שפותח את החנות על אותן תוצאות.",
+      "אין מה להגדיר, זה עובד בכל חיפוש."
+    ]
+  ],
+  "offer": [
+    "וקונה שמצא משהו טוב רוצה לשלוח אותו לחבר. להראות איך?",
+    "רוצה לראות איך חיפוש הופך לקישור ששולחים בוואטסאפ?"
+  ]
+}

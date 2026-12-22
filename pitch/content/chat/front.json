@@ -1,0 +1,16 @@
+{
+  "_": "The chat's own words on the page (public/pitch.js, public/modules.js): the bar's rotating placeholders, the buttons' labels for screen readers, the errors, the cards' button, the demo's replay. Sent with /api/hello in the visitor's language (front.<lang>.json over this file).",
+  "phrases": [
+    "תדביקו כתובת של חנות",
+    "מה Let's היה עושה בחנות שלי?",
+    "איך זה מתמודד עם שגיאות כתיב?",
+    "כמה זה עולה?"
+  ],
+  "aria_open": "פתיחה",
+  "aria_message": "הודעה",
+  "aria_send": "שליחה",
+  "aria_close": "סגירה",
+  "demo_failed": "לא הצלחתי להציג את ההדגמה:",
+  "show_cards": "הצגת :n כרטיסים",
+  "replay": "שוב"
+}

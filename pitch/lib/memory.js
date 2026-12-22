@@ -36,6 +36,9 @@ export function lead(visitorId) {
   return d.leads[visitorId];
 }
 
+// a visitor already known, never made here (an id the server never gave stays unknown)
+export const knownLead = (visitorId) => (visitorId ? load().leads[visitorId] || null : null);
+
 export function allLeads() {
   return Object.values(load().leads);
 }

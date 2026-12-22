@@ -1,0 +1,31 @@
+{
+  "id": "rate",
+  "runs": "rate",
+  "order": 36,
+  "name": "איך היה",
+  "chip": "לדרג את החוויה",
+  "shows": "Five stars to rate how the visit was, before the closing offer. 4-5 gets a thanks; 1-3 asks what they didn't like (the negative flow: never agree, thank, we learn every day). The rating is kept on the visitor and shown in the admin panel.",
+  "control": "Nothing to set.",
+  "use_when": "Near the end of the visit, once, before the closing offer. Never again after they rated.",
+  "skip_when": [
+    "rated"
+  ],
+  "next": null,
+  "button": "next",
+  "intro": [
+    [
+      "נשמח לשמוע איך היה לך, כדי שנוכל להשתפר."
+    ]
+  ],
+  "stars_label": [
+    "דירוג החוויה, מכוכב אחד עד חמישה"
+  ],
+  "thanks": [
+    "תודה, זה ממש משמח אותנו.",
+    "תודה רבה, זה עוזר לנו להמשיך."
+  ],
+  "offer": [
+    "לפני שנמשיך, נשמח לשמוע איך היה לך.",
+    "רגע לפני הסוף, איך היה לך עד עכשיו?"
+  ]
+}

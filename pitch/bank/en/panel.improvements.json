@@ -1,0 +1,21 @@
+{
+  "id": "panel.improvements",
+  "name": "The improvements screen",
+  "chip": "Improvements",
+  "intro": [
+    [
+      "This is where Let's collects what's worth fixing: searches with no results, products with little info, questions that keep coming up.",
+      "You decide: approve, dismiss or leave it for later."
+    ]
+  ],
+  "how": [
+    [
+      "Let's suggests what to fix: searches with no result, thin products and repeated questions, each with its reason.",
+      "You approve, postpone or dismiss."
+    ]
+  ],
+  "offer": [
+    "And here it gets interesting: Let's shows you what to fix in the store. Take a look?",
+    "Want to see what Let's would suggest you improve?"
+  ]
+}

@@ -8,21 +8,30 @@ import fs from "node:fs";
 import path from "node:path";
 import { LETS_REPO, LETS_REF } from "../lib/lets.js";
 
-// what the pitch reads from LETS: folders (all files under them) and the Hebrew words of every module
+// what the pitch reads from LETS: folders (all files under them) and the words of every module, Hebrew and English
+// (the demo screens are drawn in the store's language, screen-lang.js)
 const TAKE = [
   "apps/api/app/Modules/Search/resources/search",
+  // Let's Gift's stylesheet: the stage and segmented bar of the chat's steps (lets.js SHARED_FILES /lets/gift.css)
+  "apps/api/public/lets-search/gift/gift.css",
   "apps/api/app/Modules/Admin/resources/css",
   "apps/api/app/Modules/Admin/resources/views",
   "apps/api/app/Modules/Admin/Filament/Merchant/Pages",
   "apps/api/app/Modules/Retrieval/Prompts",
   "apps/api/app/Modules/Assistant/Prompts",
+  // how a product's colours are tagged (lets.js colourVocabulary, colourNamesPrompt)
+  "apps/api/app/Modules/Enrichment/Prompts",
+  "apps/api/app/Modules/Catalog/Enums",
+  "apps/api/app/Modules/Catalog/Support/ColorWords.php",
+  "apps/api/app/Core/Text/HebrewFinals.php",
 ];
-const WORDS = /^apps\/api\/app\/Modules\/[^/]+\/lang\/he\/[^/]+\.php$/;
+const WORDS = /^apps\/api\/app\/Modules\/[^/]+\/lang\/(he|en)\/[^/]+\.php$/;
 
 const out = path.resolve(process.argv[2] || "pitch/vendor/lets");
 const git = (...args) => execFileSync("git", ["-C", LETS_REPO, ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
-const all = git("ls-tree", "-r", "--name-only", LETS_REF, "apps/api/app/Modules").split("\n").filter(Boolean);
+// every folder of TAKE is listed (a file of TAKE lists itself), and the modules for their words
+const all = git("ls-tree", "-r", "--name-only", LETS_REF, "apps/api/app/Modules", ...TAKE).split("\n").filter(Boolean);
 const files = all.filter((f) => WORDS.test(f) || TAKE.some((t) => f === t || f.startsWith(t + "/")));
 
 fs.rmSync(out, { recursive: true, force: true });

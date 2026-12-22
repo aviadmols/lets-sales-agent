@@ -44,7 +44,7 @@
   function totals(t) {
     var box = $("totals");
     box.textContent = "";
-    [["visitors", "t_visitors"], ["returning", "t_returning"], ["talked", "t_talked"], ["withStore", "t_with_store"], ["today", "t_today"]].forEach(function (x) {
+    [["visitors", "t_visitors"], ["returning", "t_returning"], ["talked", "t_talked"], ["withStore", "t_with_store"], ["rated", "t_rated"], ["today", "t_today"]].forEach(function (x) {
       var c = el("div", "ad-total");
       c.append(el("b", null, String(t[x[0]])), el("span", null, w(x[1])));
       box.appendChild(c);
@@ -85,8 +85,12 @@
       meta.appendChild(el("span", "ad-chip", r.storeName || r.store || w("no_store")));
       if (r.visits > 1) meta.appendChild(el("span", "ad-chip ad-chip--back", w("visits_many", { n: r.visits })));
       if (r.link) meta.appendChild(el("span", "ad-chip ad-chip--link", w("filter_link")));
+      // how they rated it (the "rate" module), as stars
+      if (r.rating) { var rt = el("span", "ad-chip ad-chip--rate", r.rating.shown); rt.title = w("rated", { n: r.rating.stars }); meta.appendChild(rt); }
       meta.appendChild(el("span", null, w("seen", { n: r.seen }) + " · " + w("said", { n: r.said })));
       b.append(top, meta);
+      // where the last visit stopped, in a word
+      if (r.stop) b.appendChild(el("span", "ad-row__stop ad-stop--" + r.stop.kind, r.stop.label));
       if (r.lastWords) b.appendChild(el("span", "ad-row__last", r.lastWords));
       b.addEventListener("click", function () { openLead(r.id); });
       li.appendChild(b);
@@ -109,6 +113,7 @@
     var sub = [l.storeName || l.store || w("no_store")];
     if (l.name && l.nameSource) sub.push(w(l.nameSource === "link" ? "name_link" : "name_chat"));
     sub.push(l.visits.filter(function (v) { return v.n; }).length > 1 ? w("visits_many", { n: l.visits.filter(function (v) { return v.n; }).length }) : w("visits_one"));
+    if (l.rating) sub.push(l.rating.shown + " " + w("rated", { n: l.rating.stars }));
     left.appendChild(el("p", null, sub.join(" · ")));
     var seen = el("div", "ad-seen");
     seen.appendChild(el("span", null, w("seen_title")));
@@ -124,12 +129,41 @@
         head.appendChild(el("span", null, when(v.at) + " · " + w(v.how === "link" ? "came_link" : "came_page") + (v.n > 1 ? " · " + w("returned") : "")));
       } else head.appendChild(el("b", null, w("before_visits")));
       sec.appendChild(head);
-      v.messages.forEach(function (m) {
-        var row = el("div", "ad-msg" + (m.role === "me" ? " ad-msg--me" : ""));
+      // what happened, and where and likely why it stopped (rules on the data: lib/admin.js)
+      if (v.summary || v.stop) {
+        var info = el("div", "ad-info");
+        if (v.summary) {
+          var s = el("div", "ad-info__sum");
+          s.append(el("b", null, w("summary_title")), el("span", null, v.summary));
+          info.appendChild(s);
+        }
+        if (v.stop) {
+          var st = el("div", "ad-info__stop ad-stop--" + v.stop.kind);
+          st.append(el("b", null, w("stop_title")), el("strong", null, v.stop.label), el("span", null, v.stop.last));
+          if (v.stop.evidence.length) {
+            var ul = el("ul");
+            v.stop.evidence.forEach(function (x) { ul.appendChild(el("li", null, x)); });
+            st.appendChild(ul);
+          }
+          st.appendChild(el("small", null, w("likely_note")));
+          info.appendChild(st);
+        }
+        sec.appendChild(info);
+      }
+      if (v.n && !v.recorded) sec.appendChild(el("p", "ad-norec", w("no_events")));
+      v.items.forEach(function (m) {
+        if (m.gap) sec.appendChild(el("div", "ad-gap", m.gap));
+        if (m.kind === "event") {
+          var ev = el("div", "ad-ev ad-ev--" + m.tone);
+          ev.append(el("span", null, m.text), el("time", null, when(m.at)));
+          sec.appendChild(ev);
+          return;
+        }
+        var row = el("div", "ad-msg" + (m.kind === "me" ? " ad-msg--me" : ""));
         var bubble = el("div", "ad-msg__b", m.text);
-        var meta = when(m.at) + (m.role !== "me" && m.by ? " · " + w(m.by === "claude" ? "by_claude" : "by_rules") : "");
+        var meta = when(m.at) + (m.kind !== "me" && m.by ? " · " + w(m.by === "claude" ? "by_claude" : "by_rules") : "");
         bubble.appendChild(el("span", "ad-msg__t", meta));
-        if (m.module && m.kind === "module") bubble.appendChild(el("span", "ad-msg__mod", w("module", { name: m.module })));
+        if (m.module && m.mkind === "module") bubble.appendChild(el("span", "ad-msg__mod", w("module", { name: m.module })));
         row.appendChild(bubble);
         sec.appendChild(row);
       });

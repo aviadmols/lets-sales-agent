@@ -16,11 +16,13 @@ function rng(seed) {
   return () => ((x = (x * 1103515245 + 12345) >>> 0) / 2 ** 32);
 }
 
-export const money = (n) => "₪" + Math.round(n || 0).toLocaleString("en-US");
+import { money as price } from "../language.js";
+export const money = (n) => price(n || 0); // the store's currency (language.js)
 export const pic = (src, w = 240) => (src ? src + (src.includes("?") ? "&" : "?") + "width=" + w : null);
 const W = (key, params) => w("model", key, params);
-const DAYS = [0, 1, 2, 3, 4, 5, 6].map((i) => W(`day_${i}`));
-const SHORT = [0, 1, 2, 3, 4, 5, 6].map((i) => W(`short_${i}`));
+// the days' names in the screen's language (content/panel/model*.json), read when a panel is drawn
+const DAY = (i) => W(`day_${i}`);
+const SHORT = (i) => W(`short_${i}`);
 const dateOf = (d) => `${d.getDate()}.${d.getMonth() + 1}`;
 
 export function panelModel(store, { owner, pages = [], hour } = {}) {
@@ -100,8 +102,8 @@ export function panelModel(store, { owner, pages = [], hour } = {}) {
       asked,
       foundPct,
       change: { revenue: int(8, 34), adds: int(4, 22), orders: int(3, 18) },
-      week: week.map((w) => ({ label: SHORT[w.day.getDay()], searches: w.searches, best: w === best })),
-      bestDay: DAYS[best.day.getDay()],
+      week: week.map((w) => ({ label: SHORT(w.day.getDay()), searches: w.searches, best: w === best })),
+      bestDay: DAY(best.day.getDay()),
       bestQuery: top[0]?.query || "",
       top,
       fixes: fixes.slice(0, 3),

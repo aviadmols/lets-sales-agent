@@ -1,8 +1,10 @@
-// The words of Let's merchant panel, read from its own language files (Laravel's lang/he/*.php, PHP arrays)
-// through lets.js: the panel demo says exactly what the panel says, and follows it when it changes.
+// The words of Let's merchant panel, read from its own language files (Laravel's lang/<lang>/*.php, PHP arrays)
+// through lets.js: the panel demo says exactly what the panel says, and follows it when it changes. In the screen's
+// language (language.js: the store's, he or en); a file that language lacks is read in Hebrew.
 // t("admin::today.hero.label", { period: "השבוע" }) as Laravel's __(); tc() as trans_choice().
 
 import { letsFile } from "./lets.js";
+import { screenLang } from "./language.js";
 
 const MODULES = "apps/api/app/Modules";
 
@@ -73,15 +75,19 @@ export function phpArray(src) {
 
 const files = new Map();
 function file(ns, name) {
-  const key = `${ns}/${name}`;
+  const lang = screenLang();
+  const key = `${lang}/${ns}/${name}`;
   if (!files.has(key)) {
     // a module's slug is its folder in snake case (search_subscriptions → SearchSubscriptions)
     const folder = ns.split("_").map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join("");
     let data = {};
-    try {
-      data = phpArray(letsFile(`${MODULES}/${folder}/lang/he/${name}.php`));
-    } catch {
-      /* a missing file leaves its keys as they are, as Laravel does */
+    for (const l of [...new Set([lang, "he"])]) {
+      try {
+        data = phpArray(letsFile(`${MODULES}/${folder}/lang/${l}/${name}.php`));
+        break;
+      } catch {
+        /* a missing file leaves its keys as they are, as Laravel does */
+      }
     }
     files.set(key, data);
   }

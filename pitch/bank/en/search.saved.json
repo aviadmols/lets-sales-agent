@@ -1,0 +1,21 @@
+{
+  "id": "search.saved",
+  "name": "Wishlist",
+  "chip": "Wishlist",
+  "intro": [
+    [
+      "Someone still deciding saves the product with a heart.",
+      "When they come back, it's waiting for them in their saved items:"
+    ]
+  ],
+  "how": [
+    [
+      "The shopper saves products with the heart, and they wait in the Saved tab with a buy button.",
+      "You see what was saved in the dashboard, and turn it on or off in the settings."
+    ]
+  ],
+  "offer": [
+    "Want to see how a shopper saves a product for later?",
+    "Want me to show you the wishlist?"
+  ]
+}

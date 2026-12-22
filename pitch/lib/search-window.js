@@ -3,8 +3,8 @@
 // values, and each product's value codes, a code being facet * 1000 + value). Public data only: types or
 // categories, brands, tags, price, stock, sale. The window's words, icons and facet names are LETS's own (drawerKit).
 
-import fs from "node:fs";
 import { drawerKit } from "./lets.js";
+import { screenContent, screenMeta, langOf } from "./language.js";
 import { letsSearch } from "./showcase.js";
 import { money } from "./cards.js";
 import { sampleProducts } from "./semantic.js";
@@ -26,12 +26,13 @@ const PHOTO_SHOWN = 6;
 // (the same reading as the store cards' humanTag in cards.js)
 const humanTag = (t) => t.length <= 24 && !/[_:=]|^\d+$/.test(t);
 
-// The demo's own words, beside the window's (LETS's): content/search-window.json, flat keys, :param placeholders. Read
-// on each window, so a change to the file shows on the next one.
-const CONTENT = new URL("../content/search-window.json", import.meta.url);
-const ownWords = () => JSON.parse(fs.readFileSync(CONTENT, "utf8"));
+// The demo's own words, beside the window's (LETS's): content/search-window.json, flat keys, :param placeholders, in
+// the screen's language (search-window.<lang>.json over it, language.js).
+const ownWords = () => screenContent("search-window.json");
 
-export function searchWindow(store, query) {
+// extra (optional): one more filter, read elsewhere: { k, l, v: [{ l, k, h }], of: (product) => its values' l }
+// (the colour filter of the colors demo, lib/tags.js)
+export function searchWindow(store, query, extra = null) {
   const { words, sprite, icons, facetNames } = drawerKit();
   const byId = new Map(store.products.map((p) => [p.id, p]));
   const lets = letsSearch(store, query, ALL);
@@ -60,6 +61,14 @@ export function searchWindow(store, query) {
     [add("brand", brands), brandOf],
     [add("tag", tags), tagsOf],
   ].filter(([g]) => g !== null);
+  if (extra) {
+    const held = new Set(found.flatMap(extra.of));
+    const v = extra.v.filter((x) => held.has(x.l));
+    if (v.length >= 2) {
+      facets.push({ k: extra.k, l: extra.l, v });
+      groups.push([facets.length - 1, extra.of]);
+    }
+  }
 
   const codesOf = (p) => groups.flatMap(([g, of]) => of(p).map((l) => facets[g].v.findIndex((v) => v.l === l)).filter((i) => i >= 0).map((i) => g * 1000 + i));
   const lean = (p) => ({ price: p.price, out: !p.inStock, sale: p.onSale, f: codesOf(p) });
@@ -76,12 +85,17 @@ export function searchWindow(store, query) {
     sprite,
     icons,
     store: store.name,
+    home: store.origin ? store.origin + "/" : null,
     // the photos the store already has a reading of first: those work in one tap even before Claude is connected
     photos: [...sampleProducts(store, PHOTO_OFFERS * 3)].sort((a, b) => !store.captions?.[a.id] - !store.captions?.[b.id]).slice(0, PHOTO_OFFERS).map((p) => ({ id: p.id, img: p.image, title: p.title })),
     photoMaxMb: PHOTO_MAX_MB,
     oos: soldOutPick(store, found),
+    // drawn in the store's language, as LETS draws its drawer for it (lang and dir on the window's root)
+    ...screenMeta(),
     lines: ownWords(),
-    words: pick("placeholder", "photo", "filter", "sort", "sortRel", "sortAsc", "sortDesc", "inStock", "onSale", "productsCount", "oneProduct", "activeFilters", "removeFilter", "clearFilters", "clearAll", "showN", "noFilterMatch", "similar", "similarInStock", "add", "outBadge", "onSaleBadge", "showAll", "close", "saveBtn",
+    words: pick("placeholder", "photo", "filter", "sort", "sortRel", "sortAsc", "sortDesc", "inStock", "onSale", "productsCount", "oneProduct", "activeFilters", "removeFilter", "clearFilters", "clearAll", "showN", "noFilterMatch", "similar", "similarInStock", "add", "outBadge", "onSaleBadge", "showAll", "close", "saveBtn", "more", "powered", "privacyFoot",
+      // add to cart as the drawer's demo does it, and sharing the search (its menu)
+      "added", "demoAdded", "shareSearch", "shareHelp", "shareCopied", "shareText", "aiCopy", "copyLink", "shareWa",
       // the saved list (the heart) and "Notify me" (search subscriptions)
       "saved", "searchTab", "saveThis", "savedProducts", "savedEmptyT", "savedEmpty", "remove", "outStock",
       "subTitle", "subLine", "subBtn", "subClose", "subFormTitle", "subFormLine", "subEmail", "subConsent", "subSubmit", "subFine", "subSentTitle", "subSentTo", "subSentThen", "subNotGot", "subChange", "subErrEmail",
@@ -93,14 +107,27 @@ export function searchWindow(store, query) {
   };
 }
 
+// A row of the store's products as the drawer's cards (public/modules.js M.rail): each product as the window shows it,
+// the drawer's own words for its badges, its icons, in the store's language. One row for every demo that shows
+// products side by side (the store as read, a search's results, a sold-out product's like in stock).
+export function railOf(products) {
+  const { words, sprite } = drawerKit();
+  return {
+    items: products.filter((p) => p?.image).map(shown),
+    words: { outBadge: words.outBadge, onSaleBadge: words.onSaleBadge },
+    sprite,
+    ...screenMeta(),
+  };
+}
+
 // The product the demo shows sold out: one the store really has out of stock (of this search first). A store with all
 // in stock gets one of its products as an example, and says so (example: true).
-function soldOutPick(store, found) {
+export function soldOutPick(store, found) {
   const out = (p) => !p.inStock && p.image;
   const p = found.find(out) || store.products.find(out);
-  if (p) return { id: p.id, title: p.title, example: false };
+  if (p) return { ...shown(p), example: false };
   const any = found.find((x) => x.image) || store.products.find((x) => x.image);
-  return any ? { id: any.id, title: any.title, example: true } : null;
+  return any ? { ...shown(any), out: true, example: true } : null;
 }
 
 // Its like in stock, as the drawer's "similar in stock" shows them: by its name first, then its kind, never itself,
@@ -133,13 +160,13 @@ export async function photoSearch(store, { productId, image, type }) {
   if (productId != null) {
     of = store.products.find((p) => String(p.id) === String(productId) && p.image);
     if (!of) return { error: "no_product" };
-    reading = store.captions?.[of.id] || (await readPhoto({ imageUrl: of.image, title: of.title, hebrew: store.hebrew }));
+    reading = store.captions?.[of.id] || (await readPhoto({ imageUrl: of.image, title: of.title, hebrew: langOf(store) === "he" }));
   } else {
     if (!PHOTO_TYPES.includes(type)) return { error: "type" };
     const data = String(image || "").replace(/^data:[^,]*,/, "");
     if (!data) return { error: "type" };
     if (data.length * 0.75 > PHOTO_MAX_MB * 1024 * 1024) return { error: "big" };
-    reading = await readPhoto({ image: { data, mediaType: type }, hebrew: store.hebrew });
+    reading = await readPhoto({ image: { data, mediaType: type }, hebrew: langOf(store) === "he" });
   }
   if (!reading?.words?.length) return claudeState().on ? { unclear: true } : { off: true };
   const words = reading.words.slice(0, 5);

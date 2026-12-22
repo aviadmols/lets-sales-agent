@@ -1,0 +1,17 @@
+{
+  "_": "The store cards the chat shows after reading a store (lib/cards.js storeCards) and the badge on a product card. In the chat's language: cards.<lang>.json over this file (language.js).",
+  "products_read": "מוצרים קראתי מהחנות",
+  "products_in_store": "מוצרים בחנות",
+  "products_n": ":n מוצרים",
+  "on_sale": "במבצע",
+  "on_sale_now": "במבצע עכשיו",
+  "thin_n": ":n כאלה",
+  "thin_label": "כמעט בלי תיאור",
+  "thin_text": "Let's קורא את התמונה, אז גם מוצר כזה נמצא בחיפוש.",
+  "out": "אזל",
+  "out_now": "לא במלאי כרגע",
+  "median": "המחיר החציוני",
+  "price_range": "טווח מחירים",
+  "search_today": "החיפוש באתר היום",
+  "search_today_name": "החיפוש היום"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "us",
+  "name": "Who we are",
+  "chip": "Who are you?",
+  "intro": [
+    [
+      "We're two, Tomer and Aviad, the founders of Let's.",
+      "We're here with you, so the store can be the best it can be:"
+    ],
+    [
+      "Nice to meet you: Tomer and Aviad, behind Let's.",
+      "We're here with you, so the store can be the best it can be:"
+    ]
+  ],
+  "how": [
+    [
+      "We're two founders who have been building online stores for 12 years.",
+      "You talk to us directly."
+    ]
+  ],
+  "offer": [
+    "Want to meet the people behind Let's?",
+    "Want me to show you who we are?"
+  ]
+}

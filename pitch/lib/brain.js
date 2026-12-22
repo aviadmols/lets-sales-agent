@@ -1,5 +1,5 @@
-// What the chat says, and how it decides what to show. The words are in pitch/content (voice.json, agent.md,
-// intents.json); the modules it can show are the bank (pitch/bank, lib/bank.js). Openings and the guided flow
+// What the chat says, and how it decides what to show. The words are in pitch/content (chat/voice.json, agents/sales.md,
+// chat/intents.json, knowledge/); the modules it can show are the bank (pitch/bank, lib/bank.js). Openings and the guided flow
 // never wait for a model; free text goes to Claude when it is reachable, and to the intents when it is not.
 // What the chat knows about Let's comes from bylets.com (site.js), read live.
 
@@ -8,14 +8,17 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { ask, claudeState } from "./claude.js";
 import { captionPrompt } from "./lets.js";
 import { faqAnswer } from "./site.js";
+import { memoryForAgent, memoryOf } from "./recall.js";
 import { content, entry, fill, line, lines, pick, variants, fillLines } from "./words.js";
-import { BANK, FLOW, ORDER, moduleOf, seenOf, chipsFor, forAgent } from "./bank.js";
+import { BANK, FLOW, ORDER, moduleOf, seenOf, chipsFor, forAgent, skipped } from "./bank.js";
 
 export { claudeState, chipsFor };
 
 // Our own demo store (demo.bylets.com), for a visitor with no store of their own.
-export const DEMO_STORE = process.env.LETS_DEMO_STORE || "https://demo.bylets.com";
-export const isDemoStore = (store) => !!store && store.domain === new URL(DEMO_STORE).hostname.replace(/^www\./, "");
+// our demo store (lib/demo-store.js, shared with the bank)
+export { DEMO_STORE, isDemoStore } from "./demo-store.js";
+import { DEMO_STORE, isDemoStore } from "./demo-store.js";
+import { chatLang, chatContent } from "./language.js";
 
 // The greeting by the visitor's own clock and day (sent by the page), as a person would say it.
 function greetingOf(when = {}) {
@@ -48,19 +51,43 @@ export function opening(l, store, how, when) {
   if (how === "link" && l.visits.length <= 1) {
     out = fresh(l, variants(store ? "opening.link_store" : "opening.link_nostore").map((v) => fillLines(v, p)));
   } else if (how !== "new" && l.visits.length > 1) {
+    // A returning visitor: the time's greeting, then what is left to see (a few by name) and "נמשיך?", or, when they
+    // saw most of it, an offer to go over a few things together (voice.json opening.revisit, as chips).
     const away = daysSince(l.visits.at(-2)?.at) >= 2;
-    const seen = seenOf(l);
-    const left = ORDER.find((m) => !seen.has(m));
-    const q = { ...p, module: left ? BANK[left].name : "" };
-    const hi = l.name ? [...all("opening.back_hi_named", q), ...(away ? all("opening.back_hi_named_away", q) : [])] : [...all("opening.back_hi", q), ...(away ? all("opening.back_hi_away", q) : [])];
-    const next = store
-      ? [line(left ? "opening.back_resume" : "opening.back_resume_done", q), line("opening.back_more", q), line(left ? "opening.back_store_left" : "opening.back_store_done", q)]
-      : all("opening.back_nostore", q);
-    out = fresh(l, hi.flatMap((a) => next.map((b) => [a, b])));
+    const hi = all(l.name ? (away ? "opening.back_hi_named_away" : "opening.back_hi_named") : away ? "opening.back_hi_away" : "opening.back_hi", p);
+    if (!store) out = fresh(l, hi.flatMap((a) => all("opening.back_nostore", p).map((c) => [a, c])));
+    else {
+      const left = unseenOf(l, store);
+      if (seenMost(l, store)) {
+        out = fresh(l, hi.flatMap((a) => all("opening.back_most", p).map((c) => [a, c])));
+        return { lines: out, chips: revisitChips(l), most: true };
+      }
+      const names = left.slice(0, 3).map((id) => moduleOf(id).name);
+      const list = names.length > 1 ? names.slice(0, -1).join(", ") + " " + line("opening.and") + names.at(-1) : names[0] || "";
+      out = fresh(l, hi.flatMap((a) => all("opening.back_left", { ...p, list }).map((c) => [a, c])));
+    }
   } else {
     out = fresh(l, variants("opening.new").map((v) => fillLines(v, p)));
   }
-  return { lines: out, chips: chipsFor(l, store) };
+  // the greeting asks to go on: its first chip is the yes to it ("כן, נמשיך"), then the rest
+  const yes = store && l.next ? [{ id: l.next, label: line(how === "back" ? "flow.continue" : "flow.yes") }] : [];
+  return { lines: out, chips: [...yes, ...chipsFor(l, store).filter((c) => c.id !== l.next)].slice(0, FLOW.options) };
+}
+
+// what a returning visitor still hasn't seen, and whether they saw most of it
+const unseenOf = (l, store) => ORDER.filter((m) => m !== "store" && !seenOf(l).has(m) && !skipped(m, store, l));
+const MOST_SEEN = 0.6;
+function seenMost(l, store) {
+  const all = ORDER.filter((m) => m !== "store" && !skipped(m, store, l));
+  const left = unseenOf(l, store).length;
+  return !left || (all.length - left) / all.length >= MOST_SEEN;
+}
+// the chips that go over a few things again (voice.json opening.revisit): a module, an owner's question, our demo store
+function revisitChips(l) {
+  const ask = entry("ask");
+  return entry("opening.revisit")
+    .map((r) => (r.ask ? ask[r.ask] : r.demo ? (memoryOf(l).onDemo ? null : { url: DEMO_STORE, label: r.label }) : BANK[r.id] ? { id: r.id, label: r.label } : null))
+    .filter(Boolean);
 }
 
 // A good word about the store, from what was read in it, never a general compliment: each line is true of
@@ -94,7 +121,8 @@ export function storeIntro(store) {
   const count = n ? line(store.countIsMinimum ? "store.count_more" : "store.count", { n: n.toLocaleString("he-IL") }) : line("store.unreadable");
   const p = { store: store.name, count };
   if (isDemoStore(store)) return lines("store.demo", p);
-  const good = praise(store);
+  // what makes the store itself, from its About page (lib/about.js), before what the catalogue shows
+  const good = store.about?.unique || praise(store);
   const read = line("store.read", p);
   return good ? [good, read] : [read];
 }
@@ -103,8 +131,13 @@ export function searchIntro(showcase, store, query) {
   if (showcase?.kind === "semantic") return lines("search.semantic", { query: showcase.query });
   if (showcase) {
     const theirs = showcase.store.status === "zero" ? line("search.theirs_zero") : showcase.store.count != null ? line("search.theirs_count", { count: showcase.store.count }) : line("search.theirs_some");
-    return lines("search.showcase", { query: showcase.query, kind: showcase.kind, theirs });
+    // how the query was typed, said the way a person says it (voice.json search.how, one per kind of showcase)
+    const how = entry("search.how")[showcase.kind];
+    const said = how ? fill(Array.isArray(how) ? pick(how) : how, { query: showcase.query, base: showcase.base || "" }) : line("search.typed_plain", { query: showcase.query });
+    return lines("search.showcase", { how: said, theirs });
   }
+  // our demo store already runs Let's: it is ours, not a customer of theirs
+  if (isDemoStore(store)) return lines("search.demo", { query, store: store.name });
   if (/let.?s/i.test(store?.searchApp || "")) return lines("search.already_lets", { query });
   return lines("search.typed", { query });
 }
@@ -121,25 +154,31 @@ export function scanIntro(p, reading) {
 
 // The free-text turn: Claude picks what to say and which module of the bank to show.
 const Turn = z.object({
-  reply: z.string().describe("Hebrew, 1-3 short lines, WhatsApp register"),
+  reply: z.string().describe("In the chat's language (facts.chat_language), 1-3 short lines, WhatsApp register"),
   show: z.enum([...Object.keys(BANK), "none"]),
+  offers: z.enum([...Object.keys(BANK), "yes_no", "none"]).describe("When the reply ends by offering something (\"רוצה להכיר את מי שעומד מאחורי Let's?\"): the module it offers to show, or yes_no for a yes/no question about anything else; none when the reply asks nothing or asks an open question (\"מה לא אהבת?\"). The first chip under the reply is then the yes to it"),
   search_query: z.string().nullable().describe("When show is search and the visitor named something to search"),
   visitor_name: z.string().nullable().describe("The visitor's first name, only if they said it in this message"),
   store_url: z.string().nullable().describe("A store address the visitor gave in this message"),
+  remember: z.array(z.string()).describe("New things worth remembering about this visitor for the rest of the conversation and their next visits (their business, role, what they care about or worry about, what they said no to). Short notes, only new ones; [] when none"),
 });
 
 export async function freeTurn({ l, store, showcases, text, site }) {
   const facts = {
     about_lets: site?.about || "",
-    from_the_founder: content("facts.md"),
+    from_the_founder: content("knowledge/facts.md"),
+    about_us: content("knowledge/us.md"),
     demo_store: DEMO_STORE,
+    links: content("knowledge/links.json"),
     modules: forAgent(),
-    call_after: FLOW.call_after,
     visitor_name: l.name,
     visits: l.visits.length,
     previous_visit: l.visits.at(-2)?.at || null,
+    memory: memoryForAgent(l),
+    // the language the chat speaks with this visitor (language.js): every reply in it, whatever the facts are written in
+    chat_language: chatLang() === "en" ? "English" : "Hebrew",
     store: store
-      ? { name: store.name, platform: store.platform, products_read: store.productCount, current_search_app: store.searchApp, hebrew: store.hebrew }
+      ? { name: store.name, is_our_demo_store: isDemoStore(store), about_page: store.about?.url ? { url: store.about.url, unique: store.about.unique, points: store.about.points } : null, platform: store.platform, products_read: store.productCount, current_search_app: store.searchApp, hebrew: store.hebrew }
       : null,
     measured_searches: (showcases || []).map((s) => ({ query: s.query, their_results: s.store.count, lets_results: s.lets.count })),
     already_shown: [...seenOf(l)],
@@ -147,7 +186,7 @@ export async function freeTurn({ l, store, showcases, text, site }) {
     recent: l.messages.slice(-12).map((m) => `${m.role === "me" ? "them" : "you"}: ${m.text}`),
   };
   const out = await ask({
-    system: content("agent.md"),
+    system: content("agents/sales.md"),
     messages: [{ role: "user", content: `Facts:\n${JSON.stringify(facts, null, 1)}\n\nTheir new message:\n${text}` }],
     output_config: { effort: "low", format: zodOutputFormat(Turn) },
   });
@@ -157,17 +196,22 @@ export async function freeTurn({ l, store, showcases, text, site }) {
 // the first sentence or two of a site answer, short enough for a chat line
 const brief = (s) => (s.match(/[^.!?]+[.!?]/g) || [s]).slice(0, 2).join(" ").trim();
 
-// Without Claude: the intents (pitch/content/intents.json), first match wins, and bylets.com's own answers.
+// Without Claude: the intents (pitch/content/chat/intents.json), first match wins, and bylets.com's own answers.
 function rules(text, l, store, site) {
   const t = text.trim();
-  const I = content("intents.json");
+  // the intents in the chat's language (chat/intents.<lang>.json over intents.json)
+  const I = chatContent("chat/intents.json");
   const url = t.match(/(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?/i)?.[0] || null;
   const name = t.match(new RegExp(I.name, "i"))?.[1] || null;
-  const base = { search_query: null, visitor_name: name, store_url: url, show: "none" };
+  const base = { search_query: null, visitor_name: name, store_url: url, show: "none", offers: "none" };
   const said = new Set(l.messages.filter((m) => m.role === "bot").map((m) => m.text));
   const once = (options) => options.find((o) => !said.has(o)) ?? options.at(-1);
 
   if (url) return { ...base, reply: once(I.url_reply) };
+  // the answer to "מה לא אהבת?": thanks, and that we learn every day (intents.json, negative.then)
+  const neg = I.rules.find((r) => r.id === "negative");
+  const lastBot = l.messages.filter((m) => m.role === "bot").at(-1)?.text;
+  if (neg?.then && neg.reply.includes(lastBot) && !new RegExp(neg.match, "i").test(t)) return { ...base, reply: once(neg.then) };
   for (const r of I.rules) {
     if (r.when === "store" && !store) continue;
     if (r.when === "no_store" && store) continue;
@@ -190,6 +234,7 @@ function rules(text, l, store, site) {
   }
   return { ...base, reply: "" };
 }
+
 
 const Caption = z.object({
   caption: z.string(),

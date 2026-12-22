@@ -1,10 +1,11 @@
-// The chat's words live in pitch/content (never in the code): voice.json for its lines, agent.md for the agent's
+// The chat's words live in pitch/content (never in the code), mapped in pitch/content/README.md: chat/voice.json for its lines, agents/ for the agents'
 // instructions, intents.json for the rules without a model. A key holds one text or a list of variants; a variant
 // may be a list of lines. :name placeholders are filled from params.
 
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { chatContent } from "./language.js";
 
 export const CONTENT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../content");
 const loaded = new Map();
@@ -19,9 +20,10 @@ export function content(file) {
 export const pick = (list) => list[Math.floor(Math.random() * list.length)];
 export const fill = (s, params = {}) => String(s).replace(/:([a-z_]+)/g, (m, k) => (k in params && params[k] != null ? String(params[k]) : m));
 
+// the chat's lines in the visitor's language (language.js: chat/voice.<lang>.json over voice.json)
 function at(key) {
-  const v = key.split(".").reduce((o, k) => o?.[k], content("voice.json"));
-  if (v == null) throw new Error(`no words for "${key}" in pitch/content/voice.json`);
+  const v = key.split(".").reduce((o, k) => o?.[k], chatContent("chat/voice.json"));
+  if (v == null) throw new Error(`no words for "${key}" in pitch/content/chat/voice.json`);
   return v;
 }
 // every variant of a key, each as lines, unfilled

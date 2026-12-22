@@ -1,0 +1,20 @@
+{
+  "source_catalogue": "From the store scan",
+  "viewed_title": "Viewed a lot, not added to cart",
+  "viewed_note": "Most viewed :period, with almost no adds to cart",
+  "viewed_adds": ":n adds to cart",
+  "viewed_adds_one": "One add to cart",
+  "viewed_adds_none": "No adds to cart",
+  "viewed_added": ":pct% added",
+  "why_price": "Pricier than usual for :kind",
+  "why_text": "Short description",
+  "notice_viewed_title": ":n products are viewed a lot and not added to cart.",
+  "notice_viewed_body": "Worth checking their price, photos and description. The full list is below.",
+  "notice_viewed_go": "See the products",
+  "notice_thin_title": ":n products have almost no description.",
+  "notice_thin_body": "Let’s reads their photos and fills in what's missing, so they're found by words the description doesn't say.",
+  "notice_thin_go": "To the store's knowledge",
+  "notice_stock_title": ":n products are out of stock.",
+  "notice_noimage_title": ":n products have no photo.",
+  "notice_noimage_body": "They show up in search results without a photo. Worth adding at least one."
+}

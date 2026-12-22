@@ -1,0 +1,104 @@
+{
+  "_": "English words for site-modules.json, laid over it when the chat is in English. Lists (steps, ticks, people, none...) replace the Hebrew ones whole. Keep it true: what is promised here is in pitch/content/knowledge/us.md.",
+  "found": {
+    "title": "We searched your store like shoppers do.",
+    "lede": "Checked on your live store, :date.",
+    "theirs_zero": "Your search: no results",
+    "lets_found": "Let's: :count",
+    "none": [
+      "I haven't finished checking searches on your store yet.",
+      "Give me a moment and we'll come back to it."
+    ],
+    "verdict": {
+      "מקלדת באנגלית": {
+        "title": "Wrong keyboard layout",
+        "text": "A shopper who typed \":base\" on the wrong keyboard layout got 0 results. Let's understands it's \":base\"."
+      },
+      "שגיאת הקלדה": {
+        "title": "One typo",
+        "text": "One letter in the wrong place, and the search found nothing. Let's finds \":base\"."
+      },
+      "יחיד במקום רבים": {
+        "title": "Singular, not plural",
+        "text": "\":query\" instead of \":base\", and the search found nothing."
+      },
+      "רבים במקום יחיד": {
+        "title": "Plural, not singular",
+        "text": "\":query\" instead of \":base\", and the search found nothing."
+      },
+      "עם ה' הידיעה": {
+        "title": "One extra letter",
+        "text": "\":query\" with a different word form, and the search didn't find \":base\"."
+      },
+      "semantic": {
+        "title": "Described in a shopper's words",
+        "text": "A shopper describes what they see, not the product's name, and the search found nothing. Let's finds it by what's in the photo."
+      },
+      "other": {
+        "title": "0 results",
+        "text": "The search found nothing, and Let's did."
+      }
+    },
+    "none_done": [
+      "I checked a few searches on your store, typed the way shoppers type, and your search returned results for all of them."
+    ]
+  },
+  "together": {
+    "title": "Let's work on it together.",
+    "lede": "You keep doing what you're good at. We make sure people find it.",
+    "steps": [
+      {
+        "title": "We set it up",
+        "text": "An app that opens from the search field you already have. Your theme stays as it is."
+      },
+      {
+        "title": "We run it together",
+        "text": "Every week we send you a short report: what shoppers searched for and didn't find. We go over it together, and fix it."
+      },
+      {
+        "title": "You get the findings",
+        "text": "Each report shows what people want and can't find on your store yet. Useful for whoever decides what :store sells next."
+      }
+    ],
+    "offer_title": "What every store gets from us",
+    "ticks": [
+      {
+        "b": "Both founders work on your store, personally.",
+        "text": ""
+      },
+      {
+        "b": "Your own searches, live.",
+        "text": "Before you decide anything, you see your own searches running on your real catalog."
+      },
+      {
+        "b": "A weekly report.",
+        "text": "Everything shoppers searched for in one place, and what to fix in the products so they find them."
+      },
+      {
+        "b": "A pilot on us.",
+        "text": "No cost and no commitment, while we prove it."
+      },
+      {
+        "b": "Easy to undo.",
+        "text": "Remove the app, and the store is exactly as it was."
+      }
+    ]
+  },
+  "us": {
+    "title": "Who we are.",
+    "people": [
+      {
+        "name": "Tomer Ronen",
+        "role": "Front-end and UX",
+        "photo": "https://bylets.com/wp-content/themes/lets/assets/img/authors/tomer.jpg"
+      },
+      {
+        "name": "Aviad Molshazki",
+        "role": "Back-end, AI and systems",
+        "photo": "https://bylets.com/wp-content/themes/lets/assets/img/authors/aviad.jpg"
+      }
+    ],
+    "story_b": "12 years of designing and building online stores,",
+    "story": "on Shopify since its very early versions. For brands around the world, from a store that sells a single book to catalogs of more than 20,000 products. We know a store from the inside."
+  }
+}

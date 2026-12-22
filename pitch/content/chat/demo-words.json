@@ -1,0 +1,21 @@
+{
+  "_": "On our demo store (a visitor with no site, or one who asked for the demo), the chat's fixed lines speak of the store as ours, not theirs: each phrase on the left is said as the one on the right. :store is the demo store's name. Longest phrases are replaced first. Claude's own replies know it from the memory (lib/recall.js).",
+  "replace": {
+    "המוצרים שלך": "המוצרים של :store",
+    "המוצרים שלכם": "המוצרים של :store",
+    "החנות שלך": ":store",
+    "החנות שלכם": ":store",
+    "הקטלוג שלך": "הקטלוג של :store",
+    "בחיפוש שלכם": "בחיפוש של :store",
+    "החיפוש שלכם": "החיפוש של :store",
+    "דף מוצר שלך": "דף מוצר של :store",
+    "בדף מוצר אצלך": "בדף מוצר ב-:store",
+    "התמונות שלכם": "התמונות של :store",
+    "העמוד שלכם": "העמוד של :store",
+    "העמודים שלכם": "העמודים של :store",
+    "הצוות שלכם": "הצוות של החנות",
+    "כמה מכרת": "כמה :store מכרה",
+    "אצלכם": "ב-:store",
+    "אצלך": "ב-:store"
+  }
+}

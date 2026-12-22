@@ -1,0 +1,21 @@
+{
+  "id": "search.oos",
+  "name": "Out of stock, and similar products",
+  "chip": "What if something's sold out?",
+  "intro": [
+    [
+      "When something sells out, the shopper isn't left on an empty page.",
+      "Under the button, Let's offers similar products that are in stock:"
+    ]
+  ],
+  "how": [
+    [
+      "It runs by itself from the store's stock.",
+      "When something sells out, Let's finds similar products and shows only what's in stock."
+    ]
+  ],
+  "offer": [
+    "And what happens when something sells out? Let's doesn't let the shopper walk away. Show you?",
+    "Want to see what the shopper sees when something's sold out?"
+  ]
+}

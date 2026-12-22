@@ -1,0 +1,26 @@
+{
+  "id": "panel.home",
+  "name": "Your dashboard",
+  "chip": "What do I see in the dashboard?",
+  "intro": [
+    [
+      "This is what you see when you log in: what you sold through search this week, and what's waiting for your OK.",
+      "The numbers are examples, the products are yours."
+    ]
+  ],
+  "how": [
+    [
+      "The dashboard shows what came through search and what waits for your approval.",
+      "Each fix is approved or postponed with one tap."
+    ]
+  ],
+  "offer": [
+    "What shoppers get is nice, but your dashboard is what changes the game. Show you?",
+    "So far you've seen what the shopper sees. Want to see what you see?"
+  ],
+  "why": [
+    [
+      "Everything shoppers do in the search lands here."
+    ]
+  ]
+}

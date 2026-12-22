@@ -1,0 +1,37 @@
+{
+  "id": "panel.insights",
+  "name": "Insights and recommendations",
+  "chip": "Insights",
+  "intro": [
+    [
+      "Here you see which products get lots of views and few add-to-carts, and what Let's suggests doing.",
+      "Every recommendation turns into an improvement in one click."
+    ]
+  ],
+  "how": [
+    [
+      "The recommendations come from what shoppers do in the store: what they viewed, what they added to the cart and what not."
+    ]
+  ],
+  "offer": [
+    "Want to see which products get lots of views and few add-to-carts?",
+    "Want to see where the money gets stuck?"
+  ],
+  "ask": {
+    "question": [
+      "Quick question: do you know which product most shoppers viewed and didn't add to cart?",
+      "Do you know which of your products gets viewed the most and not bought?"
+    ],
+    "no": "No, show me",
+    "knew": {
+      "label": "Yes, I know",
+      "say": "Yes, I know"
+    },
+    "answer": [
+      [
+        "In Let's it's one screen: the products that get viewed a lot and don't make it to the cart, and what you can do about them.",
+        "The numbers are examples, the products are yours:"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "answers",
+  "name": "Answering a shopper about returns",
+  "chip": "What does it tell shoppers?",
+  "offer": [
+    "Shoppers ask questions too. Want to see what Let's answers about returns, from your own page?",
+    "Want to see what Let's tells a shopper who asks about returns?"
+  ],
+  "how": [
+    [
+      "Let's answers only from what your pages and policies say, and shows where from.",
+      "When there's no answer it doesn't make one up, and you add knowledge in the knowledge screen."
+    ]
+  ]
+}

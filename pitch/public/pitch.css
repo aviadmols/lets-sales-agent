@@ -1,6 +1,6 @@
 /* What LETS's own CSS has no place for. Everything else is loaded as it is: dock.css (veil, bar, lens,
-   tags, words, arc, cards, note), components.css (the search window's parts) and bylets.com's demo-card
-   rules (/site/demo.css). */
+   tags, words), components.css (the search window's parts), gift.css (the stage and segmented bar of a
+   module's steps) and bylets.com's demo-card rules (/site/demo.css). */
 
 .lsd { --muted: var(--ink-2); --edge: rgb(11 11 12 / .08); }
 
@@ -12,16 +12,14 @@
 /* waiting after the words: the Dock's spark, small, turning */
 .lp-think { width: 26px; height: 26px; margin-top: 14px; color: var(--ink); }
 .lp-think svg { width: 100%; height: 100%; animation: lsd-turn 1.2s var(--ease-in-out) infinite; }
-/* the tags or the note over the bar take room: the answer ends above them */
-.lsd[data-hints="1"] .lsd-ans, .lsd[data-note="1"] .lsd-ans { inset-block-end: calc(176px + var(--lsd-kb, 0px)); }
-/* there is always something to tap: the note (the next step and its yes) and under it the other options */
-.lsd[data-open="1"][data-note="1"] .lsd-hints:not(:empty) { display: flex; }
+/* the tags over the bar take room: the answer ends above them */
+.lsd[data-hints="1"] .lsd-ans { inset-block-end: calc(176px + var(--lsd-kb, 0px)); }
 .lsd-dock { row-gap: 8px; }
-.lsd[data-note="1"][data-hints="1"] .lsd-ans { inset-block-end: calc(222px + var(--lsd-kb, 0px)); }
-/* the note may say a whole sentence: it wraps on a narrow screen */
-.lsd-note { height: auto; min-height: 38px; padding-block: 4px; white-space: normal; }
-.lsd-note__t { white-space: normal; line-height: 1.35; }
-.lsd-note__go { cursor: pointer; }
+/* the options are said in full, never cut with "…": one row that swipes on a narrow screen (dock.css .is-f, the
+   Dock's own filter row) */
+.lsd-hints { max-width: 100vw; overflow-x: auto; scrollbar-width: none; justify-content: safe center; padding: 6px 12px 18px; margin: -6px 0 -18px; }
+.lsd-hints::-webkit-scrollbar { display: none; }
+.lsd-hint { flex: none; max-width: none; overflow: visible; text-overflow: clip; }
 
 /* ---------- a demo card under the words: bylets.com's card, rising as the Dock's words do ---------- */
 /* bylets.com places its cards over a story (absolute, faded in by its own scroll): here they sit in the answer's flow */
@@ -45,7 +43,6 @@
 .lp-demo .ls-you__photo { width: 140px; height: 140px; object-fit: cover; border-radius: 16px; display: block; }
 .lp-demo .ls-source a { text-decoration: underline; text-underline-offset: 3px; }
 .lp-demo .ls-prow { text-decoration: none; color: inherit; }
-.lsd-more { justify-content: center; }
 
 /* ---------- a screen of the owner's dashboard, in a frame (modules.js M.panel) ---------- */
 .lp-pf { position: relative; border-radius: 18px; overflow: hidden; background: #0b0b0c; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 14px 32px -18px rgb(0 0 0 / .35); opacity: 0; transform: translateY(14px) scale(.985); transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1); }
@@ -58,44 +55,179 @@
 .lp-pf__frame { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff; }
 @media (prefers-reduced-motion: reduce) { .lp-pf { transition: none; opacity: 1; transform: none; } }
 
-/* ---------- a card on the arc that shows a fact instead of a product: a big number on white ---------- */
-.lp-face { background: #fff; display: grid; place-items: center; }
-.lp-big { display: grid; justify-items: center; gap: 10px; padding: 24px; text-align: center; }
-.lp-big b { font-size: clamp(44px, 6vw, 84px); font-weight: 500; line-height: 1; letter-spacing: -.04em; }
-.lp-big span { font-size: 16px; color: var(--ink-2); }
-/* the note over a card's picture (the Dock's variant panel), with no plus beside it */
-.lp-panel { padding-inline: 14px; cursor: default; }
-.lp-panel__t { font-size: 14px; line-height: 1.4; color: var(--ink); }
-.lsd-pc__meta { color: inherit; }
-
-/* ---------- the search demo: Let's search window under the typed search (its parts are drawer.css's and
-   components.css's, loaded as they are; here only the frame the drawer's own panel gives them) ---------- */
-.lp-search > .card + .lp-lsw { margin-top: 16px; }
-.lp-lsw {
-  position: relative; display: flex; flex-direction: column; width: min(440px, 100%); height: min(640px, 72vh);
-  padding-top: 12px; background: var(--ls-bg); border-radius: var(--ls-r-panel); overflow: hidden; text-align: start;
-  box-shadow: 0 0 0 1px rgb(11 11 12 / .05), 0 16px 34px -14px rgb(0 0 0 / .28);
-  opacity: 0; transform: translateY(12px); transition: opacity .42s ease, transform .56s var(--ease-soft, ease);
-}
+/* ---------- the search demo: Let's drawer itself (drawer.css, components.css: its frame, head, field, body, layer,
+   toast, menu and "Powered by" foot), open in place of being fixed to the screen's edge. Its height is its content's,
+   up to the drawer's; a sheet or a menu open in it keeps the drawer's height under them ---------- */
+.lp-lsw { width: min(440px, 100%); opacity: 0; transform: translateY(12px); transition: opacity .42s ease, transform .56s var(--ease-soft, ease); text-align: start; }
 .lp-lsw.is-ready { opacity: 1; transform: none; }
-.lp-lsw .ls-dbody { flex: 1; min-height: 0; overflow: hidden auto; }
+.lp-lsw > .ls-drawer { position: relative; inset: auto; width: 100%; height: auto; max-height: min(680px, 80vh); transform: none; transition: none; }
+.lp-lsw > .ls-drawer.lp-has-layer { min-height: min(600px, 78vh); }
+.lp-lsw .ls-dbody { overflow: hidden auto; }
+.lp-lsw .ls-dbody:empty { min-height: 120px; }
 .lp-lsw .ls-fin input { pointer-events: none; }
-/* the window's head (its tabs: the store's search and Saved), the saved list without the compare boxes, and search by
-   photo's one-tap store photos; the rest is LETS's own drawer.css and components.css */
-.lp-lsw { padding-top: 0; }
-.lp-lsw .ls-dhead { padding-block: 10px 6px; }
-.lp-lsw .ls-saved-item { grid-template-columns: 80px minmax(0, 1fr); }
+/* the saved list without the compare boxes (drawer.css's .no-compare rule, its root is the store's) */
+.lp-lsw .ls-saved-item { grid-template-columns: 104px minmax(0, 1fr); }
+@media (max-width: 720px) { .lp-lsw .ls-saved-item { grid-template-columns: 80px minmax(0, 1fr); } }
+/* search by photo: the store's own photos to try it in one tap, under the drawer's upload box */
 .lp-lsw__tryt { margin: 18px 0 8px; font-size: 13px; color: var(--ls-fg-muted); text-align: center; }
 .lp-lsw__tries { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .lp-lsw__try { aspect-ratio: 1; padding: 0; border-radius: var(--ls-r-image); overflow: hidden; background: var(--ls-bg-sunken); box-shadow: inset 0 0 0 1px var(--ls-line); transition: transform .2s ease; }
 .lp-lsw__try img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lp-lsw__try:active { transform: scale(.96); }
 .lp-lsw__demo { margin-top: 10px; }
-/* under the window: a product sold out, and Let's row from its product page (the row's own look, as the drawer gives it
-   on the page: the text across, an arrow at its end) */
-.lp-oos { width: min(440px, 100%); margin-top: 14px; }
-.lp-oos__ask { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: var(--ls-fg-muted); text-align: start; }
-.lp-oos__ask b { color: var(--ls-fg); font-weight: 600; }
+/* a module of one part: the drawer smaller, framed as a picture, playing the part; a pointer that taps (lp-tap), what
+   comes in rising as the drawer's own turns do (ls-focus-in), and ↻ under it once it ends */
+.lp-lsw--clip { width: min(380px, 100%); }
+.lp-lsw--clip > .ls-drawer { max-height: min(560px, 74vh); }
+.lp-tap { position: absolute; z-index: 30; left: 50%; top: 80%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; pointer-events: none;
+  background: rgb(11 11 12 / .16); box-shadow: 0 0 0 2px rgb(255 255 255 / .95), 0 6px 16px -4px rgb(0 0 0 / .35); opacity: 0;
+  transition: left .6s cubic-bezier(.22, 1, .36, 1), top .6s cubic-bezier(.22, 1, .36, 1), opacity .25s ease, transform .16s ease; }
+.lp-tap.is-on { opacity: 1; }
+.lp-tap.is-press { transform: scale(.7); background: rgb(11 11 12 / .3); }
+.lp-rise { animation: ls-focus-in .5s cubic-bezier(.22, 1, .36, 1) both; }
+.lp-replay { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; height: 32px; padding-inline: 12px; border-radius: 999px; font-size: 13px; color: var(--ls-fg-muted); background: var(--ls-bg); box-shadow: 0 0 0 1px var(--ls-line); animation: ls-focus-in .4s ease both; }
+.lp-replay[hidden] { display: none; }
+.lp-replay:hover { color: var(--ls-fg); }
+.lp-search--play { display: flex; flex-direction: column; align-items: flex-start; }
+@media (prefers-reduced-motion: reduce) { .lp-tap { display: none; } .lp-rise, .lp-replay { animation: none; } }
+/* a sold-out product's page under the drawer: the product as its page shows it, and Let's row under it (the row's own
+   look, as the drawer gives it on a page: the text across, an arrow at its end) */
+.lp-oos { width: min(440px, 100%); margin-top: 14px; padding: 16px; background: var(--ls-bg); border-radius: var(--ls-r-panel); box-shadow: var(--ls-shadow-panel); text-align: start; animation: ls-focus-in .4s ease both; }
+.lp-oos__head { display: grid; gap: 2px; margin-bottom: 14px; font-size: 14px; line-height: 1.45; }
+.lp-oos__head b { color: var(--ls-fg); font-weight: 600; }
+.lp-oos__head span { color: var(--ls-fg-muted); font-size: 13px; }
+.lp-oos__page { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 14px; }
+.lp-oos__page img { width: 72px; height: 72px; object-fit: cover; border-radius: var(--ls-r-image); background: var(--ls-bg-sunken); opacity: .6; }
+.lp-oos__t { font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--ls-fg); }
+.lp-oos .ls-of__price { margin-top: 4px; }
 .lp-oos .ls-oos { width: 100%; cursor: pointer; text-align: start; font: inherit; color: var(--ls-fg); gap: 10px; padding-inline: 18px 12px; }
 .lp-oos .ls-oos__text { flex: 1; min-width: 0; font-size: 14px; line-height: 1.4; }
 .lp-oos .ls-oos .ls-icon { flex: none; opacity: .7; }
+
+/* ---------- search.pdp: Let's row on a product page of the store (modules.js M.pdp) ----------
+   The frame is the dashboard frame (.lp-pf); inside it the product page, a phone page (400px) in a narrow card and a
+   desktop page (.is-wide, 1120px) in a wide one, scaled to the card. The row and
+   the product's view are LETS's own markup and stylesheets; only the page around them is drawn here. */
+.lp-pdp .lp-pf__bar { padding: 8px 10px 8px 14px; }
+.lp-pdp__addr { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 5px 12px; border-radius: 999px; background: rgb(255 255 255 / .09); color: rgb(255 255 255 / .78); font-size: 12px; text-align: left; }
+.lp-pdp__ends { display: flex; align-items: center; gap: 8px; flex: none; }
+.lp-pdp__tag { padding: 3px 9px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .22); color: rgb(255 255 255 / .8); font-size: 11.5px; white-space: nowrap; }
+.lp-pdp__stage { aspect-ratio: auto; height: 520px; }
+.lp-pdp__page { position: absolute; top: 0; left: 0; transform-origin: 0 0; background: #fff; color: #111; font-family: var(--ls-font, inherit); overflow: hidden; }
+.lp-pdp__page.ls { opacity: 1; }
+.lp-pdp__top { display: flex; align-items: center; justify-content: space-between; height: 50px; padding: 0 18px; border-bottom: 1px solid #eee; font-size: 16px; letter-spacing: .02em; }
+.lp-pdp__top b { font-weight: 700; max-width: 240px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lp-pdp__top .ls-icon { width: 22px; height: 22px; }
+.lp-pdp__burger { display: grid; gap: 4px; width: 20px; }
+.lp-pdp__burger i { display: block; height: 2px; border-radius: 2px; background: currentColor; }
+.lp-pdp__gal { position: relative; height: 300px; overflow: hidden; background: #f5f5f4; }
+.lp-pdp__gal img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.lp-pdp__dots { position: absolute; bottom: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; }
+.lp-pdp__dots i { width: 6px; height: 6px; border-radius: 99px; background: rgb(0 0 0 / .2); }
+.lp-pdp__dots i.is-on { width: 18px; background: rgb(0 0 0 / .7); }
+.lp-pdp__info { padding: 18px 20px 22px; }
+.lp-pdp__kind { font-size: 12.5px; color: #777; letter-spacing: .04em; margin-bottom: 4px; }
+.lp-pdp__title { margin: 0; font-size: 21px; line-height: 1.3; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lp-pdp__price { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 18px; font-weight: 500; }
+.lp-pdp__sale { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #111; color: #fff; }
+.lp-pdp__buy { display: block; width: 100%; height: 50px; margin-top: 16px; border: 0; border-radius: 4px; background: #111; color: #fff; font: inherit; font-size: 16px; font-weight: 500; text-align: center; cursor: default; }
+.lp-pdp__scrim { position: absolute; inset: 0; background: var(--ls-scrim, rgb(0 0 0 / .35)); opacity: 0; pointer-events: none; transition: opacity .4s; }
+.lp-pdp__sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 86%; display: flex; flex-direction: column; background: var(--ls-bg, #fff); border-radius: 18px 18px 0 0; box-shadow: var(--ls-shadow-panel, 0 -10px 30px rgb(0 0 0 / .15)); transform: translateY(102%); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.lp-pdp__page.is-open .lp-pdp__scrim { opacity: 1; pointer-events: auto; }
+.lp-pdp__page.is-open .lp-pdp__sheet { transform: none; }
+.lp-pdp__sheethead { display: flex; align-items: center; gap: 8px; padding: 14px 14px 10px; }
+.lp-pdp__ask { flex: 1; min-width: 0; padding-inline: 7px 12px; }
+.lp-pdp__ask .ls-ask__mark { width: 34px; height: 34px; margin-inline-end: 6px; }
+.lp-pdp__ask input { font-size: 15px; }
+.lp-pdp__sheetbody { flex: 1; min-height: 0; overflow: hidden auto; padding: 4px 16px 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
+.lp-pdp__sheet .ls-stack { min-width: 0; }
+.lp-pdp__sheet .ls-row { width: 100%; min-width: 0; }
+.lp-pdp__sheet .ls-row__text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-pdp__asked { animation: lp-pdp-in .5s cubic-bezier(.2,.8,.2,1); }
+.lp-pdp__asked .ls-note { margin-top: 6px; }
+@keyframes lp-pdp-in { from { opacity: 0; transform: translateY(8px); } }
+/* the desktop page: the picture beside the details, the product's view a side panel */
+.lp-pdp__page.is-wide .lp-pdp__top { height: 64px; padding: 0 40px; font-size: 20px; }
+.lp-pdp__page.is-wide .lp-pdp__main { display: grid; grid-template-columns: 560px minmax(0, 1fr); gap: 48px; padding: 32px 40px 40px; }
+.lp-pdp__page.is-wide .lp-pdp__gal { height: 560px; border-radius: 6px; }
+.lp-pdp__page.is-wide .lp-pdp__info { padding: 24px 0 0; max-width: 440px; }
+.lp-pdp__page.is-wide .lp-pdp__title { font-size: 30px; }
+.lp-pdp__page.is-wide .lp-pdp__price { font-size: 22px; margin-top: 12px; }
+.lp-pdp__page.is-wide .lp-pdp__buy { margin-top: 28px; height: 54px; }
+.lp-pdp__page.is-wide .lp-pdp__sheet { top: 0; bottom: 0; left: 0; right: auto; width: 460px; height: auto; border-radius: 0 18px 18px 0; transform: translateX(-102%); }
+.lp-pdp__page.is-wide.is-open .lp-pdp__sheet { transform: none; }
+@media (prefers-reduced-motion: reduce) { .lp-pdp__sheet, .lp-pdp__scrim { transition: none; } .lp-pdp__asked { animation: none; } }
+
+/* the teaser over the closed chat: a short message that wraps, never past the screen */
+.lsd-hint.lsd-hint--nudge{flex:0 1 auto;max-width:min(360px,calc(100vw - 32px));white-space:normal;text-align:start;line-height:1.4;height:auto;padding-block:10px}
+
+/* A row of cards side by side (modules.js M.rail): the drawer's own product card, ~1.6 of them across a phone so the row
+   reads as one that moves, more on a wide screen; a swipe snaps to a card. Only the row scrolls, never the page. */
+.lp-rail { width: 100%; min-width: 0; max-width: 100%; text-align: start; background: none; }
+.lp-rail__track { display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding: 4px 2px 12px; -webkit-overflow-scrolling: touch; }
+.lp-rail__track::-webkit-scrollbar { display: none; }
+.lp-rail__item { flex: 0 0 min(calc((100% - 12px) / 1.6), 210px); min-width: 0; scroll-snap-align: start; animation: ls-focus-in .5s cubic-bezier(.22, 1, .36, 1) both; }
+.lp-rail__item .ls-card { width: 100%; }
+.lp-rail__head { margin-bottom: 8px; }
+.lp-rail__head .ls-note { margin: 0; }
+.lp-rail__head--t { font-size: 14px; font-weight: 600; color: var(--ls-fg); }
+.lp-rail__none { margin: 10px 0 0; font-size: 14px; color: var(--ls-fg-muted); }
+/* a dashboard screen's areas: each a picture of its area in a card, a little wider than a product */
+.lp-rail--panel .lp-rail__item { flex-basis: min(calc((100% - 12px) / 1.25), 300px); }
+.lp-area { position: relative; height: 200px; overflow: hidden; border-radius: var(--ls-r-panel, 18px); background: #f6f6f4; box-shadow: 0 0 0 1px var(--ls-line, rgb(0 0 0 / .08)); opacity: .001; transition: opacity .35s ease; }
+.lp-area.is-in { opacity: 1; }
+.lp-area__frame { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; background: transparent; }
+.lp-area__hit { position: absolute; inset: 0; z-index: 2; }
+.lp-area.is-cut::after { content: ""; position: absolute; inset: auto 0 0; height: 56px; background: linear-gradient(to bottom, rgb(246 246 244 / 0), #f6f6f4); pointer-events: none; z-index: 1; }
+/* a sold-out product's page, and its like in stock under it */
+.lp-oosp { position: relative; display: flex; flex-direction: column; gap: 14px; width: 100%; }
+.lp-pdp__tag--ex { border: 1px dashed currentColor; }
+.lp-pdp__buy.is-off { opacity: .45; }
+.ls-oos.is-on { box-shadow: 0 0 0 2px var(--ls-fg); }
+/* its like opened: the page's photo and top fold away (name, price and row stay), the like smaller, so both fit a screen */
+.lp-pdp__gal, .lp-pdp__top { transition: height .5s cubic-bezier(.22, 1, .36, 1); }
+.lp-oosp.is-alike .lp-pdp__page :is(.lp-pdp__gal, .lp-pdp__top) { height: 0; overflow: hidden; border: 0; }
+.lp-oosp.is-alike .lp-pdp__kind { display: none; }
+.lp-oosp.is-alike .lp-pdp__page:not(.is-wide) .lp-pdp__info { padding-bottom: 8px; }
+/* the desktop page: the details alone across the page */
+.lp-oosp.is-alike .lp-pdp__page.is-wide .lp-pdp__main { grid-template-columns: minmax(0, 1fr); padding-block: 4px 16px; }
+.lp-oosp.is-alike .lp-pdp__page.is-wide .lp-pdp__info { padding-top: 8px; }
+.lp-oosp.is-alike .lp-pdp__page.is-wide .lp-pdp__buy { margin-top: 16px; height: 48px; }
+.lp-oosp.is-alike { gap: 10px; }
+.lp-oosp.is-alike .lp-pdp__page.is-wide .lp-pdp__gal { display: none; }
+.lp-rail--alike .lp-rail__item { flex-basis: min(calc((100% - 24px) / 2.4), 160px); }
+@media (prefers-reduced-motion: reduce) { .lp-rail__item { animation: none; } .lp-area, .lp-pdp__gal, .lp-pdp__top { transition: none; } }
+
+/* ---------- a module as steps (pitch.js steps): Let's Gift's stage on top (gift.css .g-stage, .g-dots, .g-back), the
+   step under it (its words as the gift's step line, .g-line), "Next" at the end. A screen may have many steps: the bar's
+   segments share its room. ---------- */
+.lp-demo:has(> .lp-steps) { margin-top: 0; padding-bottom: 0; }
+.lp-steps.ls { opacity: 1; display: flex; flex-direction: column; gap: 14px; width: 100%; background: none; text-align: start; }
+.lp-steps[dir="ltr"] .g-dots i::after { transform-origin: left; }
+.lp-steps .g-stage { margin: 0; padding: 12px 14px; }
+.lp-steps .g-brand { flex: 0 1 auto; min-width: 0; }
+.lp-steps__name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lp-steps__dots { flex: 0 1 auto; min-width: 0; max-width: 46%; padding-block: 12px; cursor: pointer; }
+.lp-steps__dots i { flex: 0 1 18px; min-width: 6px; }
+.lp-steps[dir="ltr"] .g-back .ls-icon { transform: none; }
+.lp-steps__pane[hidden], .lp-steps__nav[hidden] { display: none; }
+.lp-steps__q .g-line + .g-line { margin-top: 10px; }
+.lp-steps__nav { display: flex; justify-content: flex-end; }
+.lp-steps__go { min-width: 120px; }
+.lp-steps__choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; }
+.lp-steps__choices > * { animation: ls-focus-in .42s cubic-bezier(.22, 1, .36, 1) both; }
+.lp-steps__choices > :nth-child(2) { animation-delay: 60ms; }
+.lp-steps__choices > :nth-child(3) { animation-delay: 120ms; }
+.lp-steps__choices > :nth-child(n + 4) { animation-delay: 180ms; }
+.lp-steps__yes { flex: 1 0 100%; }
+@media (min-width: 720px) { .lp-steps__q .g-line { font-size: 24px; } .lp-steps__yes { flex: 0 0 auto; } }
+
+/* ---------- how was it: five stars (modules.js M.rate) ---------- */
+.lp-rate { display: flex; gap: 4px; margin-top: 18px; }
+.lp-rate__star { display: grid; place-items: center; width: 54px; height: 54px; padding: 0; border-radius: 50%; color: var(--ls-line, rgb(11 11 12 / .14)); cursor: pointer; transition: color .2s ease, transform .16s ease; animation: ls-focus-in .42s cubic-bezier(.22, 1, .36, 1) both; }
+.lp-rate__star svg { width: 42px; height: 42px; fill: currentColor; }
+.lp-rate__star.is-on { color: var(--ls-fg, #0b0b0c); }
+.lp-rate__star:active { transform: scale(.9); }
+.lp-rate__star:focus-visible { outline: 2px solid var(--ls-fg, #0b0b0c); outline-offset: 2px; }
+.lp-rate.is-picked .lp-rate__star { cursor: default; }
+@media (prefers-reduced-motion: reduce) { .lp-steps__choices > *, .lp-rate__star { animation: none; } .lp-steps .g-line .ls-w { animation: none; } }

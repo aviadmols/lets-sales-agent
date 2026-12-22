@@ -8,9 +8,15 @@
   "shows": "Their own search against Let's search on their own products: the search window with tags and filters, the same query in their current search. Takes search_query when they named something.",
   "control": "In the real product the owner decides what the window shows (settings).",
   "use_when": "First demo after the store; whenever they want to see a search or name something to search.",
-  "next": "search.photo",
+  "next": "search.oos",
   "offer": [
-    "רוצה לראות איך זה נראה בחיפוש?",
-    "בוא נראה חיפוש על המוצרים שלך?"
+    "רוצה לראות מה הקונים שלך היו מוצאים?",
+    "בוא נחפש אצלך משהו, כמו קונה?"
+  ],
+  "how": [
+    [
+      "Let's מחפש בכל מוצר לפי השם, התיאור, התגיות ומה שרואים בתמונה.",
+      "גם שגיאת כתיב או מקלדת באנגלית מגיעות לתוצאה."
+    ]
   ]
 }

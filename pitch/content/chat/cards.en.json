@@ -1,0 +1,16 @@
+{
+  "products_read": "products I read from the store",
+  "products_in_store": "products in the store",
+  "products_n": ":n products",
+  "on_sale": "On sale",
+  "on_sale_now": "On sale now",
+  "thin_n": ":n like this",
+  "thin_label": "Almost no description",
+  "thin_text": "Let's reads the photo, so a product like this is found in search too.",
+  "out": "Sold out",
+  "out_now": "Out of stock now",
+  "median": "median price",
+  "price_range": "Price range",
+  "search_today": "the site's search today",
+  "search_today_name": "Search today"
+}

@@ -1,0 +1,47 @@
+{
+  "id": "tags",
+  "name": "Automatic product tagging",
+  "chip": "How does Let's tag?",
+  "intro": [
+    [
+      "I took a few of your products and let Let's read them.",
+      "Here's how it tags them:"
+    ],
+    [
+      "Here are a few of your products, the way Let's reads them:"
+    ]
+  ],
+  "how": [
+    [
+      "Let's tags every product by itself, from its name and photo, and again when the product changes.",
+      "You see the tags in the dashboard and can correct any of them."
+    ]
+  ],
+  "why": [
+    [
+      "Every tag here was written from the photo and the name, without anyone typing it.",
+      "And from that, the search finds a product even when the word isn't in its name."
+    ]
+  ],
+  "offer": [
+    "Want to see how Let's tags your products on its own?",
+    "Want me to show you what Let's sees in your products?"
+  ],
+  "ask": {
+    "question": [
+      "Quick question: do you know how many of your products are tagged by colour?",
+      "Do you know if your products have colour tags?"
+    ],
+    "no": "Not sure, show me",
+    "knew": {
+      "label": "Yes, it's all tagged",
+      "say": "Yes, everything's tagged"
+    },
+    "answer": [
+      [
+        "In Let's it happens on its own: it reads every photo and adds type, colour and details.",
+        "Here are a few of your products:"
+      ]
+    ]
+  }
+}

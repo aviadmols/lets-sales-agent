@@ -5,12 +5,13 @@
 import { t, tc } from "../../lang.js";
 import { esc, MARK } from "../shell.js";
 import { w } from "../words.js";
+import { ARROW } from "../kit-a.js";
 
 const T = (k, p) => esc(t("admin::today." + k, p));
 const N = (k, n, p) => tc("admin::today." + k, n, p);
 const UP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
 const MORE = '<svg class="lp-d-flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-const ARROW = "←";
+// LETS's arrow (kit-a), turned by the page's direction as its merchant.css turns it
 const img = (src) => (src ? `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.classList.add('is-missing')">` : `<span class="lp-d-tile">${MARK}</span>`);
 const nf = (n) => Number(n).toLocaleString("en-US");
 const CHIP = { required: "sun", quick: "lime", asked: "sun", nice: "quiet", bigger: "ink" };

@@ -1,0 +1,38 @@
+{
+  "id": "panel.shoppers",
+  "name": "The shoppers screen",
+  "chip": "What did shoppers see?",
+  "intro": [
+    [
+      "Here you see every visit: what the shopper searched for, what they saw and where they stopped.",
+      "The shoppers are examples. Next to each one there's a suggestion on whether to follow up, and how."
+    ]
+  ],
+  "how": [
+    [
+      "Every visit is kept: what they searched, viewed and where they stopped.",
+      "Let's suggests whom to follow up."
+    ]
+  ],
+  "offer": [
+    "Want to see what each shopper did on the site, from landing to leaving?",
+    "Want to look at the shoppers from your side?"
+  ],
+  "ask": {
+    "question": [
+      "Do you know what a shopper who left without buying saw before they left?",
+      "Quick question: do you know which of your shoppers came back more than once and still hasn't bought?"
+    ],
+    "no": "No, show me",
+    "knew": {
+      "label": "Yes, I know",
+      "say": "Yes, I know"
+    },
+    "answer": [
+      [
+        "In Let's you see every visit: what they searched for, what they saw, where they stopped, and who's worth getting back to.",
+        "The shoppers are examples:"
+      ]
+    ]
+  }
+}

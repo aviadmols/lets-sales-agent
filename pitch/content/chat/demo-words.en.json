@@ -1,0 +1,20 @@
+{
+  "_": "English phrases for demo-words.json, added to the Hebrew ones when the chat is in English: on our demo store, each phrase on the left is said as the one on the right. Case matters.",
+  "replace": {
+    "your own products": ":store's products",
+    "your products": ":store's products",
+    "Your search": ":store's search",
+    "your search": ":store's search",
+    "your store's": ":store's",
+    "your store": ":store",
+    "your site": ":store's site",
+    "your catalog": ":store's catalog",
+    "your own page": ":store's page",
+    "Your pages": ":store's pages",
+    "your pages": ":store's pages",
+    "Your photos": ":store's photos",
+    "your photos": ":store's photos",
+    "your team": "the store's team",
+    "Yours:": ":store:"
+  }
+}

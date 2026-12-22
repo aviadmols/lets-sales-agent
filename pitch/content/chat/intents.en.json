@@ -1,0 +1,292 @@
+{
+  "_": "The English rules for intents.json: when the chat is in English this list replaces the Hebrew one whole (lists are not merged), so every rule is here, in the same order. There is no faq rule: bylets.com's FAQ answers the chat reads are in Hebrew.",
+  "name": "(?:my name is|call me|^this is)\\s+([a-z]{2,15})",
+  "url_reply": [
+    "One sec, going through the store..."
+  ],
+  "rules": [
+    {
+      "id": "no_site",
+      "match": "(don'?t|do not) have a (site|store|website|shop)|no (site|store|website) yet|without a (site|store)|no address",
+      "when": "any",
+      "reply": [
+        "No problem. Let's run it on our demo store:",
+        "Let's look at it on our demo store:"
+      ],
+      "store": "demo"
+    },
+    {
+      "id": "negative",
+      "match": "weird|didn'?t like|don'?t like|not good|(?<!not )\\bbad\\b|terrible|doesn'?t work|not working|not convinc|ugly|boring|nonsense|rubbish|crap|meh|not impress|sucks",
+      "when": "any",
+      "reply": [
+        "What didn't you like?",
+        "What didn't you like there?"
+      ],
+      "then": [
+        "Thanks, that helps. We learn something new every day and keep getting better, so this is exactly what we need to hear.",
+        "Thanks for saying it. We learn every day and keep improving, and this helps us."
+      ]
+    },
+    {
+      "id": "knew",
+      "match": "^(yes,?\\s*)?(i\\s+)?(know|knew)(\\s|[.!,]|$)|^of course i know|^sure i know",
+      "when": "store",
+      "reply": [
+        "Nice. Then compare it with what you see today:",
+        "Nice, then you'll have something to compare:"
+      ],
+      "show": "next"
+    },
+    {
+      "id": "dont_know",
+      "match": "^(no,?\\s*)?(i\\s+)?(don'?t|do not) know|^not (sure|really)|^no idea|^dunno",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "next"
+    },
+    {
+      "id": "yes",
+      "match": "^(yes|yeah|yep|yup|sure|ok|okay|great|cool|go|go ahead|let'?s go|let'?s see|show me|carry on|continue)(\\s|[.!,]|$)",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "next"
+    },
+    {
+      "id": "bot",
+      "match": "\\bbot\\b|\\bAI\\b|robot|artificial|real person|are you human",
+      "when": "any",
+      "reply": [
+        "Yes, I'm Let's assistant, and a founder reads the chats here. What did you want to check?",
+        "Yes, a bot :) and a founder reads every chat."
+      ]
+    },
+    {
+      "id": "price",
+      "match": "price|pricing|cost|how much|plans?\\b|\\$",
+      "when": "any",
+      "reply": [
+        "Starter is $49, Growth $99, Pro $299 a month, with a 14-day free trial. Want to check which fits your store?"
+      ]
+    },
+    {
+      "id": "us",
+      "match": "who are you|who'?s behind|who is behind|the founders?|your team|about you|tell me about (you|yourselves|the company)|who am i talking",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "us"
+    },
+    {
+      "id": "together",
+      "match": "how do we work together|how does it work after|after (the )?install|what do you offer|the offer|pilot|commitment|contract|weekly report|onboarding|who will help|help me set|work with you",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "together"
+    },
+    {
+      "id": "semantic",
+      "match": "semantic|by meaning|by what'?s in the (photo|picture|image)",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "semantic"
+    },
+    {
+      "id": "tags",
+      "match": "\\btags?\\b|tagging|tagged",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "tags"
+    },
+    {
+      "id": "colors",
+      "match": "colou?rs|by colou?r|colou?r filter",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "colors"
+    },
+    {
+      "id": "no_store_reply",
+      "when": "no_store",
+      "named": "Nice to meet you, :name. Can you send me your store's address?",
+      "reply": [
+        "Send me your store's address and I'll show you something on it.",
+        "If you send your store's address, I'll show you this on your own products."
+      ]
+    },
+    {
+      "id": "answers",
+      "match": "refund|return|shipping|delivery|policy|shoppers'? questions|answers? questions",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "answers"
+    },
+    {
+      "id": "photo_search",
+      "match": "search by (photo|picture|image)|photo search|image search",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "search.photo"
+    },
+    {
+      "id": "oos",
+      "match": "out of stock|sold out|stock|unavailable",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "search.oos"
+    },
+    {
+      "id": "notify",
+      "match": "notify|back in stock|alert|let me know when",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "search.notify"
+    },
+    {
+      "id": "pdp",
+      "match": "product page",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "search.pdp"
+    },
+    {
+      "id": "found",
+      "match": "what did you find in (the|my|our) search|searches you (checked|ran|tried)|what did you check|more searches|where (does )?(my|our|the) search (fail|fall)|what'?s not working in (the|my) search",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "found"
+    },
+    {
+      "id": "search",
+      "match": "search|look for|find me|can you find",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "search",
+      "query": ".*\\b([Ss]earch(\\s+for)?|[Ll]ook\\s+for|[Ff]ind(\\s+me)?)\\s*"
+    },
+    {
+      "id": "scan",
+      "match": "photo|picture|image|scan",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "scan"
+    },
+    {
+      "id": "shoppers",
+      "match": "shoppers|visitors",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "panel.shoppers"
+    },
+    {
+      "id": "wishlist",
+      "match": "wishlist|wish list|favou?rites|saved items|price drop",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "panel.saved"
+    },
+    {
+      "id": "insights",
+      "match": "insights?|recommendations?|views",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "panel.insights"
+    },
+    {
+      "id": "settings",
+      "match": "settings|control",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "panel.settings"
+    },
+    {
+      "id": "knowledge",
+      "match": "teach|knowledge",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "panel.knowledge"
+    },
+    {
+      "id": "dashboard",
+      "match": "dashboard|report|admin|manage|panel",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "panel.home"
+    },
+    {
+      "id": "store",
+      "match": "what'?s there|what did you find|data",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "store"
+    },
+    {
+      "id": "come_back",
+      "match": "leave and come back|come back|when i return|remember me",
+      "when": "any",
+      "reply": [
+        "Try it: close the chat and come back whenever you like, even tomorrow. I'll remember you and the store, and we'll pick up where we left off.",
+        "Close it and come back from the same device whenever suits you. I'll remember what you saw and we'll go on from there."
+      ]
+    },
+    {
+      "id": "call",
+      "match": "\\bcall\\b|zoom|book|meeting|schedule",
+      "when": "any",
+      "reply": [
+        "Great. When suits you this week, 15 minutes?"
+      ]
+    },
+    {
+      "id": "fallback",
+      "when": "any",
+      "reply": [
+        "Let me check with the founder and get back to you.",
+        "That one I'm checking with the founder. Meanwhile, want to see more on the store?"
+      ]
+    }
+  ]
+}

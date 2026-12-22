@@ -1,0 +1,34 @@
+{
+  "id": "together",
+  "runs": "page",
+  "params": {
+    "section": "together"
+  },
+  "order": 34,
+  "name": "איך עובדים איתנו",
+  "chip": "איך עובדים איתכם?",
+  "shows": "How we work with a store, drawn like bylets.com's personal pages: we set it up, we run it together (a weekly report we go over together), they get the findings; and what every store gets: both founders personally, their searches live before deciding, a weekly report, a pilot on us with no cost and no contract, easy to undo.",
+  "control": "Nothing to set: it is how we work with every store.",
+  "use_when": "They ask what happens after installing, how you work, what you offer, about a pilot, a contract, the cost of trying, or whether anyone helps them; near the end of the visit.",
+  "next": "us",
+  "intro": [
+    [
+      "זה לא כלי שמתקינים ונעלמים.",
+      "ככה אנחנו עובדים עם חנות:"
+    ],
+    [
+      "אחרי ההתקנה אנחנו לא נעלמים.",
+      "ככה זה נראה איתנו:"
+    ]
+  ],
+  "how": [
+    [
+      "אנחנו מקימים את זה איתכם, ועוברים יחד על דוח שבועי.",
+      "פיילוט עלינו, בלי חוזה, וקל לבטל."
+    ]
+  ],
+  "offer": [
+    "רוצה לראות איך עובדים איתנו אחרי ההתקנה?",
+    "להראות לך מה קורה אחרי שמתקינים?"
+  ]
+}

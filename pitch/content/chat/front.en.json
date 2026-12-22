@@ -1,0 +1,15 @@
+{
+  "phrases": [
+    "Paste a store's address",
+    "What would Let's do in my store?",
+    "How does it handle typos?",
+    "How much is it?"
+  ],
+  "aria_open": "Open",
+  "aria_message": "Message",
+  "aria_send": "Send",
+  "aria_close": "Close",
+  "demo_failed": "I couldn't show the demo:",
+  "show_cards": "Show :n cards",
+  "replay": "Again"
+}

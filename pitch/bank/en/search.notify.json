@@ -1,0 +1,26 @@
+{
+  "id": "search.notify",
+  "name": "Saved searches and alerts",
+  "chip": "Saved searches and alerts",
+  "intro": [
+    [
+      "A shopper can save a search and ask for an update when something new comes in or a price drops:"
+    ]
+  ],
+  "how": [
+    [
+      "The shopper leaves an email and hears when there are new results or a sale on a product they liked.",
+      "You see who's waiting in the dashboard, and turn it on or off in the settings."
+    ]
+  ],
+  "offer": [
+    "And what about people who aren't ready to buy yet? There's a nice answer for that. Show you?",
+    "Want to see how you bring back a shopper who's still deciding?"
+  ],
+  "why": [
+    [
+      "Most purchases happen on the second visit or later, not the first.",
+      "An update like this is a good reason to come back."
+    ]
+  ]
+}

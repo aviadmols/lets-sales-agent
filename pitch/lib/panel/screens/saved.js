@@ -8,6 +8,7 @@
 import { t, tc, group } from "../../lang.js";
 import { letsFile } from "../../lets.js";
 import { esc } from "../shell.js";
+import { screenLang } from "../../language.js";
 import { moreB, money, nf } from "../model-more-b.js";
 
 const INBOX_VIEW = "apps/api/app/Modules/Admin/resources/views/merchant/shopper-inbox.blade.php";
@@ -33,8 +34,8 @@ function inboxIcons() {
 function when(daysBack, minute) {
   const d = new Date(Date.now() - daysBack * 864e5);
   d.setHours(9 + (minute % 11), minute % 60, 0, 0);
-  const day = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long" }).format(d);
-  const time = new Intl.DateTimeFormat("he-IL", { hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+  const day = new Intl.DateTimeFormat(screenLang() === "he" ? "he-IL" : "en-US", { day: "numeric", month: "long" }).format(d);
+  const time = new Intl.DateTimeFormat(screenLang() === "he" ? "he-IL" : "en-US", { hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
   return `${day}, ${time}`;
 }
 

@@ -1,0 +1,38 @@
+{
+  "id": "panel.searches",
+  "name": "What people search for",
+  "chip": "What people search for",
+  "intro": [
+    [
+      "Everything people search for on your store, what they found and what they didn't.",
+      "From here you see what your store is missing."
+    ]
+  ],
+  "how": [
+    [
+      "Every search in the store is kept here, with what was found and what wasn't.",
+      "That's how you know what the store is missing."
+    ]
+  ],
+  "offer": [
+    "Want to see what people search for on your store, and what they don't find?",
+    "Want to see what shoppers ask for in their own words?"
+  ],
+  "ask": {
+    "question": [
+      "Do you know what people searched for on your store this week and didn't find?",
+      "Quick question: do you know what people search for most on your store?"
+    ],
+    "no": "No, show me",
+    "knew": {
+      "label": "Yes, I know",
+      "say": "Yes, I know"
+    },
+    "answer": [
+      [
+        "In Let's you see it here: every search, what it returned, and what wasn't found.",
+        "The numbers are examples:"
+      ]
+    ]
+  }
+}

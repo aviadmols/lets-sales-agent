@@ -4,7 +4,7 @@
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 
-async function get(url, accept = "text/html") {
+export async function get(url, accept = "text/html") {
   try {
     const res = await fetch(url, { headers: { "user-agent": UA, accept }, signal: AbortSignal.timeout(15000), redirect: "follow" });
     return res.ok ? res : null;
@@ -18,7 +18,7 @@ const decode = (s) =>
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
     .replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-const plain = (html) =>
+export const plain = (html) =>
   decode(String(html || "").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "").replace(/<(br|p|li|h\d|div|tr)[^>]*>/gi, "\n").replace(/<[^>]+>/g, " "))
     .split("\n").map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n");
 

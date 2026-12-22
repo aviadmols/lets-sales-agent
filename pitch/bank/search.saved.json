@@ -4,21 +4,27 @@
   "params": {
     "focus": "saved"
   },
-  "order": 14,
+  "order": 31,
   "name": "רשימת משאלות",
   "chip": "רשימת משאלות",
   "shows": "The heart in the search window: the shopper saves products, they wait in the Saved tab with a buy button.",
   "control": "The owner turns the heart on or off; what is saved shows in the dashboard.",
   "use_when": "They ask about wishlists, favourites, shoppers who come back later.",
-  "next": "search.notify",
+  "next": "scan",
   "intro": [
     [
-      "קונה שעוד לא מוכן לקנות שומר בלב.",
-      "כשהוא חוזר, זה מחכה לו בלשונית השמורים:"
+      "מי שעוד מתלבט שומר את המוצר בלב.",
+      "כשהוא חוזר, זה מחכה לו בשמורים:"
+    ]
+  ],
+  "how": [
+    [
+      "הגולש שומר מוצרים בלב, והם מחכים לו בלשונית השמורים עם כפתור קנייה.",
+      "בדשבורד רואים מה שמרו, ובהגדרות מדליקים או מכבים."
     ]
   ],
   "offer": [
-    "רוצה לראות את הלב ורשימת המשאלות?",
-    "להראות לך איך קונה שומר מוצרים לאחר כך?"
+    "רוצה לראות איך קונה שומר מוצר בלב לאחר כך?",
+    "להראות לך את רשימת המשאלות?"
   ]
 }

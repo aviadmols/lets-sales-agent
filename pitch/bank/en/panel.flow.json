@@ -1,0 +1,37 @@
+{
+  "id": "panel.flow",
+  "name": "A shopper's path",
+  "chip": "A shopper's path",
+  "intro": [
+    [
+      "Here's one visit up close: from landing, through the search, to the cart or the exit.",
+      "Nothing to set here, it's to see where shoppers drop off."
+    ]
+  ],
+  "how": [
+    [
+      "One visit up close: entry, searches, filters, products, up to the cart or the exit.",
+      "That's how you see exactly where shoppers drop."
+    ]
+  ],
+  "offer": [
+    "Want to see one visit up close, step by step?",
+    "Want to see exactly where a shopper decides to leave?"
+  ],
+  "ask": {
+    "question": [
+      "Do you know at which step most of your shoppers leave?"
+    ],
+    "no": "No, show me",
+    "knew": {
+      "label": "Yes, I know",
+      "say": "Yes, I know"
+    },
+    "answer": [
+      [
+        "Here's one visit up close, from landing to the point where they leave.",
+        "For example:"
+      ]
+    ]
+  }
+}

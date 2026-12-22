@@ -6,6 +6,7 @@
 import { t, tc } from "../lang.js";
 import { letsFile } from "../lets.js";
 import { w } from "./words.js";
+import { screenLang, screenDir } from "../language.js";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -66,7 +67,7 @@ export function panelPage({ m, screen, body, href }) {
   }).join("");
   const trialDays = 14;
   return `<!DOCTYPE html>
-<html lang="he" dir="rtl" class="fi">
+<html lang="${screenLang()}" dir="${screenDir()}" class="fi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -78,7 +79,7 @@ export function panelPage({ m, screen, body, href }) {
 <link rel="stylesheet" href="/panel/css/shoppers.css">
 <link rel="stylesheet" href="/panel/shell.css">
 </head>
-<body class="fi-body fi-panel-merchant" dir="rtl" data-screen="${esc(screen)}">
+<body class="fi-body fi-panel-merchant" dir="${screenDir()}" data-screen="${esc(screen)}">
 ${iconSprite()}
 <div class="fi-layout">
   <aside class="fi-sidebar" aria-label="${esc(w("shell", "aria_menu"))}">
@@ -89,7 +90,7 @@ ${iconSprite()}
     </nav>
     <div class="lp-side-foot">
       <div class="lp-plan" data-plan><b>${esc(t("admin::panels.top.plan_trial", { plan: "Growth" }))}</b><span>${esc(tc("admin::panels.top.trial_left", trialDays))}</span><div class="lp-plan-bar" aria-hidden="true"><i style="width: 4%"></i></div><a href="https://bylets.com/he/pricing/" target="_blank" rel="noopener">${esc(t("admin::panels.top.choose_plan"))}</a></div>
-      <nav class="lp-side-lang" aria-label="${esc(w("shell", "aria_lang"))}"><a href="#" lang="en">EN</a><span aria-current="true" lang="he">${esc(w("shell", "lang_he"))}</span></nav>
+      <nav class="lp-side-lang" aria-label="${esc(w("shell", "aria_lang"))}">${screenLang() === "he" ? `<a href="#" lang="en">EN</a><span aria-current="true" lang="he">${esc(w("shell", "lang_he"))}</span>` : `<span aria-current="true" lang="en">EN</span><a href="#" lang="he">${esc(w("shell", "lang_he"))}</a>`}</nav>
     </div>
   </aside>
   <div class="fi-main-ctn">
@@ -98,7 +99,7 @@ ${iconSprite()}
         <div class="lp-top-shop"><span class="lp-pill" data-tone="warn" data-sample><i></i>${esc(w("shell", "sample_pill"))}</span></div>
         <div class="lp-top-end">
           <a class="lp-btn lp-btn-sm lp-top-store" href="${esc(m.store.url)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v6H4V5h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${esc(t("admin::panels.top.open_store"))}</span></a>
-          <div class="lp-drop lp-user"><button type="button" class="lp-user-btn"><span class="lp-top-av lp-top-av-ink" aria-hidden="true">${esc((m.owner || m.store.name).slice(0, 1))}</span><span class="lp-user-who"><b>${esc(m.owner || m.store.name)}</b><span>בעלים</span></span></button></div>
+          <div class="lp-drop lp-user"><button type="button" class="lp-user-btn"><span class="lp-top-av lp-top-av-ink" aria-hidden="true">${esc((m.owner || m.store.name).slice(0, 1))}</span><span class="lp-user-who"><b>${esc(m.owner || m.store.name)}</b><span>${esc(t("admin::users.roles.owner"))}</span></span></button></div>
         </div>
       </div>
       <div class="fi-page" data-page="${esc(screen)}">${body}</div>

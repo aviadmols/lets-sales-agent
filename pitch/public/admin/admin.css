@@ -57,6 +57,7 @@ button, input { font: inherit; color: inherit; }
 .ad-chip { padding: 1px 8px; border-radius: 999px; background: var(--wash); color: var(--ink); font-size: 12.5px; }
 .ad-chip--back { background: var(--lime); }
 .ad-chip--link { background: var(--sun); }
+.ad-chip--rate { letter-spacing: .08em; color: var(--ink); }
 .ad-row.is-on .ad-chip:not(.ad-chip--back):not(.ad-chip--link) { background: rgb(255 255 255 / .15); color: #fff; }
 .ad-row__last { font-size: 13.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -85,4 +86,35 @@ button, input { font: inherit; color: inherit; }
   .ad-body { grid-template-columns: 1fr; }
   .ad-list { position: static; max-height: 50vh; }
   .ad-msg__b { max-width: 88%; }
+}
+
+/* a visit: what happened, where it stopped, and its timeline of messages and actions */
+.ad-info { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.ad-info > div { padding: 14px 16px; border-radius: 14px; background: var(--wash); display: grid; gap: 4px; align-content: start; }
+.ad-info b { font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
+.ad-info__sum span { line-height: 1.5; }
+.ad-info__stop strong { font-weight: 700; font-size: 16px; }
+.ad-info__stop span { font-size: 14px; line-height: 1.45; }
+.ad-info__stop ul { margin: 4px 0 0; padding-inline-start: 18px; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+.ad-info__stop small { font-size: 11.5px; color: var(--ink-2); }
+.ad-stop--error, .ad-stop--store, .ad-stop--slow { box-shadow: inset -3px 0 0 #c4452d; }
+.ad-stop--call, .ad-stop--price, .ad-stop--demo { box-shadow: inset -3px 0 0 var(--sun); }
+.ad-stop--active { box-shadow: inset -3px 0 0 var(--lime); }
+.ad-norec { margin: 0 0 10px; font-size: 13px; color: var(--ink-2); }
+.ad-gap { text-align: center; font-size: 11.5px; color: var(--ink-2); margin: 8px 0 2px; }
+.ad-ev { display: flex; justify-content: center; align-items: baseline; gap: 8px; margin: 4px auto; font-size: 13px; color: var(--ink-2); }
+.ad-ev span { padding: 3px 10px; border-radius: 999px; border: 1px dashed var(--edge); }
+.ad-ev time { font-size: 11px; }
+.ad-ev--err span { color: #c4452d; border-color: rgb(196 69 45 / .4); }
+.ad-ev--slow span { color: #8a5a00; border-color: rgb(255 210 94 / .9); }
+.ad-ev--open span, .ad-ev--tap span, .ad-ev--demo span, .ad-ev--rate span { color: var(--ink); background: var(--wash); border-style: solid; border-color: transparent; }
+.ad-row__stop { font-size: 12.5px; color: var(--ink-2); }
+.ad-row__stop::before { content: "■ "; font-size: 9px; vertical-align: 1px; color: rgb(11 11 12 / .25); }
+.ad-row__stop.ad-stop--error::before, .ad-row__stop.ad-stop--store::before, .ad-row__stop.ad-stop--slow::before { color: #c4452d; }
+.ad-row__stop.ad-stop--call::before, .ad-row__stop.ad-stop--price::before, .ad-row__stop.ad-stop--demo::before { color: #e0a800; }
+.ad-row__stop.ad-stop--active::before { color: #9ccc00; }
+.ad-row.is-on .ad-row__stop { color: rgb(255 255 255 / .7); }
+.ad-row__stop[class*="ad-stop--"] { box-shadow: none; }
+@media (max-width: 1023px) {
+  .ad-info { grid-template-columns: 1fr; }
 }

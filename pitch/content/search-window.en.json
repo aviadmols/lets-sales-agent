@@ -1,0 +1,18 @@
+{
+  "_": "The search window's own words in English, over search-window.json (language.js). Only what is drawn in the window.",
+  "availability": "Availability",
+  "privacyUrl": "https://bylets.com/privacy/",
+  "theirs": "Your search: :n results",
+  "theirsNone": "Your search: 0 results",
+  "theirsUnknown": "Couldn't check your search",
+  "theirsCheck": "Check",
+  "subDemoNote": "In the demo no email is sent, and the address isn't kept.",
+  "photoTry": "Or try it in one tap, with a product photo from the store:",
+  "photoOff": "Reading a photo needs Claude, and it isn't connected here right now. In a store with Let's it works.",
+  "oosAsk": "And if a product sells out?",
+  "oosPageReal": "A product sold out in your store right now, as its page shows it:",
+  "oosPageExample": "Everything is in stock in your store, so for example: say this product sold out.",
+  "oosExampleTag": "Example: say it sold out",
+  "letsFound": "Let's found :n",
+  "demoEmail": "dana@example.com"
+}

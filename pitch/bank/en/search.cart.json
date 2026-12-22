@@ -1,0 +1,26 @@
+{
+  "id": "search.cart",
+  "name": "Add to cart from the search",
+  "chip": "Add to cart",
+  "why": [
+    [
+      "In the stores that work with us, people who use the search buy 3.5 times more than people who don't.",
+      "So the way from search to cart has to be short."
+    ]
+  ],
+  "intro": [
+    [
+      "This is how you add to cart straight from the search, without leaving the results:"
+    ]
+  ],
+  "how": [
+    [
+      "The shopper adds to cart right from the results, without leaving the window.",
+      "You turn it on or off in the settings."
+    ]
+  ],
+  "offer": [
+    "Now the fun part: from search straight to cart. Show you?",
+    "Want to see a shopper go from search to cart in one click?"
+  ]
+}

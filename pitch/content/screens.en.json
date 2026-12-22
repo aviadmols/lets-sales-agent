@@ -1,0 +1,17 @@
+{
+  "answers": {
+    "from": "From:"
+  },
+  "scan": {
+    "seen": "We see:",
+    "similar": "Similar"
+  },
+  "search": {
+    "theirs": "Your search today:",
+    "unknown": "Couldn't check",
+    "none": "0 results",
+    "results": ":n results",
+    "check": "Check it yourself",
+    "lets": "With Let's · :n results"
+  }
+}

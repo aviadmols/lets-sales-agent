@@ -3,15 +3,20 @@
 // product rows of Let's search window. To change what the store owner sees, change it here.
 
 import { storeInsights } from "./insights.js";
+import { chatContent } from "./language.js";
+import { fill } from "./words.js";
 
+// the cards' words, in the chat's language (content/chat/cards.json)
+const C = (key, params) => fill(chatContent("chat/cards.json")[key], params);
 const nf = (n) => Number(n || 0).toLocaleString("he-IL");
-export const money = (n) => (n == null ? "" : "₪" + Math.round(n).toLocaleString("he-IL"));
+import { money } from "./language.js"; // the store's currency (language.js)
+export { money };
 
 // a product as a row of Let's search window: picture, name, a short line, price
 export const row = (p, why = "") => ({ id: p.id, title: p.title, image: p.image, price: money(p.price), url: p.url, why });
 
 // a product as a card on the Dock's arc
-export const productCard = (p) => ({ image: p.image, name: p.title, value: money(p.price), url: p.url, badge: p.onSale ? "במבצע" : "" });
+export const productCard = (p) => ({ image: p.image, name: p.title, value: money(p.price), url: p.url, badge: p.onSale ? C("on_sale") : "" });
 
 // What was read in the store, card by card. Right after the first read only one page of products is
 // in (store.complete === false): the cards then count only the whole store's number, never the page's.
@@ -21,25 +26,25 @@ export function storeCards(store) {
   const count = (n, text = "") => (all ? text || nf(n) : "");
   const withImage = store.products.filter((p) => p.image);
   const platform = d.platform === "shopify" ? "Shopify" : "WooCommerce";
-  const cards = [{ big: (d.countIsMinimum ? "+" : "") + nf(d.products), small: all ? "מוצרים קראתי מהחנות" : "מוצרים בחנות", name: store.name, value: platform }];
+  const cards = [{ big: (d.countIsMinimum ? "+" : "") + nf(d.products), small: all ? C("products_read") : C("products_in_store"), name: store.name, value: platform }];
   for (const t of d.topTypes.slice(0, 3)) {
     const p = withImage.find((x) => x.type === t.name);
-    if (p) cards.push({ image: p.image, name: t.name, value: count(t.count, `${nf(t.count)} מוצרים`), url: p.url });
+    if (p) cards.push({ image: p.image, name: t.name, value: count(t.count, C("products_n", { n: nf(t.count) })), url: p.url });
   }
   if (d.onSale) {
     const p = withImage.find((x) => x.onSale);
-    if (p) cards.push({ image: p.image, badge: "במבצע", name: "במבצע עכשיו", value: count(d.onSale), url: p.url });
+    if (p) cards.push({ image: p.image, badge: C("on_sale"), name: C("on_sale_now"), value: count(d.onSale), url: p.url });
   }
   if (d.thinText) {
     const p = withImage.find((x) => x.text.length < 40);
-    if (p) cards.push({ image: p.image, name: p.title, value: d.thinText > 1 ? count(d.thinText, `${nf(d.thinText)} כאלה`) : "", url: p.url, panel: { label: "כמעט בלי תיאור", text: "Let's קורא את התמונה, אז גם מוצר כזה נמצא בחיפוש." } });
+    if (p) cards.push({ image: p.image, name: p.title, value: d.thinText > 1 ? count(d.thinText, C("thin_n", { n: nf(d.thinText) })) : "", url: p.url, panel: { label: C("thin_label"), text: C("thin_text") } });
   }
   if (d.outOfStock) {
     const p = store.products.find((x) => !x.inStock && x.image);
-    if (p) cards.push({ image: p.image, badge: "אזל", name: "לא במלאי כרגע", value: count(d.outOfStock), url: p.url });
+    if (p) cards.push({ image: p.image, badge: C("out"), name: C("out_now"), value: count(d.outOfStock), url: p.url });
   }
-  if (d.price && all) cards.push({ big: money(d.price.median), small: "המחיר החציוני", name: "טווח מחירים", value: `${money(d.price.min)}–${money(d.price.max)}` });
-  cards.push({ big: d.searchApp || platform, small: "החיפוש באתר היום", name: "החיפוש היום", value: "" });
+  if (d.price && all) cards.push({ big: money(d.price.median), small: C("median"), name: C("price_range"), value: `${money(d.price.min)}–${money(d.price.max)}` });
+  cards.push({ big: d.searchApp || platform, small: C("search_today"), name: C("search_today_name"), value: "" });
   return cards;
 }
 

@@ -1,0 +1,25 @@
+{
+  "id": "search.share",
+  "name": "Sharing and copying a search",
+  "chip": "Share a search",
+  "why": [
+    [
+      "And whoever gets the link lands on exactly the same results."
+    ]
+  ],
+  "intro": [
+    [
+      "Any search can be sent: copy a link, or straight to WhatsApp."
+    ]
+  ],
+  "how": [
+    [
+      "Every search gets a link that opens the store on the same results.",
+      "Nothing to set, it works on every search."
+    ]
+  ],
+  "offer": [
+    "And a shopper who found something good wants to send it to a friend. Show you how?",
+    "Want to see how a search turns into a link you send on WhatsApp?"
+  ]
+}

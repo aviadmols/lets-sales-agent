@@ -1,0 +1,61 @@
+/* The tagging demos (modules-tags.js): the search window's parts (ls-tag, ls-swatch, ls-you, LETS's tokens), laid out
+   for the chat. Never wider than the chat: every row wraps, a long name breaks. */
+
+.lp-tags, .lp-sem { width: min(440px, 100%); max-width: 100%; box-sizing: border-box; text-align: start; opacity: 0; transition: opacity .42s ease; }
+.lp-tags.is-ready, .lp-sem.is-ready { opacity: 1; }
+.lp-tags *, .lp-sem * { box-sizing: border-box; min-width: 0; }
+
+/* ---------------------------------------------------------------- tags: a product, its photo scanned, its tags */
+.lp-tags__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lp-tags__item { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px; border-radius: var(--ls-r-card, 16px); background: var(--ls-bg, #fff); box-shadow: inset 0 0 0 1px var(--ls-line, rgb(11 11 12 / .08)); }
+.lp-tags__photo { position: relative; display: block; width: 76px; aspect-ratio: 1; overflow: hidden; border-radius: var(--ls-r-image, 10px); background: var(--ls-bg-sunken, #f4f4f5); }
+.lp-tags__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* the scan: a light line passes once over the photo */
+.lp-tags__scan { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, transparent 0 40%, rgb(255 255 255 / .75) 50%, transparent 60% 100%); background-size: 100% 250%; }
+.lp-tags.is-ready .lp-tags__scan { animation: lp-tags-scan .9s cubic-bezier(.4, 0, .2, 1) var(--d, 0ms) both; }
+.lp-tags__name { font-size: var(--lsp-text-sm, 14px); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; margin-bottom: 8px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lp-tags__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* a tag (ls-tag), its words whole; one Let's added (never in the name or the store's tags) carries a dot */
+.lp-tg { height: auto; min-height: 26px; padding: 3px 10px; gap: 6px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+.lp-tg .ls-swatch { width: 12px; height: 12px; }
+.lp-tags .ls-tag.lp-tg--kind { background: var(--ls-fg, #0b0b0c); color: var(--ls-bg, #fff); font-weight: 500; }
+.lp-tg.is-fresh::after { content: ""; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--ls-accent, #0b0b0c); opacity: .55; }
+.lp-tags .ls-tag.lp-tg--kind.is-fresh::after { background: var(--ls-bg, #fff); }
+.lp-tags.is-ready .lp-tg, .lp-sem.is-ready .lp-tg { animation: lp-tg-in .32s cubic-bezier(.22, 1, .36, 1) var(--d, 0ms) both; }
+
+.lp-tags__foot { margin: 12px 2px 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: var(--lsp-text-sm, 14px); color: var(--ls-fg-muted, #5c5c63); }
+.lp-tags__foot b { color: var(--ls-fg, #0b0b0c); font-weight: 600; }
+.lp-tags__fresh { display: inline-flex; align-items: center; gap: 6px; }
+.lp-tags__fresh i { width: 5px; height: 5px; border-radius: 50%; background: var(--ls-accent, #0b0b0c); opacity: .55; }
+.lp-tags.is-ready .lp-tags__foot { animation: lp-tg-in .4s ease var(--d, 0ms) both; }
+
+/* ---------------------------------------------------------------- semantic: the search, their search and Let's, the product */
+.lp-sem { display: grid; gap: 12px; }
+.lp-sem__item { padding: 12px; border-radius: var(--ls-r-card, 16px); background: var(--ls-bg, #fff); box-shadow: inset 0 0 0 1px var(--ls-line, rgb(11 11 12 / .08)); }
+.lp-sem .ls-you { margin-bottom: 10px; }
+.lp-sem .ls-you__bubble { overflow-wrap: anywhere; }
+.lp-sem__vs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; font-size: var(--lsp-text-xs, 12px); }
+.lp-sem__vs > span { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--ls-r-tag, 999px); background: var(--ls-bg-sunken, #f4f4f5); }
+.lp-sem__vs b { font-weight: 600; }
+.lp-sem__vs .is-off b { color: var(--ls-danger, #c62828); }
+.lp-sem__vs .is-hit b { color: var(--ls-success, #2e7d32); }
+.lp-sem__hit { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 10px; }
+.lp-sem__photo { display: block; width: 64px; aspect-ratio: 1; overflow: hidden; border-radius: var(--ls-r-image, 10px); background: var(--ls-bg-sunken, #f4f4f5); }
+.lp-sem__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lp-sem__name { font-size: var(--lsp-text-sm, 14px); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.lp-sem__none { display: inline-block; margin-top: 4px; font-size: var(--lsp-text-xs, 12px); color: var(--ls-fg-muted, #5c5c63); }
+.lp-sem__by { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lp-sem__byt { font-size: var(--lsp-text-xs, 12px); color: var(--ls-fg-muted, #5c5c63); }
+.lp-sem .ls-tag.lp-tg.is-hit { background: var(--ls-fg, #0b0b0c); color: var(--ls-bg, #fff); }
+.lp-sem.is-ready .lp-sem__item { animation: lp-tg-in .45s ease var(--d, 0ms) both; }
+
+@keyframes lp-tags-scan { 0% { opacity: 1; background-position: 0 100%; } 85% { opacity: 1; } 100% { opacity: 0; background-position: 0 0; } }
+@keyframes lp-tg-in { from { opacity: 0; transform: translateY(4px) scale(.96); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-tags.is-ready .lp-tags__scan, .lp-tags.is-ready .lp-tg, .lp-sem.is-ready .lp-tg, .lp-tags.is-ready .lp-tags__foot, .lp-sem.is-ready .lp-sem__item { animation: none; }
+  .lp-tags, .lp-sem { transition: none; }
+}

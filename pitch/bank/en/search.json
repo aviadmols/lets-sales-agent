@@ -1,0 +1,16 @@
+{
+  "id": "search",
+  "name": "Your search vs Let's",
+  "chip": "Show me a search",
+  "again": "Search something else",
+  "offer": [
+    "Want to see what your shoppers would find?",
+    "Let's search something on your store, like a shopper?"
+  ],
+  "how": [
+    [
+      "Let's searches every product by its name, description, tags and what its photo shows.",
+      "A typo or the wrong keyboard still gets a result."
+    ]
+  ]
+}

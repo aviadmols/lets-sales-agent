@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { screenLang } from "./language.js";
 
 export const LETS_REPO = process.env.LETS_REPO || "C:/Users/user/Desktop/Projects/UPSELL";
 export const LETS_REF = process.env.LETS_REF || "origin/main";
@@ -35,15 +36,19 @@ export const SHARED_FILES = {
   "/lets/components.css": `${SEARCH}/lets-search/components.css`,
   // the search window's own rules (chip row, chosen filters, filter sheet), for the search demo's window
   "/lets/drawer.css": `${SEARCH}/lets-search/drawer.css`,
+  // Let's Gift's stage (its ink band, the segmented bar of its steps, the back button, the step's line): the look of a
+  // module's steps in the chat (pitch.js stepper)
+  "/lets/gift.css": "apps/api/public/lets-search/gift/gift.css",
 };
 
 // The search window's words and icons, as the drawer itself has them: its WORDS literal (drawer/02-words.js) and its
 // icon sprite (drawer/08-shadow-root.js), read from the source and evaluated alone, in a sandbox with nothing in it.
 // With them, the facet names the LETS panel gives a store's filters (Catalog lang: type, category, brand; Search
-// lang: tags). Read once.
-let kit;
-export function drawerKit() {
-  if (kit) return kit;
+// lang: tags), in the language asked (the screen's, language.js): the drawer's WORDS of it, else its English, as the
+// drawer falls back. Read once per language.
+const kits = new Map();
+export function drawerKit(lang = screenLang()) {
+  if (kits.has(lang)) return kits.get(lang);
   const words = letsFile(`${SEARCH}/lets-search/drawer/02-words.js`);
   const at = words.indexOf("const WORDS = {");
   const end = words.slice(at).match(/^ {2}\};$/m);
@@ -61,13 +66,25 @@ export function drawerKit() {
     const stop = text.indexOf("]", i);
     return Object.fromEntries([...text.slice(start, stop).matchAll(/'([a-z_]+)' => '([^']*)'/g)].map((m) => [m[1], m[2]]));
   };
-  const fields = phpArray("apps/api/app/Modules/Catalog/lang/he/catalog.php", "sku");
-  const tabs = phpArray("apps/api/app/Modules/Search/lang/he/filter_choices.php", "tags");
+  const words$ = WORDS[lang] || WORDS.en;
+  const langFile = (module, name) => {
+    for (const l of [lang, "en", "he"]) {
+      try {
+        return phpArray(`apps/api/app/Modules/${module}/lang/${l}/${name}.php`, name === "catalog" ? "sku" : "tags");
+      } catch {
+        /* that language's file is not there: the next */
+      }
+    }
+    return {};
+  };
+  const fields = langFile("Catalog", "catalog");
+  const tabs = langFile("Search", "filter_choices");
   // the Saved tab's and "Notify me"'s own icons (drawer/16-saved-email.js): the bell, the envelope, the close X's shape
   const saved = letsFile(`${SEARCH}/lets-search/drawer/16-saved-email.js`);
   const quoted = (name) => saved.match(new RegExp(`const ${name} = '([^']+)';`))[1];
   const icons = { bell: quoted("BELL_ICON"), mail: quoted("MAIL_ICON"), close: saved.match(/function closeX\(attr\)[^\n]*?(<svg viewBox="0 0 14 14".*?<\/svg>)/)[1] };
-  kit = { words: WORDS.he, sprite, icons, facetNames: { type: fields.type, category: fields.category, brand: fields.brand, tag: tabs.tags } };
+  const kit = { lang, words: words$, sprite, icons, facetNames: { type: fields.type, category: fields.category, brand: fields.brand, tag: tabs.tags } };
+  kits.set(lang, kit);
   return kit;
 }
 
@@ -122,6 +139,85 @@ export function searchEngine() {
 export function captionPrompt() {
   return newestPrompt(CAPTION_DIR, "caption");
 }
+
+// ---------------------------------------------------------------- how LETS tags a product's colours
+const ENRICH_DIR = "apps/api/app/Modules/Enrichment/Prompts";
+const CATALOG = "apps/api/app/Modules/Catalog";
+
+// The newest prompt LETS places a store's own colour names among its shades with (Enrichment, PlaceColourNames).
+export function colourNamesPrompt() {
+  return newestPrompt(ENRICH_DIR, "colour_names");
+}
+
+// the strings of a PHP list literal: ['a', "b's", 'c']
+const phpStrings = (list) => [...list.matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g)].map((m) => (m[1] ?? m[2]).replace(/\\(.)/g, "$1"));
+// the text of a PHP function's body or a constant's array, from its name to the end of its brackets
+function phpBlock(text, start) {
+  const at = text.indexOf(start);
+  if (at < 0) throw new Error(`LETS colour files: "${start}" not found`);
+  const open = text.indexOf("[", at) >= 0 && (text.indexOf("{", at) < 0 || text.indexOf("[", at) < text.indexOf("{", at)) ? "[" : "{";
+  const close = open === "[" ? "]" : "}";
+  let depth = 0;
+  for (let i = text.indexOf(open, at); i < text.length; i++) {
+    if (text[i] === open) depth++;
+    else if (text[i] === close && --depth === 0) return text.slice(at, i + 1);
+  }
+  throw new Error(`LETS colour files: "${start}" not closed`);
+}
+// an enum's cases (CaseName => 'value') and a `match` of it (self::A, self::B => <value>)
+const enumCases = (text) => Object.fromEntries([...text.matchAll(/case\s+(\w+)\s*=\s*'([^']+)'/g)].map((m) => [m[1], m[2]]));
+function enumMatch(text, fn, cases, value) {
+  const out = {};
+  for (const m of phpBlock(text, `function ${fn}`).matchAll(/((?:self::\w+\s*,?\s*)+)=>\s*([^\n]+?),?\s*$/gm)) {
+    for (const c of m[1].matchAll(/self::(\w+)/g)) out[cases[c[1]]] = value(m[2]);
+  }
+  return out;
+}
+
+let colourData;
+// LETS's colours, read from its own files: the shades (ColorShade: their families and hex), the families
+// (ColorFamily: hex), their names (Catalog lang he and en colors.php), the patterns (FabricPattern), and how a name is
+// read in code (ColorWords: every shade's and pattern's names, the prefixes a Hebrew word takes; HebrewFinals). Read once.
+export function colourVocabulary() {
+  if (colourData) return colourData;
+  const shadeFile = letsFile(`${CATALOG}/Enums/ColorShade.php`);
+  const familyFile = letsFile(`${CATALOG}/Enums/ColorFamily.php`);
+  const patternFile = letsFile(`${CATALOG}/Enums/FabricPattern.php`);
+  const words = letsFile(`${CATALOG}/Support/ColorWords.php`);
+  const he = letsFile(`${CATALOG}/lang/he/colors.php`);
+  const en = letsFile(`${CATALOG}/lang/en/colors.php`);
+  const finals = letsFile("apps/api/app/Core/Text/HebrewFinals.php");
+
+  const shadeCases = enumCases(shadeFile);
+  const familyCases = enumCases(familyFile);
+  const hexOf = (v) => (v.match(/'(#[0-9A-Fa-f]{3,6})'/) || [])[1] || null;
+  const shadeFamilies = enumMatch(shadeFile, "families", shadeCases, (v) => [...v.matchAll(/ColorFamily::(\w+)/g)].map((m) => familyCases[m[1]]));
+  const shadeHex = enumMatch(shadeFile, "hex", shadeCases, hexOf);
+  const familyHex = enumMatch(familyFile, "hex", familyCases, hexOf);
+  const labels = (section, file = he) => Object.fromEntries([...phpBlock(file, `'${section}'`).matchAll(/'(\w+)'\s*=>\s*'([^']*)'/g)].map((m) => [m[1], m[2]]));
+  const heFamilies = labels("families");
+  const enFamilies = labels("families", en);
+  const heShades = labels("shades");
+  const hePatterns = labels("patterns");
+  const enShades = labels("shades", en);
+  const enPatterns = labels("patterns", en);
+  const names = (constName) => Object.fromEntries([...phpBlock(words, `const ${constName}`).matchAll(/'(\w+)'\s*=>\s*\[([^\]]*)\]/g)].map((m) => [m[1], phpStrings(m[2])]));
+  const shadeNames = names("SHADES");
+  const patternNames = names("PATTERNS");
+
+  colourData = {
+    shades: Object.values(shadeCases).map((key) => ({ key, he: heShades[key] || key, en: enShades[key] || key, families: shadeFamilies[key] || [], hex: shadeHex[key] || null, names: shadeNames[key] || [] })),
+    families: Object.values(familyCases).map((key) => ({ key, he: heFamilies[key] || key, en: enFamilies[key] || key, hex: familyHex[key] || null })),
+    patterns: Object.values(enumCases(patternFile)).map((key) => ({ key, he: hePatterns[key] || key, en: enPatterns[key] || key, names: patternNames[key] || [] })),
+    prefixes: (words.match(/PREFIXES\s*=\s*'([^']*)'/) || [])[1] || "",
+    finals: Object.fromEntries([...phpBlock(finals, "const MAP").matchAll(/'(.)'\s*=>\s*'(.)'/gu)].map((m) => [m[1], m[2]])),
+    from: { shades: `${CATALOG}/Enums/ColorShade.php`, words: `${CATALOG}/Support/ColorWords.php` },
+  };
+  return colourData;
+}
+
+// a colour's, a family's or a pattern's name in the screen's language (LETS's colors.php of it)
+export const colourName = (x) => (x ? x[screenLang()] || x.en || x.he || x.key : "");
 
 export function sharedFilesMissing() {
   return Object.values(SHARED_FILES).filter((f) => {

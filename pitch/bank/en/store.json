@@ -1,0 +1,14 @@
+{
+  "id": "store",
+  "name": "What I read from the store",
+  "chip": "What did you find on our store?",
+  "offer": [
+    "Want to see what I read from your store?"
+  ],
+  "how": [
+    [
+      "Let's reads your whole catalogue by itself: products, prices and photos.",
+      "Nothing to set up, this is what it already knows about you."
+    ]
+  ]
+}

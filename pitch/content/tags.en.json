@@ -1,0 +1,65 @@
+{
+  "_": "tags.json in English (lib/language.js). Two kinds of words in one file: the screen words (fresh, line, from_*, scan, theirs, lets, not_in_name, found_by, lede) follow the store's language; the lines the chat says instead of a demo (needs_model, unread, none) follow the chat's language.",
+  "tags": {
+    "fresh": ":n of the tags aren't written in the product's name or in your tags",
+    "line": "Without anyone typing a tag.",
+    "from_photo": "From the photo",
+    "from_name": "From the colour name",
+    "scan": "Reading the photo",
+    "needs_model": [
+      [
+        "Let's tags by reading each product's photo, and the reading isn't connected here right now.",
+        "I won't make tags up for you. Let me check with the founder and get back to you."
+      ]
+    ],
+    "unread": [
+      [
+        "I tried to read a few of your photos and it didn't work this time.",
+        "Let me check with the founder and get back to you."
+      ]
+    ],
+    "none": [
+      [
+        "I couldn't find products with a photo I can read on your store right now.",
+        "Let me check with the founder and get back to you."
+      ]
+    ]
+  },
+  "colors": {
+    "lede": {
+      "both": ":name of the products got a colour from your colour names, and :photo from the photo.",
+      "name": ":name of the products got a colour from your colour names.",
+      "photo": ":photo of the products got a colour from the photo, with no colour name at all."
+    },
+    "needs_model": [
+      [
+        "Let's takes colours from the products' colour names and from the photos.",
+        "You don't have enough colour names, and the photos need the model to read them, which isn't connected here right now."
+      ]
+    ],
+    "none": [
+      [
+        "I checked, and didn't find enough products in several colours for a colour filter to show anything.",
+        "Want to move on?"
+      ]
+    ]
+  },
+  "semantic": {
+    "theirs": "Your search",
+    "lets": "With Let's",
+    "not_in_name": "No word of the search is in the product's name",
+    "found_by": "Found it by",
+    "needs_model": [
+      [
+        "Search by meaning works from the photos Let's reads, and the reading isn't connected here right now.",
+        "I won't make up results for you. Let me check with the founder and get back to you."
+      ]
+    ],
+    "none": [
+      [
+        "I haven't found a search by meaning on your store yet that your own search misses.",
+        "Want to carry on?"
+      ]
+    ]
+  }
+}

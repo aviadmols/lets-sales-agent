@@ -1,0 +1,34 @@
+{
+  "id": "us",
+  "runs": "page",
+  "params": {
+    "section": "us"
+  },
+  "order": 35,
+  "name": "מי אנחנו",
+  "chip": "מי אתם?",
+  "shows": "Who we are, drawn like bylets.com's personal pages: the two founders, Tomer Ronen (front-end and UX) and Aviad Molshazki (back-end, AI and systems), with their photos, and 12 years of designing and building online stores.",
+  "control": "Nothing to set.",
+  "use_when": "They ask who is behind Let's, who they would work with, whether you are a big company, or how long you have done this.",
+  "next": "rate",
+  "intro": [
+    [
+      "אנחנו שניים, תומר ואביעד, המייסדים של Let's.",
+      "אנחנו כאן איתך, כדי שהחנות תהיה הכי טובה שהיא יכולה:"
+    ],
+    [
+      "נעים להכיר: תומר ואביעד, מאחורי Let's.",
+      "אנחנו כאן איתך, כדי שהחנות תהיה הכי טובה שהיא יכולה:"
+    ]
+  ],
+  "how": [
+    [
+      "אנחנו שני מייסדים שבונים חנויות אונליין כבר 12 שנה.",
+      "אתם מדברים ישירות איתנו."
+    ]
+  ],
+  "offer": [
+    "רוצה להכיר את מי שעומד מאחורי Let's?",
+    "להראות לך מי אנחנו?"
+  ]
+}

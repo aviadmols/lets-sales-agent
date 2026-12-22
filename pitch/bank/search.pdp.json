@@ -1,0 +1,34 @@
+{
+  "id": "search.pdp",
+  "runs": "pdp",
+  "params": {},
+  "order": 3,
+  "name": "שורת חיפוש בדף מוצר",
+  "chip": "שורה בדף מוצר",
+  "shows": "A product page of their own store with Let's row under \"add to cart\", as Let's places it: the shopper asks about this product or searches anything from there. Pressing the row opens the product's own view: the product, its facts as the store gives them, and the questions Let's offers to ask. The page around it is a picture; the product is theirs.",
+  "control": "The owner turns the row on or off, or places it in a spot of their own on the product page (dashboard, settings).",
+  "use_when": "They ask about product pages, questions shoppers have before buying, or where Let's appears on the site besides the search.",
+  "next": "search",
+  "why": [
+    [
+      "וחוץ מהחיפוש, Let's יושב גם בדף המוצר עצמו, מתחת לכפתור.",
+      "שם הוא עונה על המוצר מתוך המידע שלו."
+    ]
+  ],
+  "intro": [
+    [
+      "ככה זה נראה בדף מוצר אצלך, מתחת ל\"הוספה לסל\".",
+      "אפשר לשאול על המוצר או לחפש כל דבר. נסה ללחוץ:"
+    ]
+  ],
+  "how": [
+    [
+      "השורה של Let's יושבת מתחת ל\"הוספה לסל\", ושם הגולש שואל על המוצר או מחפש משהו אחר.",
+      "אפשר להדליק אותה, לכבות, או למקם אותה במקום אחר בדף."
+    ]
+  ],
+  "offer": [
+    "ויש עוד מקום ש-Let's עובד בו: דף המוצר עצמו. להראות?",
+    "רוצה לראות את Let's בתוך דף מוצר שלך?"
+  ]
+}

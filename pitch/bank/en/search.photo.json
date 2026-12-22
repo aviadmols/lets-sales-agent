@@ -1,0 +1,21 @@
+{
+  "id": "search.photo",
+  "name": "Search by photo",
+  "chip": "Search by photo",
+  "intro": [
+    [
+      "You can also search by photo: upload one, take one, or tap a photo from the store.",
+      "Try it:"
+    ]
+  ],
+  "how": [
+    [
+      "The shopper uploads a photo, and Let's finds similar products in your store.",
+      "You turn photo search on or off in the settings."
+    ]
+  ],
+  "offer": [
+    "There's photo search too. Want to try it?",
+    "Want to see a shopper search by photo?"
+  ]
+}

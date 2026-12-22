@@ -1,0 +1,21 @@
+{
+  "id": "panel.settings",
+  "name": "The settings",
+  "chip": "Settings",
+  "intro": [
+    [
+      "This is where you set what shows up in the search and how it talks to shoppers.",
+      "Photo search, questions, similar products, the tone. All yours."
+    ]
+  ],
+  "how": [
+    [
+      "Everything the search window shows, and how it talks, is set here.",
+      "Every switch can be turned on or off."
+    ]
+  ],
+  "offer": [
+    "And it's all in your hands. Show you the settings?",
+    "Want to see what you control?"
+  ]
+}

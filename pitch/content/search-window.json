@@ -1,11 +1,19 @@
 {
   "availability": "זמינות",
   "privacyUrl": "https://bylets.com/he/privacy/",
+  "creditUrl": "https://bylets.com/",
+  "theirs": "בחיפוש שלכם: :n תוצאות",
+  "theirsNone": "בחיפוש שלכם: 0 תוצאות",
+  "theirsUnknown": "את החיפוש שלכם לא הצלחתי לבדוק",
+  "theirsCheck": "לבדוק",
   "subDemoNote": "בהדגמה לא נשלח מייל, והכתובת לא נשמרת.",
   "photoTry": "או לנסות בלחיצה, עם תמונה של מוצר מהחנות:",
   "photoOff": "כדי לקרוא תמונה צריך חיבור ל-Claude, והוא לא מחובר כאן כרגע. בחנות עם Let's זה עובד.",
   "oosAsk": "ומה אם מוצר אזל?",
-  "oosReal": "למשל \":t\", שאזל אצלכם עכשיו. ככה זה נראה בעמוד שלו:",
-  "oosExample": "אצלכם הכל במלאי כרגע, אז לדוגמה: נניח ש\":t\" אזל. ככה זה נראה בעמוד שלו:",
-  "oosExampleTag": "לדוגמה: נניח שזה אזל"
+  "oosPageReal": "מוצר שאזל אצלכם עכשיו, כך בעמוד שלו:",
+  "oosPageExample": "אצלכם הכל במלאי, אז לדוגמה: נניח שהמוצר הזה אזל.",
+  "oosExampleTag": "לדוגמה: נניח שזה אזל",
+  "waUrl": "https://wa.me/?text=",
+  "letsFound": "Let's מצא :n",
+  "demoEmail": "dana@example.com"
 }

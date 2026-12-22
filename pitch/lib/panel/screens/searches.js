@@ -56,7 +56,7 @@ export default function searchesScreen(m, { store }) {
     <div class="lp-d-scroll-x"><table class="lp-d-tbl">
       <thead><tr><th>${T("top.cols.search")}</th><th class="r">${T("top.cols.searches")}</th><th>${T("top.cols.clicked")}</th><th class="r">${T("top.cols.adds")}</th><th class="r">${T("top.cols.sales")}</th><th class="r">${T("top.cols.trend")}</th></tr></thead>
       <tbody>${a.rows.map((r) => `<tr>
-        <td><span class="lp-d-t">${img(r.picture)}<span><b><bdi>${r.empty ? `<s>${esc(r.query)}</s>` : esc(r.query)}</bdi></b><span>← ${r.empty ? T("top.nothing") : r.found ? `<bdi>${esc(r.found)}</bdi>` : T("top.no_click")}</span></span></span></td>
+        <td><span class="lp-d-t">${img(r.picture)}<span><b><bdi>${r.empty ? `<s>${esc(r.query)}</s>` : esc(r.query)}</bdi></b><span>${ARROW} ${r.empty ? T("top.nothing") : r.found ? `<bdi>${esc(r.found)}</bdi>` : T("top.no_click")}</span></span></span></td>
         <td class="r lp-d-num">${nf(r.searches)}</td>
         <td><span class="lp-d-meter lp-d-num"><i><u style="width: ${r.clicked || 0}%"></u></i>${r.clicked == null ? "—" : r.clicked + "%"}</span></td>
         <td class="r lp-d-num">${nf(r.adds)}</td>

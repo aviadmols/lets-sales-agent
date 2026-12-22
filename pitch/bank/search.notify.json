@@ -4,21 +4,32 @@
   "params": {
     "focus": "notify"
   },
-  "order": 15,
-  "name": "הרשמה לעדכונים",
-  "chip": "עדכון כשיש חדש",
+  "order": 12,
+  "name": "שמירת חיפוש והתראות",
+  "chip": "שמירת חיפוש והתראות",
   "shows": "The \"notify me\" sign-up in the search window: a shopper leaves an email to hear when their search has new results or a product they like goes on sale. The demo sends nothing and keeps no address.",
   "control": "The owner turns the sign-up on or off and sees who is waiting (dashboard).",
   "use_when": "They ask about bringing shoppers back, sale alerts, back in stock, email lists.",
-  "next": "answers",
+  "next": "search.share",
   "intro": [
     [
-      "ככה קונה מבקש שיעדכנו אותו כשהחיפוש שלו מתעדכן או כשמוצר יורד במחיר.",
-      "זה דרך להחזיר אותו לחנות, ורוב הרכישות קורות בביקור השני ואילך."
+      "קונה יכול לשמור חיפוש ולבקש עדכון כשנכנס משהו חדש או כשמחיר יורד:"
+    ]
+  ],
+  "how": [
+    [
+      "הגולש משאיר מייל ומקבל עדכון כשיש תוצאות חדשות או מבצע על מוצר שאהב.",
+      "בדשבורד רואים מי מחכה, ובהגדרות מדליקים או מכבים."
     ]
   ],
   "offer": [
-    "רוצה לראות איך קונה נרשם לעדכון?",
-    "בא לך לראות את ההרשמה לעדכונים?"
+    "ומה עם מי שעוד לא מוכן לקנות? יש לזה פתרון יפה. להראות?",
+    "רוצה לראות איך מחזירים קונה שעוד מתלבט?"
+  ],
+  "why": [
+    [
+      "רוב הרכישות קורות בביקור השני ואילך, לא בראשון.",
+      "עדכון כזה הוא סיבה טובה לחזור."
+    ]
   ]
 }

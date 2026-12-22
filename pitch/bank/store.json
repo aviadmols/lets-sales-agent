@@ -1,14 +1,20 @@
 {
   "id": "store",
   "runs": "store",
-  "order": 90,
+  "order": 1,
   "name": "מה קראתי מהחנות",
   "chip": "מה מצאת אצלנו?",
   "shows": "Facts read from the visitor's own catalogue right now: how many products, types, prices, photos, what stands out.",
   "control": "Nothing to control: it shows what Let's read.",
   "use_when": "Right after a store address is given (opens by itself), or when they ask what was found.",
-  "next": "search",
+  "next": "answers",
   "offer": [
     "רוצה לראות מה קראתי מהחנות שלך?"
+  ],
+  "how": [
+    [
+      "Let's קורא את כל הקטלוג שלכם לבד: מוצרים, מחירים ותמונות.",
+      "אין מה להגדיר, זה מה שהוא כבר יודע עליכם."
+    ]
   ]
 }

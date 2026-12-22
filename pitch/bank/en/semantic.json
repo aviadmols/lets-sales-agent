@@ -1,0 +1,29 @@
+{
+  "id": "semantic",
+  "name": "Search by meaning",
+  "chip": "Search by meaning",
+  "intro": [
+    [
+      "And this is what the tags do for search.",
+      "Notice: none of these words is in the product's name:"
+    ],
+    [
+      "Search by meaning, on your store:"
+    ]
+  ],
+  "how": [
+    [
+      "Let's also searches by each product's tags and what its photo shows.",
+      "So a word that isn't in the name still finds the product."
+    ]
+  ],
+  "why": [
+    [
+      "A shopper writes in their own words, and finds the product even when those words aren't in its name."
+    ]
+  ],
+  "offer": [
+    "Want to see a shopper find a product with words that aren't in its name?",
+    "Want me to show you a search that finds it even when the words aren't in the product name?"
+  ]
+}

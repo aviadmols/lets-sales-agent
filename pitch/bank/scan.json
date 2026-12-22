@@ -1,16 +1,22 @@
 {
   "id": "scan",
   "runs": "scan",
-  "order": 30,
+  "order": 33,
   "name": "סריקת מוצר מתמונה",
   "chip": "תסרוק מוצר",
   "again": "לסרוק מוצר אחר",
   "shows": "How Let's reads one product photo of theirs once (what it sees, the words it adds), and similar products found by it. Needs the model connection to read; without it shows the product only and says so.",
   "control": "Nothing to set: it runs once per product.",
   "use_when": "They ask about photos, image search or how Let's understands products.",
-  "next": "panel.home",
+  "next": "together",
   "offer": [
-    "רוצה לראות איך Let's קורא תמונה של מוצר?",
-    "בא לך לראות סריקה של מוצר?"
+    "רוצה לראות איך Let's קורא תמונה של מוצר שלך?",
+    "בא לך לראות מה Let's רואה בתמונה של מוצר?"
+  ],
+  "how": [
+    [
+      "כל תמונת מוצר נקראת פעם אחת, והמילים שלה נכנסות לחיפוש.",
+      "אין מה להגדיר, זה רץ לבד על כל מוצר."
+    ]
   ]
 }

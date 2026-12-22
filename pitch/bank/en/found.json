@@ -1,0 +1,25 @@
+{
+  "id": "found",
+  "name": "Searches I checked on your store",
+  "chip": "What did you find in our search?",
+  "intro": [
+    [
+      "I searched your store the way shoppers really type, not by product names.",
+      "Here's how it came out:"
+    ],
+    [
+      "I checked a few more searches on your store, the way shoppers write.",
+      "Here's what came out:"
+    ]
+  ],
+  "how": [
+    [
+      "We ran these searches on your live store, the way shoppers type them.",
+      "Nothing to set: this is what your shoppers meet today."
+    ]
+  ],
+  "offer": [
+    "I checked a few more searches on your store. Show you?",
+    "Want to see more searches I ran on your store?"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "together",
+  "name": "How we work with you",
+  "chip": "How do you work with us?",
+  "intro": [
+    [
+      "This isn't a tool you install and we disappear.",
+      "Here's how we work with a store:"
+    ],
+    [
+      "After the install we don't disappear.",
+      "Here's what it looks like with us:"
+    ]
+  ],
+  "how": [
+    [
+      "We set it up with you, and go over a weekly report together.",
+      "A pilot on us, no contract, easy to undo."
+    ]
+  ],
+  "offer": [
+    "Want to see how we work with you after the install?",
+    "Want me to show you what happens after you install?"
+  ]
+}

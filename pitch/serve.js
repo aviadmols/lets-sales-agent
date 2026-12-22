@@ -7,20 +7,26 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SHARED_FILES, sharedFilesMissing, letsFile, letsCommit, LETS_REF } from "./lib/lets.js";
-import { readStore, fillStore } from "./lib/catalog.js";
+import { readStore, fillStore, readCurrency } from "./lib/catalog.js";
 import { findShowcases, letsSearch, topWords } from "./lib/showcase.js";
-import { searchWindow, photoSearch, similarInStock } from "./lib/search-window.js";
+import { searchWindow, photoSearch, similarInStock, railOf, soldOutPick } from "./lib/search-window.js";
+import { productPage } from "./lib/product-page.js";
 import { semanticShowcases, sampleProducts } from "./lib/semantic.js";
+import { tagCards, colourWindow, meaningSearches } from "./lib/tags.js";
 import { storeAnswer, POLICY_QUESTION } from "./lib/answers.js";
 import { storeCards, productCard, row } from "./lib/cards.js";
 import { storePages } from "./lib/pages.js";
 import { renderPanel } from "./lib/panel/index.js";
 import { letsSite } from "./lib/site.js";
-import { lead, allLeads, forget, storeFor, keepStore, addMessage, save, newVisitorId } from "./lib/memory.js";
-import { opening, storeIntro, searchIntro, searchNamedIntro, answersIntro, scanIntro, freeTurn, readPhoto, claudeState, chipsFor } from "./lib/brain.js";
-import { moduleOf, nextFor, offerLine, introLines, resolve } from "./lib/bank.js";
-import { line, content } from "./lib/words.js";
+import { lead, knownLead, allLeads, forget, storeFor, keepStore, addMessage, save, newVisitorId } from "./lib/memory.js";
+import { opening, storeIntro, searchIntro, searchNamedIntro, answersIntro, scanIntro, freeTurn, readPhoto, claudeState, chipsFor, isDemoStore } from "./lib/brain.js";
+import { moduleOf, nextFor, offerLine, whyLines, introLines, howLines, resolve, answerLines, skipped, pass, FLOW } from "./lib/bank.js";
+import { readAbout } from "./lib/about.js";
+import { langOf, inLang, screenMeta, screenContent, inChat, chatLang, chatLangOf, chatDir, chatContent } from "./lib/language.js";
+import { noteStore, noteNoSite, remember, forVisitor, memoryOf } from "./lib/recall.js";
+import { line, content, fill, pick } from "./lib/words.js";
 import { adminList, adminLead } from "./lib/admin.js";
+import { clientEvent, served } from "./lib/events.js";
 import { runSearch, normalizeUrl } from "../lib/scan.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -37,6 +43,9 @@ const adminOnly = (q) => {
 };
 const STORE_FRESH_MS = 24 * 60 * 60 * 1000;
 const PREPARE_WAIT_MS = 75000;
+// how many products a row of cards (M.rail) shows at most
+const RAIL_MOST = 12;
+const pickWords = (from, ...keys) => Object.fromEntries(keys.map((k) => [k, from[k]]));
 
 class Problem extends Error {
   constructor(message, status = 400) {
@@ -45,14 +54,29 @@ class Problem extends Error {
   }
 }
 
+// every line the chat says goes through the memory (lib/recall.js): on our demo store it speaks of it as ours
 const say = (l, lines, extra) => {
-  for (const line of lines) addMessage(l, "bot", line, extra);
-  return lines;
+  const said = forVisitor(l, lines);
+  for (const line of said) addMessage(l, "bot", line, extra);
+  return said;
 };
+
+// the language the chat speaks in this request (language.js): asked now (?lang=), else the visitor's, else Hebrew
+const chatLangFor = (q, body) => chatLangOf(q.lang || body.lang) || knownLead(q.vid || body.vid)?.lang || "he";
 
 function leadOf(vid) {
   if (!vid) throw new Problem(line("problem.no_visitor"));
   return lead(vid);
+}
+
+// The chips under a free reply: when it ends by offering something, the yes to it comes first ("כן, תראה לי" opens the
+// module it offered; "כן" answers a yes/no question), then the usual ones.
+function yesFirst(l, store, turn) {
+  const rest = chipsFor(l, store);
+  const offered = turn.offers && turn.offers !== "none" && turn.offers !== turn.show ? turn.offers : null;
+  if (!offered) return rest;
+  const yes = offered === "yes_no" ? { label: line("flow.yes_short"), say: line("flow.yes_short") } : moduleOf(offered) ? { id: offered, label: line("flow.yes") } : null;
+  return yes ? [yes, ...rest.filter((c) => c.id !== offered)].slice(0, FLOW.options) : rest;
 }
 
 // The searches that show the difference, found while the owner looks at the first demo: the semantic
@@ -78,34 +102,115 @@ function prepare(store) {
   }
   return preparing.get(store.domain);
 }
+const ABOUT_WAIT_MS = 5000;
 const within = (promise, ms) => Promise.race([promise, new Promise((r) => setTimeout(r, ms))]);
 
 async function loadStore(l, url) {
   const { domain } = normalizeUrl(url);
   let store = storeFor(domain);
-  if (!store || Date.now() - Date.parse(store.readAt) > STORE_FRESH_MS) {
+  // read again when old, or when saved by an older reader (its products lack the colours that came later)
+  const older = store && store.products?.length && !("colours" in store.products[0]);
+  if (!store || older || Date.now() - Date.parse(store.readAt) > STORE_FRESH_MS) {
     store = await readStore(url);
     if (!store.products.length) throw new Problem(line("problem.unreadable_store", { domain }));
     keepStore(store);
   }
+  if (store.currency === undefined) {
+    store.currency = await readCurrency(store.origin, store.platform);
+    keepStore(store);
+  }
   prepare(store);
+  // its About page, for what makes the store itself (lib/about.js): a few seconds at most, the rest goes on in the background
+  if (!isDemoStore(store)) await within(readAbout(store).then(() => keepStore(store)), ABOUT_WAIT_MS);
   l.storeDomain = store.domain;
+  noteStore(l, store, isDemoStore(store));
   return store;
 }
 
 // what the chat offers next, and the button that says yes to it: the next module of the bank while any is left,
 // and a call only once everything was tried
-function offer(l, id) {
-  const next = nextFor(l, id);
+function offer(l, id, store = null) {
+  const next = nextFor(l, id, store);
   l.next = next;
-  if (next) return { after: offerLine(next), next: { id: next, label: line("flow.yes") } };
-  return { after: line("flow.call"), next: { say: line("flow.call_yes_say"), label: line("flow.call_yes_label") } };
+  // a module with a question for the owner (bank "ask") is offered by asking it; its button is the "no"
+  // ...but not on our demo store: a question about "your shoppers" there has no answer (lib/recall.js)
+  const ask = next && !memoryOf(l).onDemo && moduleOf(next).ask;
+  l.asked = ask ? next : null;
+  // the next module's why is said when it opens, not here: one text at a time
+  // its button: the "no" to its question, else the module's own (bank "button": a flow.<key> of voice.json), else the yes
+  const button = moduleOf(next || "")?.button;
+  if (next) return { after: offerLine(next, Boolean(ask)), next: { id: next, label: ask?.no || line(button ? `flow.${button}` : "flow.yes") } };
+  // everything was seen: an open question, no button (the call stays one of the chips, never pushed)
+  return { after: line("flow.call"), next: null };
 }
 
 // ---------------------------------------------------------------- the runners: each module of the bank (pitch/bank)
 // names one, with its params; the runner builds the module from the visitor's store, live
 const RUNNERS = {
-  store: async (store) => ({ lines: storeIntro(store), data: { cards: storeCards(store) } }),
+  // what was read in the store: its products with their prices, side by side (the row, M.rail)
+  store: async (store) => ({ lines: storeIntro(store), data: { rail: railOf(sampleProducts(store, RAIL_MOST).filter((p) => p.price > 0)) } }),
+
+  // the searches checked on their live store, as bylets.com's personal pages show them (#found): the query as typed,
+  // what their search returned, what Let's returned, and why it missed (content/site-modules.json). Only real checks.
+  found: async (store, p, l, m) => {
+    // on our demo store, or a store whose search already is Let's, there is nothing to compare: a search instead
+    if (skipped("found", store) && (isDemoStore(store) || /let.?s/i.test(store.searchApp || ""))) return RUNNERS.search(store, {}, l, moduleOf("search"));
+    await within(prepare(store), PREPARE_WAIT_MS);
+    const W = chatContent("site-modules.json").found;
+    const byId = new Map(store.products.map((x) => [x.id, x]));
+    // the search module opens on the first of them: after it, the others (when there are others)
+    const all = store.showcases || [];
+    const fresh = l.shown.includes("search") && all.length > 1 ? all.slice(1) : all;
+    const items = fresh.slice(0, 3).map((s) => {
+      const first = byId.get(s.productId || s.lets.ids?.[0]) || store.products.find((x) => x.title === s.lets.first);
+      const v = W.verdict[s.kind] || W.verdict.other;
+      const params = { query: s.query, base: s.base || "" };
+      return {
+        query: s.query,
+        theirs: { count: s.store.count ?? 0, url: s.store.url || null },
+        lets: { count: s.lets.count, first: first ? { title: first.title, image: first.image, url: first.url } : null },
+        verdict: { title: fill(v.title, params), text: fill(v.text, params) },
+      };
+    });
+    // nothing missed (checked, all found), or the checks are still running
+    // nothing to show is never a step: the module passes its turn (showDemo)
+    if (!items.length) return { lines: store.showcasesAt ? W.none_done : W.none, data: { items }, said: true };
+    const date = new Date(store.showcasesAt || Date.now()).toLocaleDateString(chatLang() === "he" ? "he-IL" : "en-US", { day: "numeric", month: "long", year: "numeric" });
+    return { lines: introLines(m), data: { title: W.title, lede: fill(W.lede, { date }), theirsZero: W.theirs_zero, letsFound: W.lets_found, items } };
+  },
+
+  // how Let's tags the store's products by itself, with LETS's own reading (lib/tags.js): a few products and their tags;
+  // the search window's colour filter built from them; a search by meaning measured on the store. Without Claude, the
+  // runner's own honest lines (said), never a made-up tag. Each waits for the store's preparing (its whole catalogue, and
+  // the photos it reads), so no photo is read twice.
+  tags: async (store, p, l, m) => {
+    await within(prepare(store), PREPARE_WAIT_MS);
+    const r = await tagCards(store);
+    keepStore(store);
+    return r.items.length ? { lines: introLines(m), data: r } : { lines: r.lines, data: r, said: true };
+  },
+  colors: async (store, p, l, m) => {
+    await within(prepare(store), PREPARE_WAIT_MS);
+    const r = await colourWindow(store);
+    keepStore(store);
+    if (!r.window) return { lines: r.lines, data: {}, said: true };
+    // the intro says where the filter comes from; no count (it would count only the colour names the code could read)
+    return { lines: introLines(m), data: { window: r.window, focus: "colors", query: r.query } };
+  },
+  semantic: async (store, p, l, m) => {
+    await within(prepare(store), PREPARE_WAIT_MS);
+    const r = meaningSearches(store);
+    return r.items.length ? { lines: introLines(m), data: r } : { lines: r.lines, data: r, said: true };
+  },
+
+  // a section of bylets.com's personal pages (together: how we work with a store; us: who we are), its words from
+  // content/site-modules.json with the store's name in them
+  page: async (store, { section }, l, m) => {
+    const W = chatContent("site-modules.json")[section];
+    if (!W) throw new Problem(line("problem.no_module"), 404);
+    const name = JSON.stringify(store.name || store.domain).slice(1, -1);
+    return { lines: introLines(m), data: { section, ...JSON.parse(fill(JSON.stringify(W), { store: name })) } };
+  },
 
   search: async (store, { query: q, focus = null }, l, m) => {
     let query = q;
@@ -113,7 +218,9 @@ const RUNNERS = {
     if (!query) {
       await within(prepare(store), PREPARE_WAIT_MS);
       showcase = store.showcases?.[0] || null;
-      query = showcase?.query || topWords(store.products, 1)[0] || store.products[0]?.title.split(" ")[0];
+      // a feature demo (focus) shows one action, not the search's trick: it searches the clean word ("מיקו", not "oheu")
+      if (focus && showcase) { query = showcase.base || null; showcase = null; }
+      query = query || showcase?.query || topWords(store.products, 1)[0] || store.products[0]?.title.split(" ")[0];
     }
     const lets = letsSearch(store, query, 12);
     const byId = new Map(store.products.map((p) => [p.id, p]));
@@ -123,14 +230,19 @@ const RUNNERS = {
     const results = found.slice(0, 3).map((p) => row(p, p.id === showcase?.productId && seen.length ? line("search.seen_in_photo", { seen: seen.join(", ") }) : p.type || ""));
     // a module that opens the window on one of its parts says so in its own words (pitch/bank search.*)
     const lines = m?.intro ? introLines(m, { query }) : q ? searchNamedIntro(q) : searchIntro(showcase, store, query);
-    // ...and Let's search window under it, with its tags and filters, on the same search (search-window.js)
-    return { lines, data: { query, kind: showcase?.kind || "typed", theirs: { count: theirs.count, status: theirs.status, url: theirs.url || null, from: theirs.from || null }, results, total: lets.count, cards: found.map(productCard), window: searchWindow(store, query), focus } };
+    const base = { query, kind: showcase?.kind || "typed", theirs: { count: theirs.count, status: theirs.status, url: theirs.url || null, from: theirs.from || null }, results, total: lets.count, focus };
+    // a module of one part of the window (focus: saved, cart, notify, share, photo): Let's search window under it, with
+    // its tags and filters, on the same search (search-window.js)
+    if (focus) return { lines, data: { ...base, cards: found.map(productCard), window: searchWindow(store, query), labels: screenContent("screens.json").search } };
+    // the search itself: what Let's found, as cards side by side (M.rail), and how
+    // their own search did beside it (the window's own words for it)
+    return { lines, data: { ...base, rail: railOf(found.slice(0, RAIL_MOST)), compare: pickWords(screenContent("search-window.json"), "theirs", "theirsNone", "theirsUnknown", "theirsCheck", "letsFound") } };
   },
 
   answers: async (store) => {
-    const a = await storeAnswer(store, store.hebrew === false ? POLICY_QUESTION.en : POLICY_QUESTION.he);
+    const a = await storeAnswer(store, POLICY_QUESTION[langOf(store)] || POLICY_QUESTION.en);
     keepStore(store);
-    return { lines: answersIntro(a), data: { store: store.name, ...a } };
+    return { lines: answersIntro(a), data: { store: store.name, ...a, labels: screenContent("screens.json").answers } };
   },
 
   scan: async (store) => {
@@ -139,7 +251,7 @@ const RUNNERS = {
     if (!p) throw new Problem(line("problem.no_photo_product"));
     let reading = store.captions?.[p.id] || null;
     if (!reading) {
-      const r = await readPhoto({ imageUrl: p.image, title: p.title, hebrew: store.hebrew });
+      const r = await readPhoto({ imageUrl: p.image, title: p.title, hebrew: langOf(store) === "he" });
       if (r?.words?.length) {
         store.captions ??= {};
         reading = store.captions[p.id] = { caption: r.caption, words: r.words, prompt: r.prompt, at: new Date().toISOString() };
@@ -151,27 +263,73 @@ const RUNNERS = {
       const byId = new Map(store.products.map((x) => [x.id, x]));
       similar = letsSearch(store, reading.words.slice(0, 3).join(" "), 6).ids.filter((id) => id !== p.id).map((id) => byId.get(id)).filter(Boolean).slice(0, 2).map((x) => row(x));
     }
-    return { lines: scanIntro(p, reading), data: { product: row(p), caption: reading?.caption || "", kind: reading?.words[0] || "", words: reading?.words.slice(0, 8) || [], similar, claude: claudeState() } };
+    return { lines: scanIntro(p, reading), data: { product: row(p), caption: reading?.caption || "", kind: reading?.words[0] || "", words: reading?.words.slice(0, 8) || [], similar, claude: claudeState(), labels: screenContent("screens.json").scan } };
   },
 
-  // a screen of the merchant panel (lib/panel), drawn for this store at /panel and shown in the chat in a frame
+  // out of stock: a product page of the store, sold out, with the drawer's row under "add to cart" (drawer/22-size-oos.js)
+  // that opens its like in stock. A product really sold out at the store; with everything in stock, one of its products
+  // as an example, said so on the page (example). Its like in stock as the drawer finds them (similarInStock), real.
+  oos: async (store, _params, _l, m) => {
+    const pick = soldOutPick(store, []);
+    const p = pick && store.products.find((x) => String(x.id) === String(pick.id));
+    const page = p && productPage(store, p);
+    if (!page) throw new Problem(line("problem.no_photo_product"));
+    const alike = similarInStock(store, p.id);
+    return { lines: introLines(m), data: { ...page, oos: { example: !!pick.example, tag: screenContent("search-window.json").oosExampleTag, similar: railOf((alike.products || []).map((x) => store.products.find((y) => String(y.id) === String(x.id)))) } } };
+  },
+
+  // a product page of the store with Let's row under "add to cart" (lib/product-page.js)
+  pdp: async (store, _params, _l, m) => {
+    const page = productPage(store);
+    if (!page) throw new Problem(line("problem.no_photo_product"));
+    return { lines: introLines(m), data: page };
+  },
+
+  // a screen of the merchant panel (lib/panel), drawn for this store at /panel and shown in the chat in a frame,
+  // area by area (M.panel: each area a card, and a step of its own)
   panel: async (store, { screen }, l, m) => {
     await storePages(store).catch(() => []);
     keepStore(store);
     return { lines: introLines(m), data: { screen, name: m.name, src: `/panel?vid=${encodeURIComponent(l.id)}&screen=${encodeURIComponent(screen)}` } };
   },
-};
 
-async function showDemo(l, store, id, query) {
+  // how was it: five stars (M.rate); the pick goes to POST /api/rate
+  rate: async (_store, _params, _l, m) => ({ lines: introLines(m), data: { stars: RATE_MOST, label: pick(m.stars_label) } }),
+};
+const RATE_MOST = 5;
+// a rating this high or more is thanked; under it, the chat asks what they didn't like (intents.json "negative")
+const RATE_GOOD = 4;
+
+async function showDemo(l, store, id, query, passed = new Set()) {
   const m = moduleOf(resolve(id));
   if (!m || !RUNNERS[m.runs]) throw new Problem(line("problem.no_module"), 404);
-  const { lines, data } = await RUNNERS[m.runs](store, { ...(m.params || {}), query }, l, m);
-  say(l, lines, { kind: "module", module: m.id });
+  // the screen is drawn in the store's language (language.js); what the chat says around it stays Hebrew
+  const run = await inLang(store, () => RUNNERS[m.runs](store, { ...(m.params || {}), query }, l, m));
+  // nothing to show on this store (run.said: the runner's own words for why, e.g. a reading that needs the model, no
+  // search missed): never a step; the module passes its turn on this store, and the one after it opens
+  if (run.said) {
+    pass(store, m.id);
+    passed.add(m.id);
+    const after = nextFor(l, m.id, store);
+    if (after && !passed.has(after)) return showDemo(l, store, after, null, passed);
+  }
+  const data = { ...run.data, ...inLang(store, screenMeta) };
+  // opened as the answer to the question it was offered with: its answer's words
+  // (unless the runner has words of its own to say instead: run.said, when no module is left to open in its place)
+  // ...and its why (bank "why") leads it: said here, when it opens, not under the demo before it
+  const lines = (l.asked === m.id && !run.said && answerLines(m.id)) || (run.said ? run.lines : [...whyLines(m.id), ...run.lines]);
+  const said = say(l, lines, { kind: "module", module: m.id });
+  // the module's steps (pitch.js stepper): these words, the demo, how it works (bank "how"), what comes next
+  const how = run.said ? [] : say(l, howLines(m.id), { kind: "how", module: m.id });
   if (!l.shown.includes(m.id)) l.shown.push(m.id);
-  const o = offer(l, m.id);
-  const after = say(l, [o.after]);
   save();
-  return { lines, module: { id: m.runs, bank: m.id, data }, after, next: o.next, chips: chipsFor(l, store) };
+  return { lines: said, module: { id: m.runs, bank: m.id, name: m.name, data }, how, labels: { next: line("flow.next"), back: line("flow.back"), of: line("flow.step_of") }, ...nextStep(l, store, m.id) };
+}
+
+// the last step of a module: what the chat offers next, its yes, and the other ways on
+function nextStep(l, store, id) {
+  const o = offer(l, id, store);
+  return { after: say(l, [o.after]), next: o.next, chips: chipsFor(l, store, id) };
 }
 
 const routes = {
@@ -184,16 +342,20 @@ const routes = {
       l.nameSource = "link";
     }
     if (q.store) l.storeDomain = normalizeUrl(q.store).domain;
+    // opened in another language (?lang=en): the chat speaks it with this visitor from now on, also on the next visits
+    if (chatLangOf(q.lang)) l.lang = chatLangOf(q.lang);
     l.visits.push({ at: new Date().toISOString(), how: q.name ? "link" : "page" });
     const how = q.name && l.visits.length <= 1 ? "link" : l.visits.length > 1 ? "back" : "new";
     const store = l.storeDomain ? storeFor(l.storeDomain) : null;
     if (store) prepare(store);
+    // what comes next is known before the greeting, so the greeting can offer it (and its chip says yes to it)
+    l.next = store ? nextFor(l, null, store) : null;
+    l.asked = null; // a question from the last visit is not the last thing said now
     const open = opening(l, store, how, { hour: q.h == null ? NaN : Number(q.h), day: q.d == null ? NaN : Number(q.d) });
-    say(l, open.lines, { kind: "opening", how });
-    l.next = store ? nextFor(l, null) : null;
+    open.lines = say(l, open.lines, { kind: "opening", how });
     save();
     letsSite(); // read bylets.com ahead of the first question
-    return { vid, how, lines: open.lines, chips: open.chips, name: l.name, store: store ? { name: store.name, domain: store.domain } : null, pendingStore: !store && l.storeDomain ? l.storeDomain : null, claude: claudeState(), lets: `${LETS_REF} · ${letsCommit()}` };
+    return { vid, how, lang: chatLang(), dir: chatDir(), words: chatContent("chat/front.json"), lines: open.lines, chips: open.chips, chipsMost: open.most ? open.chips.length : null, name: l.name, store: store ? { name: store.name, domain: store.domain } : null, pendingStore: !store && l.storeDomain ? l.storeDomain : null, claude: claudeState(), lets: `${LETS_REF} · ${letsCommit()}` };
   },
 
   "POST /api/store": async ({ body }) => {
@@ -209,28 +371,28 @@ const routes = {
   "GET /api/similar": ({ q }) => {
     const l = leadOf(q.vid);
     const store = l.storeDomain && storeFor(l.storeDomain);
-    if (!store) throw new Problem("קודם צריך כתובת של חנות");
-    return similarInStock(store, q.id);
+    if (!store) throw new Problem(line("problem.no_store"));
+    return inLang(store, () => similarInStock(store, q.id));
   },
 
   "POST /api/photo": async ({ body }) => {
     const l = leadOf(body.vid);
     const store = l.storeDomain && storeFor(l.storeDomain);
-    if (!store) throw new Problem("קודם צריך כתובת של חנות");
-    return photoSearch(store, { productId: body.productId ?? null, image: body.image, type: String(body.type || "") });
+    if (!store) throw new Problem(line("problem.no_store"));
+    return inLang(store, () => photoSearch(store, { productId: body.productId ?? null, image: body.image, type: String(body.type || "") }));
   },
 
   "GET /api/module": async ({ q }) => {
     const l = leadOf(q.vid);
     const store = l.storeDomain && storeFor(l.storeDomain);
-    if (!store) throw new Problem("קודם צריך כתובת של חנות");
+    if (!store) throw new Problem(line("problem.no_store"));
     return showDemo(l, store, q.id, q.query ? String(q.query).slice(0, 80) : null);
   },
 
   "POST /api/say": async ({ body }) => {
     const l = leadOf(body.vid);
     const text = String(body.text || "").trim().slice(0, 1000);
-    if (!text) throw new Problem("הודעה ריקה");
+    if (!text) throw new Problem(line("problem.empty_message"));
     addMessage(l, "me", text);
     const store = l.storeDomain && storeFor(l.storeDomain);
     const turn = await freeTurn({ l, store, showcases: store?.showcases, text, site: await letsSite() });
@@ -238,10 +400,29 @@ const routes = {
       l.name = turn.visitor_name;
       l.nameSource = "chat";
     }
-    if (turn.reply) say(l, [turn.reply], { by: turn.by });
+    remember(l, turn.remember);
+    if (turn.store_url && isDemoStore(normalizeUrl(turn.store_url))) noteNoSite(l);
+    const reply = turn.reply ? say(l, [turn.reply], { by: turn.by })[0] : turn.reply;
     save();
-    return { reply: turn.reply, by: turn.by, show: turn.show === "none" ? null : turn.show, searchQuery: turn.search_query, storeUrl: turn.store_url, chips: chipsFor(l, store) };
+    return { reply, by: turn.by, show: turn.show === "none" ? null : turn.show, searchQuery: turn.search_query, storeUrl: turn.store_url, chips: yesFirst(l, store, turn) };
   },
+
+  // how it was, 1-5 stars (the "rate" module): kept on the visitor, with when. High: thanks. Low: what they didn't like
+  // (intents.json "negative", so their answer gets the same thanks as any complaint, brain.js). Then the last step.
+  "POST /api/rate": ({ body }) => {
+    const l = leadOf(body.vid);
+    const stars = Number(body.stars);
+    if (!Number.isInteger(stars) || stars < 1 || stars > RATE_MOST) throw new Problem("stars: 1-" + RATE_MOST, 400);
+    const store = l.storeDomain && storeFor(l.storeDomain);
+    l.rating = { stars, at: new Date().toISOString() };
+    const m = moduleOf("rate");
+    const lines = say(l, stars >= RATE_GOOD ? [pick(m.thanks)] : [chatContent("chat/intents.json").rules.find((r) => r.id === "negative").reply[0]], { kind: "rate", stars });
+    save();
+    return { lines, ask: stars < RATE_GOOD, ...nextStep(l, store, "rate") };
+  },
+
+  // what the visitor did in the chat (opened, tapped, closed, left, an error shown), for the admin panel (lib/events.js)
+  "POST /api/event": ({ body }) => clientEvent(body),
 
   "POST /api/forget": ({ body }) => {
     forget(body.vid);
@@ -277,9 +458,9 @@ const PANEL_CSS = {
 async function panelHtml(q) {
   const l = leadOf(q.vid);
   const store = l.storeDomain && storeFor(l.storeDomain);
-  if (!store) throw new Problem("קודם צריך כתובת של חנות");
+  if (!store) throw new Problem(line("problem.no_store"));
   const pages = await storePages(store).catch(() => []);
-  return renderPanel(store, { screen: q.screen || "home", owner: l.name, pages, hour: q.h == null ? NaN : Number(q.h), vid: q.vid });
+  return inLang(store, () => renderPanel(store, { screen: q.screen || "home", owner: l.name, pages, hour: q.h == null ? NaN : Number(q.h), vid: q.vid }));
 }
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml" };
@@ -299,19 +480,23 @@ http
   .createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
     if (SHARED_FILES[url.pathname]) {
+      // read first, then answer: a missing file is a 404, never a second set of headers (that crashed the server)
+      let body;
       try {
-        res.writeHead(200, { "content-type": TYPES[path.extname(url.pathname)], "cache-control": "no-store" });
-        return res.end(letsFile(SHARED_FILES[url.pathname]));
+        body = letsFile(SHARED_FILES[url.pathname]);
       } catch (e) {
         return res.writeHead(404).end("LETS file not found: " + e.message);
       }
+      res.writeHead(200, { "content-type": TYPES[path.extname(url.pathname)], "cache-control": "no-store" });
+      return res.end(body);
     }
     // bylets.com's demo cards (their rules, read from the site) and its icons
-    if (url.pathname === "/site/demo.css" || url.pathname === "/site/icons.svg") {
+    if (url.pathname === "/site/demo.css" || url.pathname === "/site/page.css" || url.pathname === "/site/icons.svg") {
       const site = await letsSite();
       const svg = url.pathname.endsWith(".svg");
       res.writeHead(200, { "content-type": svg ? TYPES[".svg"] : TYPES[".css"], "cache-control": "no-store" });
-      return res.end(svg ? `<svg xmlns="http://www.w3.org/2000/svg" style="display:none">${site.icons}</svg>` : site.css);
+      // page.css: the sections of its personal pages (the found, together and us modules)
+      return res.end(svg ? `<svg xmlns="http://www.w3.org/2000/svg" style="display:none">${site.icons}</svg>` : url.pathname === "/site/page.css" ? site.page : site.css);
     }
     // the merchant panel demo: LETS's own stylesheets, read from its repo, and the screens drawn for this visitor's store
     if (PANEL_CSS[url.pathname]) {
@@ -324,7 +509,8 @@ http
     }
     if (url.pathname === "/panel" || url.pathname === "/panel/") {
       try {
-        const html = await panelHtml(Object.fromEntries(url.searchParams));
+        const pq = Object.fromEntries(url.searchParams);
+        const html = await inChat(chatLangFor(pq, {}), () => panelHtml(pq));
         return res.writeHead(200, { "content-type": TYPES[".html"], "cache-control": "no-store" }).end(html);
       } catch (e) {
         if (!(e instanceof Problem)) console.error(e);
@@ -336,17 +522,23 @@ http
       let body = {};
       if (req.method === "POST") {
         let raw = "";
-        for await (const chunk of req) raw += chunk;
+        // an event is a few words: anything bigger is not read
+        const most = key === "POST /api/event" ? 4096 : Infinity;
+        for await (const chunk of req) if ((raw += chunk).length > most) break;
         try {
-          body = raw ? JSON.parse(raw) : {};
+          body = raw.length > most ? {} : raw ? JSON.parse(raw) : {};
         } catch {
           body = {};
         }
       }
+      const q = Object.fromEntries(url.searchParams);
+      const t0 = performance.now();
       try {
-        const out = await routes[key]({ q: Object.fromEntries(url.searchParams), body });
+        const out = await inChat(chatLangFor(q, body), () => routes[key]({ q, body }));
+        served(key, { q, body }, performance.now() - t0);
         res.writeHead(200, { "content-type": "application/json; charset=utf-8" }).end(JSON.stringify(out));
       } catch (e) {
+        served(key, { q, body }, performance.now() - t0, e.message);
         if (!(e instanceof Problem)) console.error(e);
         res.writeHead(e.status || 500, { "content-type": "application/json; charset=utf-8" }).end(JSON.stringify({ error: e.message }));
       }

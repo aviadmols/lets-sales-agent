@@ -1,0 +1,56 @@
+{
+  "id": "tags",
+  "runs": "tags",
+  "order": 15,
+  "name": "תיוג אוטומטי של מוצרים",
+  "chip": "איך Let's מתייג?",
+  "shows": "Two or three of their own products, read live the way LETS reads its catalogue: the photo with LETS's caption prompt, the colours with LETS's colour names (ColorWords, and the colour_names prompt for names code doesn't know). Each product's photo is scanned, then its tags appear one by one: its kind, its colours as LETS swatches with their families, a pattern, and what the photo shows. Tags its name and the store's tags never said are marked new. Without Claude it says the reading needs the model, and shows nothing made up.",
+  "control": "Nothing to set: Let's tags every product by itself, and tags it again when the product changes. The owner sees the tags in the dashboard and can correct one.",
+  "use_when": "They ask about tags, tagging, product data, colours, or how the search knows what a product is; after the search demos, before the dashboard.",
+  "next": "colors",
+  "intro": [
+    [
+      "לקחתי כמה מוצרים שלך ונתתי ל-Let's לקרוא אותם.",
+      "ככה הוא מתייג אותם:"
+    ],
+    [
+      "הנה כמה מוצרים שלך, כמו ש-Let's קורא אותם:"
+    ]
+  ],
+  "how": [
+    [
+      "Let's מתייג כל מוצר לבד, מהשם ומהתמונה, ומתייג שוב כשהמוצר משתנה.",
+      "את התגיות רואים בדשבורד, ואפשר לתקן כל אחת."
+    ]
+  ],
+  "why": [
+    [
+      "כל תגית כאן נכתבה מהתמונה ומהשם, בלי שמישהו הקליד אותה.",
+      "ומזה החיפוש מוצא מוצר גם כשהמילה לא בשם שלו."
+    ]
+  ],
+  "offer": [
+    "רוצה לראות איך Let's מתייג מוצרים שלך לבד?",
+    "להראות לך מה Let's רואה במוצרים שלך?"
+  ],
+  "ask": {
+    "question": [
+      "שאלה: אתה יודע כמה מהמוצרים שלך מתויגים לפי צבע?",
+      "אתה יודע אם יש לכם תגיות צבע על המוצרים?"
+    ],
+    "no": "לא בטוח, תראה לי",
+    "knew": {
+      "label": "כן, הכל מתויג",
+      "say": "כן, הכל מתויג אצלנו"
+    },
+    "answer": [
+      [
+        "ב-Let's זה קורה לבד: הוא קורא כל תמונה ומוסיף סוג, צבע ופרטים.",
+        "הנה כמה מוצרים שלך:"
+      ]
+    ]
+  },
+  "skip_when": [
+    "no_model"
+  ]
+}

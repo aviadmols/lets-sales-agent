@@ -1,0 +1,18 @@
+{
+  "_": "Words drawn on the demo screens that are neither LETS's nor another content file's: the answer card, the photo reading card, the plain search card (public/modules.js). In the store's language: screens.<lang>.json over this file (screen-lang.js).",
+  "answers": {
+    "from": "מתוך:"
+  },
+  "scan": {
+    "seen": "אנחנו רואים:",
+    "similar": "דומה לזה"
+  },
+  "search": {
+    "theirs": "בחיפוש שלכם היום:",
+    "unknown": "לא הצלחתי לבדוק",
+    "none": "0 תוצאות",
+    "results": ":n תוצאות",
+    "check": "לבדוק בעצמכם",
+    "lets": "עם Let's · :n תוצאות"
+  }
+}

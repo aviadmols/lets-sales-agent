@@ -80,18 +80,54 @@ function demoCss(css) {
   return out.join("\n");
 }
 
+// The page sections the chat shows as modules (found, together, us: bylets.com's personal pages, e.g. /for-howler/):
+// their rules, each selector kept only for these sections (not the same class inside another section of the site),
+// and the variables they use. The variables sit on the site's :root and its light body; in the chat they are put on
+// the card (.lp-site), so the store page the chat floats on keeps its own.
+const PAGE = /\.(chapter|chapter__title|chapter__lede|kk-[a-z-]+|steps|step|step__n|ticks|ag-get|ag-people)\b/;
+const PAGE_NOT = /\.(finale|tech|story|bl-|fq-|faq|look-light|pr-|outcome|ag-form|ag-hero|ag-team|hero|vt__|cards\b|vs\b|outcomes|pm\b|tech-grid|step__plats|hw(?![\w-])|kk(?![\w-]))|#/;
+function pageRule(rule) {
+  const sel = rule.slice(0, rule.indexOf("{"));
+  // ...and the site's icon rule itself (.ico: a line icon), for the mark in a searched query
+  const kept = sel.split(",").map((s) => s.trim()).filter((s) => s === ".ico" || (PAGE.test(s) && !PAGE_NOT.test(s)));
+  return kept.length ? `${kept.join(", ")}${rule.slice(rule.indexOf("{"))}` : null;
+}
+const VARS = /^(:root|body\.look-light)\s*\{/;
+const customProps = (rule) => rule.slice(rule.indexOf("{") + 1, -1).split(";").map((d) => d.trim()).filter((d) => d.startsWith("--")).join("; ");
+function pageCss(css) {
+  const out = [];
+  const vars = [];
+  for (const b of blocks(css)) {
+    if (VARS.test(b)) {
+      const props = customProps(b);
+      if (props) vars.push(`.lp-site{${props}}`);
+    } else if (/^@media/.test(b)) {
+      const inner = blocks(b.slice(b.indexOf("{") + 1, -1));
+      const kept = inner.map(pageRule).filter(Boolean);
+      const v = inner.filter((r) => VARS.test(r)).map(customProps).filter(Boolean).map((p) => `.lp-site{${p}}`);
+      if (kept.length || v.length) out.push(`${b.slice(0, b.indexOf("{"))}{${v.join("")}${kept.join("")}}`);
+    } else if (!b.startsWith("@")) {
+      const r = pageRule(b);
+      if (r) out.push(r);
+    }
+  }
+  return [...vars, ...out].join("\n");
+}
+
 async function readSite() {
   const home = await page(SITE);
   const [pricing, faqPage] = await Promise.all([page(new URL("pricing/", SITE).href), page(new URL("faq/", SITE).href)]);
   const cssUrl = home.match(/href=['"]([^'"]+bundle\.min\.css[^'"]*)['"]/)?.[1];
   const css = cssUrl ? await page(entities(cssUrl)) : "";
-  const doc = home.match(/<symbol id="i-doc"[\s\S]*?<\/symbol>/)?.[0] || "";
+  // its "doc" mark beside an answer's source, and Let's search mark in a searched query (the found module)
+  const icons = ["i-doc", "i-lets-search"].map((id) => home.match(new RegExp(`<symbol id="${id}"[\\s\\S]*?<\\/symbol>`))?.[0] || "").join("");
   return {
     at: Date.now(),
     about: [text(home), text(pricing), text(faqPage)].join("\n\n").slice(0, 14000),
     faq: faq(faqPage).concat(faq(pricing)),
     css: demoCss(css),
-    icons: doc,
+    page: pageCss(css),
+    icons,
   };
 }
 
@@ -102,7 +138,7 @@ export async function letsSite() {
     .then((s) => (kept = s))
     .catch((e) => {
       console.error("bylets.com:", e.message);
-      return kept || { at: 0, about: "", faq: [], css: "", icons: "" };
+      return kept || { at: 0, about: "", faq: [], css: "", page: "", icons: "" };
     })
     .finally(() => (reading = null));
   return reading;
@@ -115,7 +151,7 @@ const STOP = new Set("זה זו את של על עם מה איך האם יש לי
 const INTENTS = [
   [/מה זה|מה אתם עושים|מה זה עושה|לא הבנתי|אפליקציה או|מה זה לטס/, "מה זה Let"],
   [/תבנית|ערכת נושא|ישבר|יהרוס|ישנה לי|נוגע ל/, "התבנית"],
-  [/התקנ|להתקין|מתכנת|איך מתחילים|לבד|כמה זמן לוק/, "איך מתחילים"],
+  [/התקנ|להתקין|מתקינ|מתכנת|איך מתחילים|לבד|כמה זמן לוק/, "איך מתחילים"],
   [/יקר|זול|הנחה|זה הרבה|הרבה כסף|לא מתאים לי/, "לא מתאים לחנות שלי"],
   [/יאט|מאט|כבד|מהירות|איטי/, "יאט את החנות"],
   [/פרטיות|מידע של הלקוחות|גדפר|gdpr/i, "הפרטיות"],

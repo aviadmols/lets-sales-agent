@@ -1,0 +1,21 @@
+{
+  "id": "panel.knowledge",
+  "name": "The store's knowledge",
+  "chip": "The store's knowledge",
+  "intro": [
+    [
+      "What Let's knows about your store: from the pages, the policies and the products.",
+      "Here you add or correct things, and it answers by them."
+    ]
+  ],
+  "how": [
+    [
+      "Let's learns from your pages, policies and products.",
+      "Whatever you add or correct here, the answers follow it."
+    ]
+  ],
+  "offer": [
+    "Want to see what Let's already knows about your store?",
+    "Want me to show you how you teach it new things?"
+  ]
+}

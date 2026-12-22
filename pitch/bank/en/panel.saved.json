@@ -1,0 +1,37 @@
+{
+  "id": "panel.saved",
+  "name": "Wishlists and update sign-ups",
+  "chip": "Wishlists",
+  "intro": [
+    [
+      "What shoppers saved, and who's waiting for an update on a price or a new product.",
+      "You turn saving and updates on and off from here."
+    ]
+  ],
+  "how": [
+    [
+      "Here you see what shoppers saved with the heart, and who asked to hear when something changes.",
+      "You turn the heart and the update sign-up on or off in the settings."
+    ]
+  ],
+  "offer": [
+    "Want to see what shoppers save for later?",
+    "Want to see who's waiting for you to update them?"
+  ],
+  "ask": {
+    "question": [
+      "Do you know which products shoppers save for later?"
+    ],
+    "no": "No, show me",
+    "knew": {
+      "label": "Yes, I know",
+      "say": "Yes, I know"
+    },
+    "answer": [
+      [
+        "In Let's it's here: what they saved, and who's waiting for an update on a price or a new product.",
+        "For example:"
+      ]
+    ]
+  }
+}

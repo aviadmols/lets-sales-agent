@@ -1,0 +1,34 @@
+{
+  "id": "colors",
+  "runs": "colors",
+  "order": 16,
+  "name": "סינון לפי צבע",
+  "chip": "סינון לפי צבע",
+  "shows": "Let's search window on one of their own kinds, with a colour filter built from the colours Let's gave the products (their colour names read in code, the photos read live). The window opens its filter sheet, picks a colour by its LETS swatch, and shows only the products of that colour. The line says how many products got their colour from a name and how many from the photo alone.",
+  "control": "Nothing to set: the colour filter appears by itself where colours split the results. Its colours are LETS's colour families.",
+  "use_when": "They ask about colours, filtering by colour, or products without colour tags; right after the tagging demo.",
+  "next": "semantic",
+  "intro": [
+    [
+      "והתגיות לא נשארות בצד: מהן נבנה סינון לפי צבע."
+    ],
+    [
+      "מהצבעים ש-Let's נתן למוצרים נבנה סינון בחלון החיפוש."
+    ]
+  ],
+  "how": [
+    [
+      "סינון הצבע עולה לבד כשהצבעים מפצלים את התוצאות.",
+      "הצבעים מגיעים מהשם של המוצר ומהתמונה שלו."
+    ]
+  ],
+  "why": [
+    [
+      "קונה שמחפש בצבע מסוים מגיע ישר אליו, גם כשאף אחד לא סימן צבע במוצר."
+    ]
+  ],
+  "offer": [
+    "ומהתגיות האלה נבנה סינון לפי צבע. להראות על המוצרים שלך?",
+    "רוצה לראות סינון לפי צבע אצלך?"
+  ]
+}

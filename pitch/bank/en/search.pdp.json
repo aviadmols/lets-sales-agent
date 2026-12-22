@@ -1,0 +1,27 @@
+{
+  "id": "search.pdp",
+  "name": "A search line on the product page",
+  "chip": "A line on the product page",
+  "why": [
+    [
+      "And beyond the search, Let's also sits on the product page itself, under the button.",
+      "There it answers about the product from its own information."
+    ]
+  ],
+  "intro": [
+    [
+      "This is how it looks on one of your product pages, under \"Add to cart\".",
+      "You can ask about the product or search for anything. Try tapping:"
+    ]
+  ],
+  "how": [
+    [
+      "Let's row sits under \"add to cart\": there the shopper asks about the product or searches anything else.",
+      "You can turn it on or off, or place it elsewhere on the page."
+    ]
+  ],
+  "offer": [
+    "There's one more place Let's works: the product page itself. Show you?",
+    "Want to see Let's inside one of your product pages?"
+  ]
+}

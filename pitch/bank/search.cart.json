@@ -1,0 +1,35 @@
+{
+  "id": "search.cart",
+  "runs": "search",
+  "params": {
+    "focus": "cart"
+  },
+  "order": 11,
+  "name": "הוספה לסל מהחיפוש",
+  "chip": "הוספה לסל",
+  "shows": "Adding to cart straight from Let's search window, as the shopper does it, without leaving the results.",
+  "control": "The owner turns add to cart from search on or off (settings).",
+  "use_when": "Right after the search; when they ask about conversion, cart, or how a search becomes a sale.",
+  "next": "search.notify",
+  "why": [
+    [
+      "בחנויות שעובדות איתנו, מי שמשתמש בחיפוש קונה פי 3.5 ממי שלא.",
+      "אז הדרך מהחיפוש לסל צריכה להיות קצרה."
+    ]
+  ],
+  "intro": [
+    [
+      "ככה מוסיפים לסל ישר מהחיפוש, בלי לצאת מהתוצאות:"
+    ]
+  ],
+  "how": [
+    [
+      "הגולש מוסיף לסל ישר מהתוצאות, בלי לצאת מהחלון.",
+      "את זה מדליקים או מכבים בהגדרות."
+    ]
+  ],
+  "offer": [
+    "ועכשיו החלק הכיפי: מהחיפוש ישר לסל. להראות?",
+    "רוצה לראות איך קונה עובר מחיפוש לסל בלחיצה אחת?"
+  ]
+}

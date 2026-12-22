@@ -1,0 +1,16 @@
+{
+  "id": "scan",
+  "name": "Reading a product from its photo",
+  "chip": "Scan a product",
+  "again": "Scan another product",
+  "offer": [
+    "Want to see how Let's reads a photo of one of your products?",
+    "Want to see what Let's sees in a product photo?"
+  ],
+  "how": [
+    [
+      "Each product photo is read once, and its words go into the search.",
+      "Nothing to set, it runs by itself on every product."
+    ]
+  ]
+}

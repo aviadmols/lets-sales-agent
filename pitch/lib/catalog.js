@@ -6,6 +6,7 @@
 // fillStore() reads the rest later, a page at a time with a pause between pages.
 
 import { scanSite, normalizeUrl } from "../../lib/scan.js";
+import { readLang } from "./language.js";
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 const FIRST = 60; // products in the first read
@@ -20,6 +21,9 @@ async function fetchJson(url) {
 }
 
 const strip = (html) => String(html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+// the store's own names for a product's colours: the values of its colour option (as LETS reads a store's colours)
+const COLOUR_OPTION = /colou?r|צבע|גוון/i;
 
 const shopifyItem = (origin) => (p) => {
   const variants = p.variants || [];
@@ -38,6 +42,7 @@ const shopifyItem = (origin) => (p) => {
     vendor: p.vendor || "",
     tags: Array.isArray(p.tags) ? p.tags : String(p.tags || "").split(",").map((t) => t.trim()).filter(Boolean),
     text: strip(p.body_html).slice(0, 400),
+    colours: (p.options || []).filter((o) => COLOUR_OPTION.test(o.name || "")).flatMap((o) => o.values || []).slice(0, 12),
   };
 };
 
@@ -57,6 +62,7 @@ const wooItem = (p) => {
     vendor: "",
     tags: (p.tags || []).map((t) => t.name),
     text: strip(p.short_description || p.description).slice(0, 400),
+    colours: (p.attributes || []).filter((a) => COLOUR_OPTION.test(a.name || "")).flatMap((a) => (a.terms || []).map((t) => strip(t.name))).slice(0, 12),
   };
 };
 
@@ -128,10 +134,21 @@ export function indexItems(products, captions = {}) {
   }));
 }
 
+// The store's currency (ISO code): Shopify's cart says it (/cart.js), WooCommerce's prices carry it. null when unknown.
+export async function readCurrency(origin, platform) {
+  try {
+    if (platform === "woocommerce") return (await fetchJson(`${origin}/wp-json/wc/store/v1/products?per_page=1`)).data?.[0]?.prices?.currency_code || null;
+    return (await fetchJson(`${origin}/cart.js`)).data?.currency || null;
+  } catch {
+    return null;
+  }
+}
+
 // The first read: the home page and one page of products. complete: false until fillStore() ran.
 export async function readStore(input) {
   const { origin, domain } = normalizeUrl(input);
-  const facts = await scanSite(origin, { quick: true });
+  // the language its own home page declares, read beside the scan (language.js; langOf decides without it)
+  const [facts, lang] = await Promise.all([scanSite(origin, { quick: true }), readLang(origin)]);
   let platform = facts.platform;
   let first = { products: [], count: null, done: false };
   if (platform === "shopify") first = await shopifyFirst(origin);
@@ -141,12 +158,15 @@ export async function readStore(input) {
     if (first.products.length) platform = "shopify";
     else if ((first = await wooFirst(origin)).products.length) platform = "woocommerce";
   }
+  const currency = await readCurrency(origin, platform);
   return {
     origin,
     domain,
     name: facts.name || domain,
     platform,
+    currency,
     hebrew: facts.hebrew,
+    lang,
     searchApp: facts.searchApp || null,
     productCount: first.count || first.products.length,
     // no count found: what was read so far is a minimum

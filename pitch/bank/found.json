@@ -1,0 +1,36 @@
+{
+  "id": "found",
+  "runs": "found",
+  "order": 10.5,
+  "name": "חיפושים שבדקתי אצלכם",
+  "chip": "מה מצאת בחיפוש שלנו?",
+  "shows": "Up to three searches run live on their store the way shoppers type them (wrong keyboard, a typo, singular or plural, a description of what's in the photo): the query, that their search returned 0, why, and what Let's returned, with the date it was checked. Drawn like bylets.com's personal pages.",
+  "control": "Nothing to set: it is what their shoppers meet today.",
+  "use_when": "Right after the first search, on the visitor's own store only (never on our demo store or a store already on Let's); when they doubt their search misses anything, or ask what you found on their store.",
+  "next": "search.cart",
+  "intro": [
+    [
+      "חיפשתי אצלכם כמו שקונים מקלידים באמת, לא לפי שמות המוצרים.",
+      "ככה זה יצא:"
+    ],
+    [
+      "בדקתי אצלכם עוד כמה חיפושים, כמו שקונים כותבים.",
+      "הנה מה שיצא:"
+    ]
+  ],
+  "how": [
+    [
+      "את החיפושים האלה הרצנו על החנות החיה, כמו שגולשים מקלידים.",
+      "אין מה להגדיר: זה מה שהגולשים שלכם פוגשים היום."
+    ]
+  ],
+  "offer": [
+    "בדקתי אצלכם עוד כמה חיפושים. להראות?",
+    "רוצה לראות עוד חיפושים שעשיתי אצלכם?"
+  ],
+  "skip_when": [
+    "demo",
+    "has_lets",
+    "no_showcases"
+  ]
+}

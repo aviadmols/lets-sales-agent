@@ -1,0 +1,28 @@
+{
+  "id": "colors",
+  "name": "Filter by colour",
+  "chip": "Filter by colour",
+  "intro": [
+    [
+      "And the tags don't just sit there: they become a colour filter."
+    ],
+    [
+      "From the colours Let's gave your products, it builds a filter in the search window."
+    ]
+  ],
+  "how": [
+    [
+      "The colour filter appears by itself where colours split the results.",
+      "The colours come from the product's name and its photo."
+    ]
+  ],
+  "why": [
+    [
+      "A shopper looking for a certain colour goes straight to it, even when nobody marked a colour on the product."
+    ]
+  ],
+  "offer": [
+    "And those tags build a colour filter. Show it on your products?",
+    "Want to see a colour filter on your store?"
+  ]
+}

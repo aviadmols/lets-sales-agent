@@ -1,0 +1,294 @@
+{
+  "_": "English lines for voice.json: the same keys, laid over the Hebrew file when the chat is in English (lib/language.js). A key missing here falls back to the Hebrew one.",
+  "greeting": {
+    "shabbat": "Happy weekend",
+    "week": "Have a good week",
+    "night": "Good evening",
+    "morning": "Good morning",
+    "noon": "Hi",
+    "evening": "Good evening"
+  },
+  "opening": {
+    "link_store": [
+      [
+        "Hey :name, glad you stopped by.",
+        "I put something together on :store. Start with the search?"
+      ],
+      [
+        ":name, hey.",
+        "I went through :store before you got here. Want to see what I found?"
+      ],
+      [
+        ":greeting, :name :)",
+        "I made a demo on :store's own products, not a demo store. Open it?"
+      ],
+      [
+        ":name! Great that you came.",
+        "I've got a few things to show you on :store. Takes a minute."
+      ],
+      [
+        ":greeting :name.",
+        "I've already read :store. Want to see your search with Let's?"
+      ],
+      [
+        "Hey :name.",
+        "I spent some time on :store. Want to see what came out?"
+      ]
+    ],
+    "link_nostore": [
+      [
+        "Hey :name, glad you stopped by.",
+        "Send me your store's address and I'll show you something on it."
+      ],
+      [
+        ":greeting, :name.",
+        "What's your store's address? I'll show you Let's on your own products."
+      ],
+      [
+        ":name, hey :)",
+        "Paste your store's address here, and in a minute you'll see it with Let's."
+      ]
+    ],
+    "back_hi_named": [
+      ":greeting, :name :)"
+    ],
+    "back_hi_named_away": [
+      ":greeting, :name :) It's been a while."
+    ],
+    "back_hi": [
+      ":greeting :)"
+    ],
+    "back_hi_away": [
+      ":greeting :) It's been a while."
+    ],
+    "back_nostore": [
+      "Which store were we talking about?",
+      "Remind me of your store's address?",
+      "Send me a store address and we'll pick it up."
+    ],
+    "new": [
+      [
+        "Hey, I'm from Let's.",
+        "Give me a store address, and in a minute I'll show you what Let's would do with it."
+      ],
+      [
+        "Hey :)",
+        "Want to see your store's search with Let's? Paste the address here."
+      ],
+      [
+        "Hi there.",
+        "Got an online store? Send the address and I'll show you something on it."
+      ],
+      [
+        ":greeting :)",
+        "Paste a store address here, and I'll show it to you with Let's on its real products."
+      ],
+      [
+        ":greeting.",
+        "Have a store? Give me the address, and in a minute you'll see what your shoppers would find."
+      ],
+      [
+        "Hey, glad you came.",
+        "No demo store here. Send your own store's address and we'll look at it."
+      ]
+    ],
+    "back_left": [
+      "Glad you're back. There are a few things you haven't seen yet: :list. Carry on?",
+      "Good to have you back. I didn't get to show you a few things: :list. Carry on?"
+    ],
+    "back_most": [
+      "I think I've shown you most of it, but happy to go through a few more with you:",
+      "You've seen most of what there is. If you like, we can go over a few more together:"
+    ],
+    "revisit": [
+      {
+        "id": "panel.settings",
+        "label": "The app's settings"
+      },
+      {
+        "ask": "install"
+      },
+      {
+        "id": "us",
+        "label": "Who we are"
+      },
+      {
+        "id": "panel.home",
+        "label": "See the dashboard"
+      },
+      {
+        "demo": true,
+        "label": "Let's on a sample store"
+      }
+    ],
+    "and": "and "
+  },
+  "praise": {
+    "own_brand": [
+      ":store is a brand with its own products, and you can feel it in the catalog.",
+      "Nice to see a brand selling its own products, not another everything-store."
+    ],
+    "photos": [
+      "You've got several photos per product, you can tell you put work in.",
+      "Your photos are serious, several for each product."
+    ],
+    "descriptions": [
+      "Your descriptions are properly written, not just two lines.",
+      "Someone clearly sat down on your product descriptions. That's rare."
+    ],
+    "focused": [
+      "A focused catalog. :type is the heart of :store, and it works."
+    ],
+    "wide": [
+      "You've got real range, :types product types.",
+      ":types product types, and it still feels tidy."
+    ],
+    "premium": [
+      "Premium-brand prices. A shopper like that knows what they want, and needs to find it fast."
+    ]
+  },
+  "store": {
+    "count": ":n products",
+    "count_more": "over :n products",
+    "unreadable": "I couldn't read the products",
+    "demo": [
+      [
+        "This is our demo store, :store: :count.",
+        "Imagine it's yours."
+      ],
+      [
+        "Here's :store, our demo store: :count.",
+        "Imagine it's yours."
+      ]
+    ],
+    "read": [
+      "I went through :store: :count, here's what stands out:",
+      "I scanned :store: :count.",
+      "I read :store, :count. Here's what I found:"
+    ]
+  },
+  "search": {
+    "semantic": [
+      [
+        "I searched your store for \":query\", in a shopper's words.",
+        "Your search gave 0 results. Let's finds it by what's in the photo:"
+      ],
+      [
+        "I typed \":query\" in your search. 0 results.",
+        "Same search with Let's, which reads the photos too:"
+      ]
+    ],
+    "theirs_zero": "0 results",
+    "theirs_count": ":count results",
+    "theirs_some": "a few results",
+    "showcase": [
+      [
+        ":how",
+        "Your search gave :theirs. With Let's:"
+      ],
+      [
+        ":how",
+        "Yours: :theirs. This is what Let's brings back:"
+      ]
+    ],
+    "already_lets": [
+      [
+        "You're already on Let's :)",
+        "Here's \":query\" on your products:"
+      ]
+    ],
+    "typed": "I searched your store for \":query\". This is what Let's brings back:",
+    "named": "Here's \":query\" on your products:",
+    "seen_in_photo": "Saw in the photo: :seen",
+    "how": {
+      "מקלדת באנגלית": [
+        "I typed \":base\" and forgot to switch keyboard language, so it came out \":query\".",
+        "I searched \":base\" on the wrong keyboard layout, like everyone does sometimes: \":query\"."
+      ],
+      "שגיאת הקלדה": [
+        "I searched \":query\", with a typo like a real shopper."
+      ],
+      "יחיד במקום רבים": [
+        "I searched \":query\" and not \":base\", the way shoppers type."
+      ],
+      "רבים במקום יחיד": [
+        "I searched \":query\" and not \":base\", the way shoppers type."
+      ],
+      "עם ה' הידיעה": [
+        "I searched \":query\", with a different word form."
+      ]
+    },
+    "typed_plain": "I searched your store for \":query\".",
+    "demo": [
+      [
+        ":store already runs on Let's.",
+        "Here's \":query\" there:"
+      ]
+    ]
+  },
+  "answers": {
+    "asked": "I asked like a shopper: \":question\"",
+    "answered": "This is how Let's answers, from your own page:",
+    "quoted": "This is how your page puts it, and Let's shows the shopper the source:",
+    "not_found": "Your pages don't say that, so Let's doesn't make it up and sends them to your team:",
+    "no_page": [
+      "I couldn't find a returns page on your site.",
+      "When a shopper asks and the pages have no answer, Let's doesn't make one up, it sends them to your team."
+    ]
+  },
+  "scan": {
+    "took": "I took \":title\".",
+    "read": "This is how Let's sees it: :caption",
+    "no_model": "Reading the photo needs a connection to Claude, so for now you only see the product."
+  },
+  "flow": {
+    "yes": "Yes, show me",
+    "call": [
+      "That's about everything. What's most relevant for you?",
+      "You've seen most of it. Anything you'd like to see again?"
+    ],
+    "continue": "Yes, carry on",
+    "yes_short": "Yes",
+    "next": "Next",
+    "back": "Back",
+    "step_of": "Step :n of :m"
+  },
+  "ask": {
+    "none": {
+      "label": "I don't have a site",
+      "say": "I don't have a site"
+    },
+    "what": {
+      "label": "What's Let's?",
+      "say": "What's Let's?"
+    },
+    "back": {
+      "label": "What if I come back?",
+      "say": "What happens if I leave and come back?"
+    },
+    "price": {
+      "label": "How much is it?",
+      "say": "How much does it cost?"
+    },
+    "install": {
+      "label": "How do I install it?",
+      "say": "How do I install it?"
+    },
+    "call": {
+      "label": "Book a call",
+      "say": "Let's book a call"
+    },
+    "app": {
+      "label": "The app on Shopify"
+    }
+  },
+  "problem": {
+    "no_store_yet": "First I need a store address",
+    "no_module": "There's no demo like that",
+    "unreadable_store": "I couldn't read products from :domain. Is it a Shopify or WooCommerce store?",
+    "no_photo_product": "I couldn't find a product with a photo",
+    "empty_message": "Empty message",
+    "no_visitor": "Missing visitor id",
+    "no_store": "First I need a store address"
+  }
+}

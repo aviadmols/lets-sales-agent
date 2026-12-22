@@ -1,0 +1,21 @@
+{
+  "id": "rate",
+  "name": "How was it",
+  "chip": "Rate the experience",
+  "intro": [
+    [
+      "We'd love your feedback so we can keep improving. How was it?"
+    ]
+  ],
+  "stars_label": [
+    "Rate the experience, one to five stars"
+  ],
+  "thanks": [
+    "Thank you, that really makes our day.",
+    "Thanks a lot, it helps us keep going."
+  ],
+  "offer": [
+    "Before we go on, we'd love to hear how it was.",
+    "One moment before the end: how was it so far?"
+  ]
+}
