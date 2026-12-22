@@ -687,11 +687,10 @@
   };
 
   // ---------------------------------------------------------------- a screen of the owner's dashboard
-  // The merchant panel (/panel, Let's own panel markup and stylesheets) in a frame: on a wide chat the desktop panel
-  // (1280 wide) scaled down to fit, as a screenshot that still works; on a phone the panel at the phone's width.
+  // The merchant panel (/panel, Let's own panel markup and stylesheets) in a frame: the desktop panel (1280 wide)
+  // scaled down to fit, as a screenshot of the dashboard, on a phone too; the corner button opens it full size.
   // d: { name, src, screen }. Its words come from the server (the bank); the frame has none of its own.
   var PANEL_W = 1280;
-  var PANEL_NARROW = 560;
   M.panel = function (kit, d) {
     var card = kit.el("div", "lp-pf");
     var bar = kit.el("div", "lp-pf__bar");
@@ -710,12 +709,10 @@
     function fit() {
       var w = stage.clientWidth;
       if (!w) return;
-      var logical = w >= PANEL_NARROW ? PANEL_W : w;
-      var scale = w / logical;
-      frame.style.width = logical + "px";
+      var scale = w / PANEL_W;
+      frame.style.width = PANEL_W + "px";
       frame.style.height = stage.clientHeight / scale + "px";
       frame.style.transform = "scale(" + scale + ")";
-      card.setAttribute("data-fit", logical === w ? "own" : "scaled");
     }
     if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
     requestAnimationFrame(fit);

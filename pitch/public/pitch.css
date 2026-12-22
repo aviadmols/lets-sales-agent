@@ -55,7 +55,6 @@
 .lp-pf__open { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; color: #fff; background: rgb(255 255 255 / .1); transition: background .3s; }
 .lp-pf__open:hover { background: rgb(255 255 255 / .2); }
 .lp-pf__stage { position: relative; aspect-ratio: 16 / 10.5; overflow: hidden; background: #fff; border-radius: 12px 12px 0 0; margin: 0 6px; }
-.lp-pf[data-fit="own"] .lp-pf__stage { aspect-ratio: auto; height: min(68vh, 560px); }
 .lp-pf__frame { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff; }
 @media (prefers-reduced-motion: reduce) { .lp-pf { transition: none; opacity: 1; transform: none; } }
 
