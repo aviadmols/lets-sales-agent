@@ -1,0 +1,24 @@
+{
+  "id": "panel.flow",
+  "runs": "panel",
+  "params": {
+    "screen": "flow"
+  },
+  "order": 43,
+  "name": "המסלול של גולש",
+  "chip": "המסלול של גולש",
+  "shows": "One shopper's visit up close: entry, searches, filters, products viewed, cart or exit, as a timeline.",
+  "control": "No settings: it is for seeing where shoppers drop.",
+  "use_when": "They want to understand a single shopper's journey.",
+  "next": "panel.insights",
+  "intro": [
+    [
+      "ככה נראה ביקור אחד מקרוב: מהכניסה, דרך החיפוש, עד הסל או היציאה.",
+      "אין פה הגדרות, רק להבין איפה נופלים."
+    ]
+  ],
+  "offer": [
+    "רוצה לראות ביקור אחד מקרוב?",
+    "להראות לך את המסלול של גולש אחד?"
+  ]
+}

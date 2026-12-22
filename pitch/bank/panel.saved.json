@@ -1,0 +1,24 @@
+{
+  "id": "panel.saved",
+  "runs": "panel",
+  "params": {
+    "screen": "saved"
+  },
+  "order": 45,
+  "name": "רשימות משאלות והרשמה לעדכונים",
+  "chip": "רשימות משאלות",
+  "shows": "What shoppers save with the heart (wishlist), and who asked to be told when their search has new results or a liked product goes on sale.",
+  "control": "The owner turns the heart and the update sign-up on or off.",
+  "use_when": "They ask about wishlists, favourites, back-in-stock or sale alerts, bringing shoppers back.",
+  "next": "panel.searches",
+  "intro": [
+    [
+      "מה גולשים שומרים בלב, ומי ביקש עדכון כשחיפוש שלו מתעדכן או כשמוצר יורד במחיר.",
+      "אתה מדליק או מכבה את הלב ואת ההרשמה לעדכונים."
+    ]
+  ],
+  "offer": [
+    "רוצה לראות מה גולשים שומרים ומי מחכה לעדכון?",
+    "להראות לך את רשימות המשאלות?"
+  ]
+}

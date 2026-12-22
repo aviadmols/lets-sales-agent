@@ -1,0 +1,24 @@
+{
+  "id": "panel.knowledge",
+  "runs": "panel",
+  "params": {
+    "screen": "knowledge"
+  },
+  "order": 47,
+  "name": "הידע של החנות",
+  "chip": "הידע של החנות",
+  "shows": "What Let's knows about the store, from its pages, policies and products, and what the owner can add.",
+  "control": "The owner adds or corrects knowledge, and the answers follow it.",
+  "use_when": "They ask what it knows, how to teach it, or about wrong answers.",
+  "next": "panel.settings",
+  "intro": [
+    [
+      "מה Let's יודע על החנות שלך: מהעמודים, מהמדיניות ומהמוצרים.",
+      "פה מוסיפים או מתקנים ידע, והוא עונה לפיו."
+    ]
+  ],
+  "offer": [
+    "רוצה לראות מה Let's יודע על החנות שלך?",
+    "להראות לך איך מלמדים אותו?"
+  ]
+}

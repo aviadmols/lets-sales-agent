@@ -1,0 +1,9 @@
+{
+  "returns": "אפשר להחזיר או להחליף?",
+  "returns_match": "החזר|החלפ|זיכוי|return|refund|exchange",
+  "shipping": "כמה זמן לוקח משלוח?",
+  "shipping_match": "משלוח|שליח|איסוף|shipping|delivery",
+  "gift": "אפשר לקבל את זה באריזת מתנה?",
+  "stock": "מתי זה חוזר למלאי?",
+  "idea_topic": "מדריך: איך בוחרים :word"
+}

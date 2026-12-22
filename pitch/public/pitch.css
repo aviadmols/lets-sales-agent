@@ -1,0 +1,102 @@
+/* What LETS's own CSS has no place for. Everything else is loaded as it is: dock.css (veil, bar, lens,
+   tags, words, arc, cards, note), components.css (the search window's parts) and bylets.com's demo-card
+   rules (/site/demo.css). */
+
+.lsd { --muted: var(--ink-2); --edge: rgb(11 11 12 / .08); }
+
+/* the answer: one size, its lines one under the other */
+.lsd-ans__in { width: min(calc(40em + 24px), calc(100vw - 24px)); }
+.lp-line { display: block; }
+.lp-line + .lp-line { margin-top: .25em; }
+.lp-err { color: #b42318; }
+/* waiting after the words: the Dock's spark, small, turning */
+.lp-think { width: 26px; height: 26px; margin-top: 14px; color: var(--ink); }
+.lp-think svg { width: 100%; height: 100%; animation: lsd-turn 1.2s var(--ease-in-out) infinite; }
+/* the tags or the note over the bar take room: the answer ends above them */
+.lsd[data-hints="1"] .lsd-ans, .lsd[data-note="1"] .lsd-ans { inset-block-end: calc(176px + var(--lsd-kb, 0px)); }
+/* there is always something to tap: the note (the next step and its yes) and under it the other options */
+.lsd[data-open="1"][data-note="1"] .lsd-hints:not(:empty) { display: flex; }
+.lsd-dock { row-gap: 8px; }
+.lsd[data-note="1"][data-hints="1"] .lsd-ans { inset-block-end: calc(222px + var(--lsd-kb, 0px)); }
+/* the note may say a whole sentence: it wraps on a narrow screen */
+.lsd-note { height: auto; min-height: 38px; padding-block: 4px; white-space: normal; }
+.lsd-note__t { white-space: normal; line-height: 1.35; }
+.lsd-note__go { cursor: pointer; }
+
+/* ---------- a demo card under the words: bylets.com's card, rising as the Dock's words do ---------- */
+/* bylets.com places its cards over a story (absolute, faded in by its own scroll): here they sit in the answer's flow */
+.lp-demo { position: relative; z-index: auto; width: auto; opacity: 1; transform: none; transition: none; pointer-events: auto; }
+/* the answer scrolls, so it clips: the card's shadow is kept small and given room inside the scroll */
+.lp-demo { padding: 0 14px 28px; margin-inline: -14px; }
+.lp-demo .card { box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), inset 0 0 0 1px rgb(255 255 255 / .5), 0 0 0 1px rgb(11 11 12 / .05), 0 16px 34px -14px rgb(0 0 0 / .28); }
+.lp-demo { margin-top: 22px; font-size: 15px; line-height: 1.45; font-weight: 400; letter-spacing: 0; }
+.lp-demo:empty { display: none; }
+.lp-demo .card { max-width: 420px; }
+.lp-rise { animation: lsd-w-in 560ms var(--ease-soft) both; }
+.lp-in { opacity: 0; animation: lsd-aw-in 420ms ease forwards; }
+.lp-demo .orb__q { font-size: 15px; min-height: 44px; }
+.lp-demo .orb__pick { text-decoration: none; color: inherit; }
+.lp-demo .orb__pick img { background: #f0f0ee; }
+.lp-theirs { margin: 12px 4px 2px; font-size: 13.5px; color: var(--ink-2); }
+.lp-theirs b { color: var(--ink); font-weight: 500; }
+.lp-theirs a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.lp-demo .ls-sec__title { margin-top: 12px; }
+.lp-demo .tags { flex-wrap: wrap; }
+.lp-demo .ls-you__photo { width: 140px; height: 140px; object-fit: cover; border-radius: 16px; display: block; }
+.lp-demo .ls-source a { text-decoration: underline; text-underline-offset: 3px; }
+.lp-demo .ls-prow { text-decoration: none; color: inherit; }
+.lsd-more { justify-content: center; }
+
+/* ---------- a screen of the owner's dashboard, in a frame (modules.js M.panel) ---------- */
+.lp-pf { position: relative; border-radius: 18px; overflow: hidden; background: #0b0b0c; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 14px 32px -18px rgb(0 0 0 / .35); opacity: 0; transform: translateY(14px) scale(.985); transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1); }
+.lp-pf.is-in { opacity: 1; transform: none; }
+.lp-pf__bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; color: #fff; font-size: 13.5px; }
+.lp-pf__name { font-weight: 500; }
+.lp-pf__open { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; color: #fff; background: rgb(255 255 255 / .1); transition: background .3s; }
+.lp-pf__open:hover { background: rgb(255 255 255 / .2); }
+.lp-pf__stage { position: relative; aspect-ratio: 16 / 10.5; overflow: hidden; background: #fff; border-radius: 12px 12px 0 0; margin: 0 6px; }
+.lp-pf[data-fit="own"] .lp-pf__stage { aspect-ratio: auto; height: min(68vh, 560px); }
+.lp-pf__frame { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff; }
+@media (prefers-reduced-motion: reduce) { .lp-pf { transition: none; opacity: 1; transform: none; } }
+
+/* ---------- a card on the arc that shows a fact instead of a product: a big number on white ---------- */
+.lp-face { background: #fff; display: grid; place-items: center; }
+.lp-big { display: grid; justify-items: center; gap: 10px; padding: 24px; text-align: center; }
+.lp-big b { font-size: clamp(44px, 6vw, 84px); font-weight: 500; line-height: 1; letter-spacing: -.04em; }
+.lp-big span { font-size: 16px; color: var(--ink-2); }
+/* the note over a card's picture (the Dock's variant panel), with no plus beside it */
+.lp-panel { padding-inline: 14px; cursor: default; }
+.lp-panel__t { font-size: 14px; line-height: 1.4; color: var(--ink); }
+.lsd-pc__meta { color: inherit; }
+
+/* ---------- the search demo: Let's search window under the typed search (its parts are drawer.css's and
+   components.css's, loaded as they are; here only the frame the drawer's own panel gives them) ---------- */
+.lp-search > .card + .lp-lsw { margin-top: 16px; }
+.lp-lsw {
+  position: relative; display: flex; flex-direction: column; width: min(440px, 100%); height: min(640px, 72vh);
+  padding-top: 12px; background: var(--ls-bg); border-radius: var(--ls-r-panel); overflow: hidden; text-align: start;
+  box-shadow: 0 0 0 1px rgb(11 11 12 / .05), 0 16px 34px -14px rgb(0 0 0 / .28);
+  opacity: 0; transform: translateY(12px); transition: opacity .42s ease, transform .56s var(--ease-soft, ease);
+}
+.lp-lsw.is-ready { opacity: 1; transform: none; }
+.lp-lsw .ls-dbody { flex: 1; min-height: 0; overflow: hidden auto; }
+.lp-lsw .ls-fin input { pointer-events: none; }
+/* the window's head (its tabs: the store's search and Saved), the saved list without the compare boxes, and search by
+   photo's one-tap store photos; the rest is LETS's own drawer.css and components.css */
+.lp-lsw { padding-top: 0; }
+.lp-lsw .ls-dhead { padding-block: 10px 6px; }
+.lp-lsw .ls-saved-item { grid-template-columns: 80px minmax(0, 1fr); }
+.lp-lsw__tryt { margin: 18px 0 8px; font-size: 13px; color: var(--ls-fg-muted); text-align: center; }
+.lp-lsw__tries { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lp-lsw__try { aspect-ratio: 1; padding: 0; border-radius: var(--ls-r-image); overflow: hidden; background: var(--ls-bg-sunken); box-shadow: inset 0 0 0 1px var(--ls-line); transition: transform .2s ease; }
+.lp-lsw__try img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lp-lsw__try:active { transform: scale(.96); }
+.lp-lsw__demo { margin-top: 10px; }
+/* under the window: a product sold out, and Let's row from its product page (the row's own look, as the drawer gives it
+   on the page: the text across, an arrow at its end) */
+.lp-oos { width: min(440px, 100%); margin-top: 14px; }
+.lp-oos__ask { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: var(--ls-fg-muted); text-align: start; }
+.lp-oos__ask b { color: var(--ls-fg); font-weight: 600; }
+.lp-oos .ls-oos { width: 100%; cursor: pointer; text-align: start; font: inherit; color: var(--ls-fg); gap: 10px; padding-inline: 18px 12px; }
+.lp-oos .ls-oos__text { flex: 1; min-width: 0; font-size: 14px; line-height: 1.4; }
+.lp-oos .ls-oos .ls-icon { flex: none; opacity: .7; }

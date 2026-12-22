@@ -1,0 +1,24 @@
+{
+  "id": "panel.improvements",
+  "runs": "panel",
+  "params": {
+    "screen": "improvements"
+  },
+  "order": 41,
+  "name": "מסך השיפורים",
+  "chip": "שיפורים",
+  "shows": "The improvements screen: what Let's suggests fixing (searches with no result, thin products, repeated questions), each with its reason.",
+  "control": "The owner approves, postpones or dismisses each one.",
+  "use_when": "They ask what can be improved, or after the dashboard home.",
+  "next": "panel.shoppers",
+  "intro": [
+    [
+      "פה Let's אוסף מה כדאי לתקן: חיפושים בלי תוצאה, מוצרים דלים, שאלות שחוזרות.",
+      "אתה מחליט: לאשר, לדחות או להשאיר לאחר כך."
+    ]
+  ],
+  "offer": [
+    "רוצה לראות מה Let's מציע לתקן?",
+    "להראות לך את מסך השיפורים?"
+  ]
+}

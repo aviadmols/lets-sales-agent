@@ -1,0 +1,24 @@
+{
+  "id": "search.photo",
+  "runs": "search",
+  "params": {
+    "focus": "photo"
+  },
+  "order": 12,
+  "name": "חיפוש לפי תמונה",
+  "chip": "חיפוש לפי תמונה",
+  "shows": "The search window with its photo search open: the shopper uploads or takes a photo (or taps one of the store's own product photos) and Let's finds similar products in the store. Reading a photo needs the model connection; without it the window says so honestly.",
+  "control": "The owner turns photo search on or off (settings).",
+  "use_when": "They ask about photos, image search, or shoppers who don't know what the thing is called.",
+  "next": "search.oos",
+  "intro": [
+    [
+      "ככה קונה מחפש לפי תמונה: מעלה, מצלם, או לוחץ על אחת מהתמונות שלכם.",
+      "נסה בעצמך:"
+    ]
+  ],
+  "offer": [
+    "רוצה לראות חיפוש לפי תמונה?",
+    "בא לך לנסות לחפש אצלכם לפי תמונה?"
+  ]
+}

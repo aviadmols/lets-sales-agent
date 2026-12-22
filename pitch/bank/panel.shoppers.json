@@ -1,0 +1,24 @@
+{
+  "id": "panel.shoppers",
+  "runs": "panel",
+  "params": {
+    "screen": "shoppers"
+  },
+  "order": 42,
+  "name": "מסך הגולשים",
+  "chip": "מה הגולשים ראו?",
+  "shows": "The shoppers screen: each visit, what the shopper searched, viewed and where they stopped, with a follow-up suggestion. Shoppers are an anonymous example.",
+  "control": "A screen for knowing; it suggests whom to follow up.",
+  "use_when": "They ask about visitors, shoppers, follow-ups or reports.",
+  "next": "panel.flow",
+  "intro": [
+    [
+      "פה רואים כל ביקור: מה הגולש חיפש, מה ראה ואיפה עצר.",
+      "הגולשים לדוגמה. זה מסך של ידע, עם המלצה למי כדאי לחזור."
+    ]
+  ],
+  "offer": [
+    "רוצה לראות גם מה הגולשים שלך עשו באתר?",
+    "בא לך לראות את מסך הגולשים?"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "_": "How the chat moves between modules: a call is offered only after call_after modules were seen; until then the options are modules to try.",
+  "call_after": 4,
+  "options": 3,
+  "play_options": 2,
+  "come_back_after": 2
+}

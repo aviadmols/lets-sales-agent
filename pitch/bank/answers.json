@@ -1,0 +1,15 @@
+{
+  "id": "answers",
+  "runs": "answers",
+  "order": 20,
+  "name": "תשובה לקונה על החזרות",
+  "chip": "מה הוא עונה לקונים?",
+  "shows": "A shopper's question about returns answered by Let's from the store's own pages, with the source; when the pages don't say it, Let's does not invent and points to the team.",
+  "control": "The owner can add or correct knowledge (the knowledge screen).",
+  "use_when": "They ask about shopper questions, policies, shipping, returns, or how it answers.",
+  "next": "scan",
+  "offer": [
+    "קונים גם שואלים שאלות. לראות מה Let's עונה על החזרות אצלכם?",
+    "בא לך לראות מה Let's עונה לקונה ששואל על החזרות?"
+  ]
+}

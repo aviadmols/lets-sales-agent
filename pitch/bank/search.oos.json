@@ -1,0 +1,24 @@
+{
+  "id": "search.oos",
+  "runs": "search",
+  "params": {
+    "focus": "oos"
+  },
+  "order": 13,
+  "name": "מוצר שאזל ומוצרים דומים",
+  "chip": "ומה אם מוצר אזל?",
+  "shows": "A product of the store that is out of stock (or one marked as an example when nothing is out of stock), shown as sold out in the search window with similar products that are in stock.",
+  "control": "It runs by itself from the store's stock.",
+  "use_when": "They ask about out-of-stock products, lost sales, or what a shopper sees when something is sold out.",
+  "next": "search.saved",
+  "intro": [
+    [
+      "כשמשהו אזל, Let's לא משאיר את הקונה מול קיר:",
+      "הוא מראה את המוצר כאזל, ולידו דומים שיש במלאי."
+    ]
+  ],
+  "offer": [
+    "רוצה לראות מה קורה כשמוצר אזל?",
+    "בא לך לראות מה הקונה רואה כשמשהו אזל?"
+  ]
+}

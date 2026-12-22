@@ -1,0 +1,24 @@
+{
+  "id": "panel.insights",
+  "runs": "panel",
+  "params": {
+    "screen": "insights"
+  },
+  "order": 44,
+  "name": "תובנות והמלצות",
+  "chip": "תובנות",
+  "shows": "Recommendations about the store, and the products viewed most that are not added to the cart.",
+  "control": "Each recommendation can be turned into a fix.",
+  "use_when": "They ask for insights, recommendations, or why products don't sell.",
+  "next": "panel.saved",
+  "intro": [
+    [
+      "פה Let's מסכם מה הוא רואה בחנות, ואילו מוצרים נצפים הרבה ולא נכנסים לסל.",
+      "כל המלצה אפשר להפוך לשיפור בלחיצה."
+    ]
+  ],
+  "offer": [
+    "רוצה לראות אילו מוצרים נצפים הרבה ולא נכנסים לסל?",
+    "להראות לך את התובנות?"
+  ]
+}

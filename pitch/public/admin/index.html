@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Let's · admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <!-- every word comes from content/admin.json (data-w), filled by admin.js -->
+  <form class="ad-key" data-k="keyForm" hidden>
+    <label><span data-w="key_label"></span><input type="password" data-k="key" autocomplete="current-password"></label>
+    <button type="submit" data-w="key_go"></button>
+    <p class="ad-key__err" data-k="keyErr" data-w="key_wrong" hidden></p>
+  </form>
+
+  <div class="ad" data-k="app" hidden>
+    <header class="ad-head">
+      <div>
+        <h1 data-w="title"></h1>
+        <p data-w="sub"></p>
+      </div>
+      <button type="button" class="ad-btn" data-k="refresh" data-w="refresh"></button>
+    </header>
+
+    <section class="ad-totals" data-k="totals"></section>
+
+    <div class="ad-body">
+      <aside class="ad-list">
+        <div class="ad-tools">
+          <input type="search" data-k="find" data-w-placeholder="search">
+          <div class="ad-filters" data-k="filters"></div>
+        </div>
+        <ul data-k="rows"></ul>
+      </aside>
+      <main class="ad-talk" data-k="talk"><p class="ad-pick" data-w="pick"></p></main>
+    </div>
+  </div>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

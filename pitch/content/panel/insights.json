@@ -1,0 +1,20 @@
+{
+  "source_catalogue": "מהסריקה של החנות",
+  "viewed_title": "נצפו הרבה, לא נכנסו לסל",
+  "viewed_note": "הכי הרבה צפיות :period, כמעט בלי הוספות לסל",
+  "viewed_adds": ":n הוספות לסל",
+  "viewed_adds_one": "הוספה אחת לסל",
+  "viewed_adds_none": "אף הוספה לסל",
+  "viewed_added": ":pct% הוסיפו",
+  "why_price": "יקר מהרגיל ב:kind",
+  "why_text": "תיאור קצר",
+  "notice_viewed_title": ":n מוצרים נצפים הרבה ולא נכנסים לסל.",
+  "notice_viewed_body": "שווה לבדוק אצלם את המחיר, התמונות והתיאור. הרשימה המלאה למטה.",
+  "notice_viewed_go": "לראות את המוצרים",
+  "notice_thin_title": ":n מוצרים כמעט בלי תיאור.",
+  "notice_thin_body": "Let’s קורא את התמונות שלהם ומשלים מה שחסר, כדי שיימצאו גם במילים שהתיאור לא אומר.",
+  "notice_thin_go": "לידע של החנות",
+  "notice_stock_title": ":n מוצרים אזלו מהמלאי.",
+  "notice_noimage_title": ":n מוצרים בלי תמונה.",
+  "notice_noimage_body": "בתוצאות החיפוש הם מופיעים בלי תמונה. כדאי להוסיף לפחות אחת."
+}

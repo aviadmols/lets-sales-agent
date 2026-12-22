@@ -1,0 +1,59 @@
+/* Filament's base layout for the merchant panel demo: the part of the panel's look that lives in Filament's own
+   stylesheet (vendor, not in LETS's repo). Only the frame: the sidebar column, the main column, the page. Every
+   colour, card and word on top of it comes from LETS's panel.css and merchant.css as they are. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body.fi-body { min-height: 100vh; background: var(--la-plane); color: var(--la-ink); font-family: var(--font-family, "Google Sans", sans-serif); -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; }
+button { font: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.fi-layout { display: flex; min-height: 100vh; }
+.fi-sidebar { position: sticky; top: 0; height: 100vh; width: 272px; flex: none; display: flex; flex-direction: column; z-index: 20; }
+.fi-sidebar-nav { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.fi-sidebar-nav::-webkit-scrollbar { display: none; }
+.fi-sidebar-nav-groups { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.fi-sidebar-item { list-style: none; }
+.fi-sidebar-item-btn { display: flex; align-items: center; text-decoration: none; position: relative; }
+.fi-sidebar-item-label { flex: 1; }
+.fi-sidebar-item .fi-badge { display: inline-flex; align-items: center; justify-content: center; }
+
+.fi-main-ctn { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.fi-main { width: 100%; margin-inline: auto; padding: 22px 36px 56px; }
+.lp-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.lp-top-end { display: flex; align-items: center; gap: 12px; }
+.lp-top-shop { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.fi-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+
+/* the screen comes into focus as Let's panel brings each page in */
+.fi-page { animation: lp-shell-in .42s var(--lp-d-ease, cubic-bezier(.23, 1, .32, 1)) both; }
+.fi-page.is-leaving { animation: lp-shell-out .16s ease both; }
+@keyframes lp-shell-in { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } }
+@keyframes lp-shell-out { to { opacity: 0; transform: translateY(-4px); } }
+
+/* a press that did its job (approve, later) folds the row away */
+.lp-gone { animation: lp-shell-gone .38s var(--lp-d-ease, ease) forwards; overflow: hidden; }
+@keyframes lp-shell-gone { to { opacity: 0; transform: translateX(-24px); max-height: 0; padding-block: 0; margin-block: 0; } }
+
+/* the sample, said once at the top of every screen */
+.lp-pill[data-sample] { white-space: nowrap; }
+
+@media (max-width: 1023px) {
+  .fi-layout { flex-direction: column; }
+  .fi-sidebar { position: sticky; height: auto; width: 100%; }
+  .fi-sidebar-header, .lp-store, .lp-side-foot { display: none; }
+  .fi-sidebar-nav { padding: 10px 12px; overflow-x: auto; }
+  .fi-sidebar-nav-groups { flex-direction: row; gap: 6px; }
+  .fi-sidebar-item-btn { white-space: nowrap; }
+  .fi-main { padding: 16px 16px 40px; }
+  .lp-topbar { flex-wrap: wrap; }
+  .lp-user-who { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .fi-page, .lp-gone { animation: none; } }
+
+/* a tab's part, or a fix of another kind, put aside (Livewire draws only the open one; the demo draws all and hides
+   the rest, and LETS's own rules give these a display that would win over [hidden]) */
+.fi-panel-merchant .fi-page [hidden] { display: none !important; }
+/* Filament's page content: its parts one under the other, as its grid gap lays them (a Tailwind utility, not in LETS's css) */
+.fi-panel-merchant .fi-page-content { display: grid; row-gap: 20px; }

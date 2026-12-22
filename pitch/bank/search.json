@@ -1,0 +1,16 @@
+{
+  "id": "search",
+  "runs": "search",
+  "order": 10,
+  "name": "החיפוש שלכם מול Let's",
+  "chip": "תראה לי חיפוש",
+  "again": "לחפש עוד משהו",
+  "shows": "Their own search against Let's search on their own products: the search window with tags and filters, the same query in their current search. Takes search_query when they named something.",
+  "control": "In the real product the owner decides what the window shows (settings).",
+  "use_when": "First demo after the store; whenever they want to see a search or name something to search.",
+  "next": "search.photo",
+  "offer": [
+    "רוצה לראות איך זה נראה בחיפוש?",
+    "בוא נראה חיפוש על המוצרים שלך?"
+  ]
+}

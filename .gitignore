@@ -1,0 +1,9 @@
+node_modules/
+data/
+.env
+# the LETS snapshot made at deploy time: LETS code, never in this (public) repo
+pitch/vendor/
+# working notes
+reports/
+research_notes/
+*.log

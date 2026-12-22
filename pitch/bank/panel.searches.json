@@ -1,0 +1,24 @@
+{
+  "id": "panel.searches",
+  "runs": "panel",
+  "params": {
+    "screen": "searches"
+  },
+  "order": 46,
+  "name": "מה מחפשים",
+  "chip": "מה מחפשים",
+  "shows": "Every search shoppers made in the store, what they found and what not.",
+  "control": "A screen for knowing what is missing in the store.",
+  "use_when": "They ask what shoppers search for or what is missing.",
+  "next": "panel.knowledge",
+  "intro": [
+    [
+      "כל מה שגולשים מחפשים אצלך, מה הם מצאו ומה לא.",
+      "זה מסך של ידע: ממנו רואים מה חסר בחנות."
+    ]
+  ],
+  "offer": [
+    "רוצה לראות מה מחפשים אצלך?",
+    "להראות לך את מסך החיפושים?"
+  ]
+}

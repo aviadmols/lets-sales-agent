@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Let's · מגרש משחקים לצ'אט</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Let's own font (LETS tokens.css: --lsp-font), as bylets.com loads it -->
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/playground.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <aside class="lab">
+    <h1><span>מגרש</span> משחקים</h1>
+    <p class="sub">הצ'אט רץ כאן בלבד, על המחשב שלך. שום דבר לא נוגע בחנות הדמו או במערכת של LETS.</p>
+
+    <form id="scenario">
+      <fieldset>
+        <legend>מי נכנס</legend>
+        <label><input type="radio" name="how" value="new" checked> מבקר חדש</label>
+        <label><input type="radio" name="how" value="link"> הגיע מלינק אישי</label>
+        <label><input type="radio" name="how" value="back"> חוזר (אותו דפדפן)</label>
+      </fieldset>
+      <label class="field">שם (בלינק אישי)<input name="name" value="אביעד"></label>
+      <label class="field">כתובת החנות (בלינק אישי)<input name="store" placeholder="example.co.il" dir="ltr"></label>
+      <button type="submit">להיכנס מחדש</button>
+    </form>
+
+    <div class="status" id="status">מתחבר...</div>
+
+    <p class="sub small">"מבקר חדש" מוחק את הזיכרון של הדפדפן הזה. "חוזר" נכנס שוב עם אותו זיכרון. השיחות נשמרות ב-pitch/data/leads.json, ומשם הסוכנים בודקים אותן.</p>
+  </aside>
+
+  <script>window.LetsPitch = { api: "", nudgeAfter: 2500 };</script>
+  <script src="/modules.js"></script>
+  <script src="/pitch.js"></script>
+  <script src="/playground.js"></script>
+</body>
+</html>

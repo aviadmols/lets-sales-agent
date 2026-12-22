@@ -1,0 +1,200 @@
+{
+  "_": "Without a model, the chat answers by these rules, first match wins. match: a regex on the visitor's message (case-insensitive). when: any | store (a store was read) | no_store. reply: variants, one not said yet is used; empty when a module brings its own words. show: a module id from pitch/bank, or \"next\" for the one just offered. store: \"demo\" opens our demo store. query: a regex whose match is cut from the message to leave the search words. Special ids: faq (bylets.com's own answers go here), no_store_reply, fallback.",
+  "name": "(?:אני|קוראים לי|שמי)\\s+([א-תa-z]{2,15})",
+  "url_reply": [
+    "שנייה, עובר על החנות..."
+  ],
+  "rules": [
+    {
+      "id": "no_site",
+      "match": "אין לי (אתר|חנות)|עוד אין לי|בלי אתר|אין לי עדיין|אין לי כתובת",
+      "when": "any",
+      "reply": [
+        "אין בעיה. נריץ את זה על חנות הדמו שלנו:",
+        "בוא נראה את זה על חנות הדמו שלנו:"
+      ],
+      "store": "demo"
+    },
+    {
+      "id": "yes",
+      "match": "^(כן|יאללה|בטח|סבבה|אוקי|אוקיי|יופי|מעולה|בוא|תראה|קדימה|ok|yes|sure)\\b|^כן[!.\\s]",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "next"
+    },
+    {
+      "id": "bot",
+      "match": "בוט|AI|בינה|רובוט",
+      "when": "any",
+      "reply": [
+        "כן, אני העוזר של Let's, ומייסד קורא את השיחות פה. מה רצית לבדוק?",
+        "כן, בוט :) ומייסד קורא כל שיחה."
+      ]
+    },
+    {
+      "id": "price",
+      "match": "מחיר|עולה|כמה זה|\\$",
+      "when": "any",
+      "reply": [
+        "Starter ב-49$, Growth ב-99$, Pro ב-299$ לחודש, ו-14 ימי ניסיון חינם. רוצה שנבדוק מה מתאים לחנות שלך?"
+      ]
+    },
+    {
+      "id": "faq"
+    },
+    {
+      "id": "no_store_reply",
+      "when": "no_store",
+      "named": "נעים, :name. תשלח לי כתובת של החנות?",
+      "reply": [
+        "תשלח לי כתובת של החנות ואראה לך עליה משהו.",
+        "אם תשלח כתובת של החנות, אראה לך את זה על המוצרים שלך."
+      ]
+    },
+    {
+      "id": "answers",
+      "match": "החזר|משלוח|מדיניות|שאלות של קונים|עונה",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "answers"
+    },
+    {
+      "id": "photo_search",
+      "match": "לפי תמונה|חיפוש בתמונה|לחפש תמונה",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "search.photo"
+    },
+    {
+      "id": "oos",
+      "match": "אזל|מלאי|לא זמין",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "search.oos"
+    },
+    {
+      "id": "notify",
+      "match": "תעדכן|להתעדכן|התראה|נוטיפיי|notify",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "search.notify"
+    },
+    {
+      "id": "search",
+      "match": "חיפ|חפש|תחפש",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "search",
+      "query": ".*(חפש|תחפש|חיפוש)\\s*"
+    },
+    {
+      "id": "scan",
+      "match": "תמונ|סריק|צילום",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "scan"
+    },
+    {
+      "id": "shoppers",
+      "match": "גולש",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "panel.shoppers"
+    },
+    {
+      "id": "wishlist",
+      "match": "משאלות|וישליסט|wishlist|מועדפ|הרשמה לעדכ|עדכון כש|ירד במחיר",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "panel.saved"
+    },
+    {
+      "id": "insights",
+      "match": "תובנ|המלצ|צפו|צפיות",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "panel.insights"
+    },
+    {
+      "id": "settings",
+      "match": "הגדרות|לשלוט|שליטה",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "panel.settings"
+    },
+    {
+      "id": "knowledge",
+      "match": "ללמד|ידע|יודע",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "panel.knowledge"
+    },
+    {
+      "id": "dashboard",
+      "match": "דשבורד|דוח|ניהול|לנהל|פאנל",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "panel.home"
+    },
+    {
+      "id": "store",
+      "match": "מה יש|מצאת|נתונים",
+      "when": "store",
+      "reply": [
+        ""
+      ],
+      "show": "store"
+    },
+    {
+      "id": "come_back",
+      "match": "אצא ואחזור|כשחוזרים|כשאחזור|לחזור אחר כך|תזכור אותי|זוכר אותי",
+      "when": "any",
+      "reply": [
+        "תנסה: תסגור את הצ'אט ותחזור מתי שבא לך, גם מחר. אני אזכור אותך ואת החנות, ונמשיך מאיפה שעצרנו.",
+        "סגור ותחזור מאותו מכשיר מתי שנוח לך. אזכור מה ראית ונמשיך משם."
+      ]
+    },
+    {
+      "id": "call",
+      "match": "שיחה|זום|לקבוע|פגישה|נקבע",
+      "when": "any",
+      "reply": [
+        "מעולה. מתי נוח לך השבוע, 15 דקות?"
+      ]
+    },
+    {
+      "id": "fallback",
+      "when": "any",
+      "reply": [
+        "בודק עם המייסד וחוזר אליך.",
+        "את זה אני בודק עם המייסד. בינתיים, רוצה לראות עוד משהו על החנות?"
+      ]
+    }
+  ]
+}
