@@ -4,13 +4,13 @@
   "params": {
     "focus": "cart"
   },
-  "order": 11,
+  "order": 29.6,
   "name": "הוספה לסל מהחיפוש",
   "chip": "הוספה לסל",
   "shows": "Adding to cart straight from Let's search window, as the shopper does it, without leaving the results.",
   "control": "The owner turns add to cart from search on or off (settings).",
   "use_when": "Right after the search; when they ask about conversion, cart, or how a search becomes a sale.",
-  "next": "search.notify",
+  "next": "search.share",
   "why": [
     [
       "בחנויות שעובדות איתנו, מי שמשתמש בחיפוש קונה פי 3.5 ממי שלא.",

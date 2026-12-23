@@ -1,13 +1,13 @@
 {
   "id": "semantic",
   "runs": "semantic",
-  "order": 17,
+  "order": 30.4,
   "name": "חיפוש לפי משמעות",
   "chip": "חיפוש לפי משמעות",
   "shows": "A search by meaning or look, measured live on their store: a search a shopper would type from what the photo shows, that their own search answered with 0 and Let's found in its first three. Shown with the product Let's found, the tags that found it (highlighted), and that none of the searched words is in the product's name. Only searches really checked (lib/semantic.js); without Claude it says so.",
   "control": "Nothing to set: Let's searches by the tags and the photo reading of every product.",
-  "use_when": "They ask about semantic search, search by meaning, or how Let's finds what the name doesn't say; after the colour filter, before the dashboard.",
-  "next": "panel.home",
+  "use_when": "They ask about semantic search, search by meaning, or how Let's finds what the name doesn't say; after the dashboard.",
+  "next": "scan",
   "intro": [
     [
       "וזה מה שהתגיות עושות לחיפוש.",

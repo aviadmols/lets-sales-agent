@@ -30,7 +30,8 @@
   var host = document.createElement("lets-pitch");
   document.body.appendChild(host);
   var root = host.attachShadow({ mode: "open" });
-  root.innerHTML =
+  // hidden until its stylesheets are in: without them its icons draw as large as the screen
+  root.innerHTML = "<style>.lsd:not(.is-styled){visibility:hidden}</style>" +
     ["/lets/tokens.css", "/lets/dock.css", "/lets/components.css", "/lets/gift.css", "/lets/gift-solo.css", "/site/demo.css", "/site/page.css", "/pitch.css", "/site-modules.css", "/tags.css"].map(function (h) { return '<link rel="stylesheet" href="' + API + h + '">'; }).join("") +
     '<div class="lsd" dir="rtl" lang="he" data-open="0" data-hints="0" data-note="0" tabindex="-1">' +
     '<div class="lsd-veil" data-k="veil"><div class="lsd-stage" data-k="stage">' +
@@ -48,6 +49,9 @@
   var E = {};
   root.querySelectorAll("[data-k]").forEach(function (n) { E[n.getAttribute("data-k")] = n; });
   E.box = root.querySelector(".lsd");
+  Promise.all(Array.prototype.map.call(root.querySelectorAll("link[rel=stylesheet]"), function (k) {
+    return k.sheet ? null : new Promise(function (done) { k.addEventListener("load", done); k.addEventListener("error", done); });
+  })).then(function () { E.box.classList.add("is-styled"); });
   // the site's icons (its "doc" mark beside an answer's source), in this tree so <use> finds them
   fetch(API + "/site/icons.svg").then(function (r) { return r.text(); }).then(function (svg) {
     var box = document.createElement("div");

@@ -10,7 +10,7 @@
   "shows": "The search window with its photo search open: the shopper uploads or takes a photo (or taps one of the store's own product photos) and Let's finds similar products in the store. Reading a photo needs the model connection; without it the window says so honestly.",
   "control": "The owner turns photo search on or off (settings).",
   "use_when": "They ask about photos, image search, or shoppers who don't know what the thing is called.",
-  "next": "search.saved",
+  "next": "search.oos",
   "intro": [
     [
       "אפשר לחפש גם לפי תמונה: להעלות, לצלם, או ללחוץ על תמונה מהחנות.",

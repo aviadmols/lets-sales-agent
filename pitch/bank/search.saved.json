@@ -4,13 +4,13 @@
   "params": {
     "focus": "saved"
   },
-  "order": 31,
+  "order": 11,
   "name": "רשימת משאלות",
   "chip": "רשימת משאלות",
   "shows": "The heart in the search window: the shopper saves products, they wait in the Saved tab with a buy button.",
   "control": "The owner turns the heart on or off; what is saved shows in the dashboard.",
   "use_when": "They ask about wishlists, favourites, shoppers who come back later.",
-  "next": "scan",
+  "next": "search.notify",
   "intro": [
     [
       "מי שעוד מתלבט שומר את המוצר בלב.",

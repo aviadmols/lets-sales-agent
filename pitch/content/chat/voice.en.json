@@ -116,9 +116,13 @@
       "So good to see you again!",
       "Really glad you're back!"
     ],
+    "back_eye": [
+      "By the way, we've had our eye on your :product :)",
+      "By the way, your :product is still on our minds :)"
+    ],
     "back_left": [
-      "There are a few things you haven't seen yet: :list. What would you like me to show you today?",
-      "I still didn't get to show you a few things, like :list. What would you like to see today?"
+      "There are a few things I didn't get to show you yet. What would you like to see today?",
+      "There's still a bit left to see. What are you in the mood for today?"
     ],
     "back_most": [
       "You've seen most of what there is, so what would you like me to show you today?",

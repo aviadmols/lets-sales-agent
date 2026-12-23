@@ -1,7 +1,7 @@
 {
   "id": "tags",
   "runs": "tags",
-  "order": 15,
+  "order": 30,
   "name": "תיוג אוטומטי של מוצרים",
   "chip": "איך Let's מתייג?",
   "shows": "Two or three of their own products, read live the way LETS reads its catalogue: the photo with LETS's caption prompt, the colours with LETS's colour names (ColorWords, and the colour_names prompt for names code doesn't know). Each product's photo is scanned, then its tags appear one by one: its kind, its colours as LETS swatches with their families, a pattern, and what the photo shows. Tags its name and the store's tags never said are marked new. Without Claude it says the reading needs the model, and shows nothing made up.",

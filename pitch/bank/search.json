@@ -7,16 +7,16 @@
   "again": "לחפש עוד משהו",
   "shows": "Their own search against Let's search on their own products: the search window with tags and filters, the same query in their current search. Takes search_query when they named something.",
   "control": "In the real product the owner decides what the window shows (settings).",
-  "use_when": "First demo after the store; whenever they want to see a search or name something to search.",
-  "next": "search.oos",
+  "use_when": "First demo after the store, the one search of the main path (then the wishlist, updates on a search, the dashboard); whenever they want to see a search or name something to search.",
+  "next": "search.saved",
   "offer": [
     "רוצה לראות מה הקונים שלך היו מוצאים?",
     "בוא נחפש אצלך משהו, כמו קונה?"
   ],
   "how": [
     [
-      "Let's מחפש בכל מוצר לפי השם, התיאור, התגיות ומה שרואים בתמונה.",
-      "גם שגיאת כתיב או מקלדת באנגלית מגיעות לתוצאה."
+      "Let's תופס כל ניסוח: גם מי שכותב \"אגרתל\" מגיע לאגרטל.",
+      "ומי שמחפש \"בגדים חמים\" מקבל סריגים ובגדים שבאמת מחממים, גם כשהמילים האלה לא כתובות בשם."
     ]
   ]
 }

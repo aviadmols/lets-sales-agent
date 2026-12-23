@@ -7,6 +7,7 @@ import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { ask, claudeState } from "./claude.js";
 import { captionPrompt } from "./lets.js";
+import { sampleProducts } from "./semantic.js";
 import { faqAnswer } from "./site.js";
 import { memoryForAgent, memoryOf } from "./recall.js";
 import { content, entry, fill, line, lines, pick, variants, fillLines } from "./words.js";
@@ -39,6 +40,8 @@ function fresh(l, options) {
   return chosen;
 }
 
+// a product's name the way a person says it: before any " - " / " | " / "," detail, at most four words
+const shortTitle = (t) => (t ? String(t).split(/\s[-–|]\s|,/)[0].trim().split(/\s+/).slice(0, 4).join(" ") : null);
 const daysSince = (iso) => (iso ? Math.floor((Date.now() - Date.parse(iso)) / 86400000) : 0);
 const all = (key, p) => variants(key).map((v) => fillLines(v, p).join(" "));
 
@@ -63,19 +66,17 @@ export function opening(l, store, how, when, reading = null) {
     const hi = all(l.name ? (away ? "opening.back_hi_named_away" : "opening.back_hi_named") : away ? "opening.back_hi_away" : "opening.back_hi", p);
     if (!store) out = fresh(l, hi.flatMap((a) => all("opening.back_nostore", p).map((c) => [a, c])));
     else {
-      // glad to see them, and something we liked in their store (its About page, else a true good word on what was read)
-      // (never on our own demo store: it is not theirs)
-      const liked = isDemoStore(store) ? "" : store.about?.unique || praise(store) || "";
-      const glad = all("opening.back_glad", p).map((g) => [g, liked].filter(Boolean).join(" "));
+      // glad to see them, and a good word on one of their products: the first one their store demo showed
+      // (never on our own demo store: it is not theirs). What is left to see is in the chips, not said again.
+      const product = isDemoStore(store) ? null : shortTitle(sampleProducts(store, 12).find((x) => x.price > 0)?.title);
+      const eye = product ? all("opening.back_eye", { ...p, product }) : [""];
+      const glad = all("opening.back_glad", p).flatMap((g) => eye.map((e) => [g, e].filter(Boolean).join(" ")));
       const with3 = (key, q) => hi.flatMap((a) => glad.flatMap((g) => all(key, q).map((c) => [a, g, c])));
       if (seenMost(l, store)) {
         out = fresh(l, with3("opening.back_most", p));
         return { lines: out, chips: revisitChips(l), most: true };
       }
-      const left = unseenOf(l, store);
-      const names = left.slice(0, 3).map((id) => moduleOf(id).name);
-      const list = names.length > 1 ? names.slice(0, -1).join(", ") + " " + line("opening.and") + names.at(-1) : names[0] || "";
-      out = fresh(l, with3("opening.back_left", { ...p, list }));
+      out = fresh(l, with3("opening.back_left", p));
     }
   } else {
     out = fresh(l, variants("opening.new").map((v) => fillLines(v, p)));
