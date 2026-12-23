@@ -607,7 +607,8 @@
     E.q.value = "";
     enterHide();
     newTurn().then(function () {
-      return run(api("POST", "/api/say", { text: text }));
+      // on a store's own page: questions only, nothing shown (serve.js /api/say)
+      return run(api("POST", "/api/say", cfg.landing ? { text: text, landing: cfg.landing } : { text: text }));
     }).then(function (out) {
       if (!out) return;
       // the reply, then the store or the module it opens: fetched while the reply is read, shown once it was

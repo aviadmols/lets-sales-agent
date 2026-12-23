@@ -227,7 +227,12 @@ function standingFacts(site) {
   };
 }
 
-export async function freeTurn({ l, store, showcases, text, site }) {
+// answersOnly: the chat floats on the page made for the visitor's store (lib/landing.js), where the page itself shows
+// the demos: here it only answers questions about Let's and about their store, and offers nothing to show
+const ANSWERS_ONLY =
+  "This chat floats on the page we made for their store, which already shows the demos. Here you only answer their questions, about Let's or about their store, from the facts. Never offer to show a demo, a module or a search: show is none, offers is none or yes_no.";
+
+export async function freeTurn({ l, store, showcases, text, site, answersOnly = false }) {
   const facts = {
     visitor_name: l.name,
     visits: l.visits.length,
@@ -248,7 +253,7 @@ export async function freeTurn({ l, store, showcases, text, site }) {
       { type: "text", text: content("agents/sales.md") },
       { type: "text", text: `Facts (the same for every visitor):\n${JSON.stringify(standingFacts(site), null, 1)}`, cache_control: { type: "ephemeral" } },
     ],
-    messages: [{ role: "user", content: `Facts about this visitor and this conversation:\n${JSON.stringify(facts, null, 1)}\n\nTheir new message:\n${text}` }],
+    messages: [{ role: "user", content: `${answersOnly ? ANSWERS_ONLY + "\n\n" : ""}Facts about this visitor and this conversation:\n${JSON.stringify(facts, null, 1)}\n\nTheir new message:\n${text}` }],
     output_config: { effort: "low", format: zodOutputFormat(Turn) },
   }, "chat");
   return out ? { ...out, by: "claude" } : { ...rules(text, l, store, site), by: "rules" };

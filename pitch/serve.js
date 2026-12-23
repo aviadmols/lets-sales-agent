@@ -558,7 +558,11 @@ const routes = {
     if (!text) throw new Problem(line("problem.empty_message"));
     addMessage(l, "me", text);
     const store = l.storeDomain && storeFor(l.storeDomain);
-    const turn = await freeTurn({ l, store, showcases: store?.showcases, text, site: await letsSite() });
+    // on a store's own page (lib/landing.js) the chat only answers, about Let's or the store: no demo, no search, no
+    // store read, no tags that open one (a call asked for still goes on as anywhere)
+    const onPage = !!(body.landing && landingOf(String(body.landing)));
+    const turn = await freeTurn({ l, store, showcases: store?.showcases, text, site: await letsSite(), answersOnly: onPage });
+    if (onPage) Object.assign(turn, { show: "none", search_query: null, store_url: null, offers: turn.offers === "yes_no" ? "yes_no" : "none" });
     if (turn.visitor_name && !l.name) {
       l.name = turn.visitor_name;
       l.nameSource = "chat";
@@ -570,11 +574,11 @@ const routes = {
     if (call) {
       const reply = say(l, [call.reply], { by: turn.by, kind: "call" })[0];
       save();
-      return { reply, by: turn.by, show: null, searchQuery: null, storeUrl: null, chips: callOpen(l) ? [] : chipsFor(l, store) };
+      return { reply, by: turn.by, show: null, searchQuery: null, storeUrl: null, chips: callOpen(l) || onPage ? [] : chipsFor(l, store) };
     }
     const reply = turn.reply ? say(l, [turn.reply], { by: turn.by })[0] : turn.reply;
     save();
-    return { reply, by: turn.by, show: turn.show === "none" ? null : turn.show, searchQuery: turn.search_query, storeUrl: turn.store_url, chips: yesFirst(l, store, turn) };
+    return { reply, by: turn.by, show: turn.show === "none" ? null : turn.show, searchQuery: turn.search_query, storeUrl: turn.store_url, chips: onPage ? [] : yesFirst(l, store, turn) };
   },
 
   // how it was, 1-5 stars (the "rate" module): kept on the visitor, with when. High: thanks. Low: what they didn't like
