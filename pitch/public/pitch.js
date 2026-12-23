@@ -302,7 +302,7 @@
   // how many and which. A step moves on with "Next", a tap on a segment, a swipe; words move on by themselves after
   // their reading time (not with reduced motion, nor once the visitor moved a step). Typing in the bar leaves the steps.
   // out (server showDemo): { lines, module: { id, bank, name, data }, how, after, next, chips, labels }
-  var READ_MS = 1800, READ_WORD_MS = 260, SWIPE = 48;
+  var READ_MS = 1800, READ_WORD_MS = 300, SWIPE = 48;
   var MARK = '<span class="ls-mark" aria-hidden="true"><i></i><i></i></span>';
   var BACK = '<svg class="ls-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'; // points back in Hebrew (right); solo.css turns it for English
   var S = null;
@@ -521,14 +521,24 @@
     if (!state.open) setUnread(state.unread + 1);
     return Promise.resolve();
   }
-  function loadStore(url) {
-    return run(api("POST", "/api/store", { url: url })).then(function (out) {
+  // what was just written stays on screen its reading time (the same as a step's) before a module covers it; the
+  // module is fetched meanwhile, once the words are in. said: the words just written, written: when they were all in
+  function afterRead(said, written, fetch) {
+    var n = said && !RM ? String(said).split(/\s+/).length : 0;
+    return Promise.resolve(written).then(function () {
+      return Promise.all([fetch(), n ? wait(READ_MS + n * READ_WORD_MS) : null]);
+    }).then(function (r) { return r[0]; });
+  }
+  function loadStore(url, said, written) {
+    return afterRead(said, written, function () { return run(api("POST", "/api/store", { url: url })); }).then(function (out) {
       if (out) { state.hasStore = true; if (state.open) phStart(); }
       return present(out);
     });
   }
-  function openModule(id, query) {
-    return run(api("GET", "/api/module?id=" + id + (query ? "&query=" + encodeURIComponent(query) : ""))).then(present);
+  function openModule(id, query, said, written) {
+    return afterRead(said, written, function () {
+      return run(api("GET", "/api/module?id=" + id + (query ? "&query=" + encodeURIComponent(query) : "")));
+    }).then(present);
   }
   function choose(id) {
     open();
@@ -543,9 +553,11 @@
       return run(api("POST", "/api/say", { text: text }));
     }).then(function (out) {
       if (!out) return;
-      return (out.reply ? write(out.reply) : Promise.resolve()).then(function () {
-        if (out.storeUrl) return loadStore(out.storeUrl);
-        if (out.show) return openModule(out.show, out.searchQuery);
+      // the reply, then the store or the module it opens: fetched while the reply is read, shown once it was
+      var written = out.reply ? write(out.reply) : Promise.resolve();
+      if (out.storeUrl) return loadStore(out.storeUrl, out.reply, written);
+      if (out.show) return openModule(out.show, out.searchQuery, out.reply, written);
+      return written.then(function () {
         state.baseChips = out.chips;
         hints(out.chips);
       });
@@ -575,11 +587,11 @@
         thinking(false);
         track("open");
         phStart();
-        return speak(out.lines).then(function () {
-          // came with a store not read yet: read it now, so the demos are ready (its products come as the first demo)
-          if (out.pendingStore) return loadStore(out.pendingStore);
-          hints(out.chips);
-        });
+        // came with a store not read yet: read it now, while the greeting is written and read (its products come as
+        // the first demo, once the greeting had its reading time)
+        var greeted = speak(out.lines);
+        if (out.pendingStore) return loadStore(out.pendingStore, (out.lines || []).join(" "), greeted);
+        return greeted.then(function () { hints(out.chips); });
       }
       out.lines.forEach(function (line) { E.say.appendChild(el("span", "lp-line", line)); });
       // the chat starts the conversation: a moment after the page settles, its first words rise over the launcher

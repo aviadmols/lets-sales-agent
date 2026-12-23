@@ -4,8 +4,8 @@
   "chip": "The store's knowledge",
   "intro": [
     [
-      "What Let's knows about your store: from the pages, the policies and the products.",
-      "Here you add or correct things, and it answers by them."
+      "This is where you teach Let's: add what isn't on the site, and fix an answer that came out wrong.",
+      "From then on it answers by what's here too."
     ]
   ],
   "how": [
@@ -15,7 +15,7 @@
     ]
   ],
   "offer": [
-    "Want to see what Let's already knows about your store?",
-    "Want me to show you how you teach it new things?"
+    "And if an answer comes out wrong? Want to see how you fix it?",
+    "Want to see how you teach Let's things that aren't on the site?"
   ]
 }

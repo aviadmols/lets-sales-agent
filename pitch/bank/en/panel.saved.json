@@ -15,23 +15,7 @@
     ]
   ],
   "offer": [
-    "Want to see what shoppers save for later?",
+    "You saw the heart and the updates from the shopper's side. Want to see them from yours?",
     "Want to see who's waiting for you to update them?"
-  ],
-  "ask": {
-    "question": [
-      "Do you know which products shoppers save for later?"
-    ],
-    "no": "No, show me",
-    "knew": {
-      "label": "Yes, I know",
-      "say": "Yes, I know"
-    },
-    "answer": [
-      [
-        "In Let's it's here: what they saved, and who's waiting for an update on a price or a new product.",
-        "For example:"
-      ]
-    ]
-  }
+  ]
 }

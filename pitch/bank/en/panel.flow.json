@@ -16,22 +16,6 @@
   ],
   "offer": [
     "Want to see one visit up close, step by step?",
-    "Want to see exactly where a shopper decides to leave?"
-  ],
-  "ask": {
-    "question": [
-      "Do you know at which step most of your shoppers leave?"
-    ],
-    "no": "No, show me",
-    "knew": {
-      "label": "Yes, I know",
-      "say": "Yes, I know"
-    },
-    "answer": [
-      [
-        "Here's one visit up close, from landing to the point where they leave.",
-        "For example:"
-      ]
-    ]
-  }
+    "You can also step into a single visit and follow it step by step. Want to see?"
+  ]
 }

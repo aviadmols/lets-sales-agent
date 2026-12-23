@@ -15,24 +15,7 @@
     ]
   ],
   "offer": [
-    "Want to see what each shopper did on the site, from landing to leaving?",
+    "Want to see who came by today, and what each of them searched for?",
     "Want to look at the shoppers from your side?"
-  ],
-  "ask": {
-    "question": [
-      "Do you know what a shopper who left without buying saw before they left?",
-      "Quick question: do you know which of your shoppers came back more than once and still hasn't bought?"
-    ],
-    "no": "No, show me",
-    "knew": {
-      "label": "Yes, I know",
-      "say": "Yes, I know"
-    },
-    "answer": [
-      [
-        "In Let's you see every visit: what they searched for, what they saw, where they stopped, and who's worth getting back to.",
-        "The shoppers are examples:"
-      ]
-    ]
-  }
+  ]
 }
