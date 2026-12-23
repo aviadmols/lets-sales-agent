@@ -66,6 +66,19 @@ function demoRule(rule) {
   const sel = rule.slice(0, rule.indexOf("{"));
   return DEMO.test(sel) && !NOT_HERE.test(sel);
 }
+// ...but not inside Let's own search window in the chat (.lp-lsw, the drawer whole): the site's card restyles a few of
+// its parts (a grey tab, a field, tags), and the drawer is shown as it is in a store
+const NOT_DRAWER = ":not(.lp-lsw *)";
+function outOfDrawer(rule) {
+  const at = rule.indexOf("{");
+  const sel = rule.slice(0, at).split(",").map((one) => {
+    one = one.trim();
+    if (!/\.story__cards/.test(one)) return one;
+    const pseudo = one.indexOf("::");
+    return pseudo < 0 ? one + NOT_DRAWER : one.slice(0, pseudo) + NOT_DRAWER + one.slice(pseudo);
+  });
+  return sel.join(", ") + rule.slice(at);
+}
 // the site's demo cards' rules, with the @media they sit in, and the caret's blink
 function demoCss(css) {
   const out = [];
@@ -73,9 +86,9 @@ function demoCss(css) {
     if (/^@keyframes\s+caret\b/.test(b)) out.push(b);
     else if (/^@media/.test(b)) {
       const inner = b.slice(b.indexOf("{") + 1, -1);
-      const kept = blocks(inner).filter(demoRule);
+      const kept = blocks(inner).filter(demoRule).map(outOfDrawer);
       if (kept.length) out.push(`${b.slice(0, b.indexOf("{"))}{${kept.join("")}}`);
-    } else if (!b.startsWith("@") && demoRule(b)) out.push(b);
+    } else if (!b.startsWith("@") && demoRule(b)) out.push(outOfDrawer(b));
   }
   return out.join("\n");
 }
