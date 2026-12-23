@@ -1,9 +1,10 @@
 /* Let's pitch chat, in the shape and motion of Let's Dock (lets-search/dock on LETS main): the white
    launcher opens on a spring into a bar at the bottom of the screen, the page blurred behind it, the
-   answer written word by word in the middle. A demo comes as steps, in Let's Gift's stage (its ink band
-   and segmented bar): what it is, the demo, how it works, what's next. The look is LETS's own CSS
-   (dock.css, components.css, gift.css) and the site's demo-card rules, loaded as they are; this file
-   only drives them. */
+   answer written word by word in the middle. A demo comes as steps under the gift's own head (its back
+   button and thin progress line, gift solo.css): what it is, the demo, how it works, what's next; cards
+   on the Dock's arc (arc.js), "Next" as the Dock's tag over the bar. The look is LETS's own CSS
+   (dock.css, components.css, gift.css, solo.css) and the site's demo-card rules, loaded as they are;
+   this file only drives them. */
 (function () {
   "use strict";
   var cfg = (window.LetsPitch = window.LetsPitch || {});
@@ -30,7 +31,7 @@
   document.body.appendChild(host);
   var root = host.attachShadow({ mode: "open" });
   root.innerHTML =
-    ["/lets/tokens.css", "/lets/dock.css", "/lets/components.css", "/lets/gift.css", "/site/demo.css", "/site/page.css", "/pitch.css", "/site-modules.css", "/tags.css"].map(function (h) { return '<link rel="stylesheet" href="' + API + h + '">'; }).join("") +
+    ["/lets/tokens.css", "/lets/dock.css", "/lets/components.css", "/lets/gift.css", "/lets/gift-solo.css", "/site/demo.css", "/site/page.css", "/pitch.css", "/site-modules.css", "/tags.css"].map(function (h) { return '<link rel="stylesheet" href="' + API + h + '">'; }).join("") +
     '<div class="lsd" dir="rtl" lang="he" data-open="0" data-hints="0" data-note="0" tabindex="-1">' +
     '<div class="lsd-veil" data-k="veil"><div class="lsd-stage" data-k="stage">' +
     '<div class="lsd-ans" data-k="ans" hidden><div class="lsd-ans__in" data-k="scroll">' +
@@ -208,18 +209,19 @@
     if (c.say) send(c.say);
     else choose(c.id);
   }
-  function hints(list) {
+  function hints(list, most) {
     state.chips = list || [];
     E.hints.textContent = "";
     // the return greeting that offers to go over a few things shows all of them (the row scrolls sideways)
-    state.chips.slice(0, (list === state.baseChips && state.baseMost) || HINTS_MOST).forEach(function (c) {
+    state.chips.slice(0, most || (list === state.baseChips && state.baseMost) || HINTS_MOST).forEach(function (c) {
       // the teaser over the closed chat is a short message, so it wraps; the tags stay on one line
       var b = el("button", c.nudge ? "lsd-hint lsd-hint--nudge" : "lsd-hint", c.label);
       b.type = "button";
       b.addEventListener("click", function (e) {
         e.stopPropagation();
         if (c.nudge) { track("tap", { label: c.label, kind: "nudge", id: null }); open(); return; }
-        act(c, "chip");
+        if (c.step) { if (S && S.next) S.next(); return; }
+        act(c, c.offer ? "offer" : "chip");
       });
       E.hints.appendChild(b);
     });
@@ -239,7 +241,8 @@
   var stick = true;
   E.scroll.addEventListener("scroll", function () { stick = E.scroll.scrollHeight - E.scroll.scrollTop - E.scroll.clientHeight < 40; }, { passive: true });
   if (window.ResizeObserver) {
-    var follow = new ResizeObserver(function () { if (stick) E.scroll.scrollTop = E.scroll.scrollHeight; });
+    // (not the steps: they fill the screen from the top)
+    var follow = new ResizeObserver(function () { if (stick && !S) E.scroll.scrollTop = E.scroll.scrollHeight; });
     [E.scroll, E.say, E.demo].forEach(function (n) { follow.observe(n); });
   }
   // a new turn: the words and the steps of the last turn clear (the Dock's)
@@ -286,7 +289,8 @@
     } else if (!on && thinkLine) { thinkLine.remove(); thinkLine = null; }
   }
 
-  var kit = { el: el, api: api, scrollDown: scrollDown, reduced: RM, word: word };
+  // lens: the bar's circle, where the arc's cards come out of (dock/03-arc.js dockArrive); root: this chat's tree
+  var kit = { el: el, api: api, scrollDown: scrollDown, reduced: RM, word: word, lens: E.orb, root: root };
 
   // ---------------------------------------------------------------- a module, as steps (Let's Gift's stage: gift.css)
   // What it is (its words), the demo (a dashboard screen: each of its areas a step), how it works (bank "how"), and
@@ -296,13 +300,15 @@
   // out (server showDemo): { lines, module: { id, bank, name, data }, how, after, next, chips, labels }
   var READ_MS = 1800, READ_WORD_MS = 260, SWIPE = 48;
   var MARK = '<span class="ls-mark" aria-hidden="true"><i></i><i></i></span>';
-  var BACK = '<svg class="ls-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+  var BACK = '<svg class="ls-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'; // points back in Hebrew (right); solo.css turns it for English
   var S = null;
   function stepsEnd() {
     if (!S) return;
     clearTimeout(S.auto);
+    if (S.stop) S.stop();
     S = null;
     kit.rated = null;
+    E.box.removeAttribute("data-steps");
   }
   // lines as the gift's step line: word by word (gift.css .g-line .ls-w)
   function wordsOf(lines) {
@@ -329,27 +335,26 @@
     var box = el("div", "ls lp-steps");
     box.dir = E.box.dir;
     box.lang = E.box.lang;
-    var stage = el("section", "g-stage lp-steps__stage");
-    stage.appendChild(el("span", "g-stage__grid"));
-    var top = el("div", "g-stage__top");
-    var brand = el("span", "g-brand");
-    brand.innerHTML = MARK;
-    brand.appendChild(el("span", "lp-steps__name", m.name || ""));
-    var dots = el("span", "g-dots lp-steps__dots");
-    dots.setAttribute("role", "progressbar");
-    dots.setAttribute("aria-valuemin", "1");
-    var back = el("button", "g-back");
+    // the head on top of the screen, as the gift on its own has it (gift solo.css: .gs-back, .gs-title, the thin line
+    // .gs-dots along its bottom edge): back, the module's name, and how far along
+    var head = el("div", "ls g-solo lp-steps__top");
+    var bar = el("div", "ls-dhead");
+    var back = el("button", "gs-back");
     back.type = "button";
     back.innerHTML = BACK;
     back.setAttribute("aria-label", L.back || "");
-    top.append(brand, dots, back);
-    stage.appendChild(top);
+    var title = el("span", "gs-title");
+    title.innerHTML = MARK;
+    title.appendChild(el("span", "lp-steps__name", m.name || ""));
+    var dots = el("span", "g-dots gs-dots lp-steps__dots");
+    dots.setAttribute("role", "progressbar");
+    dots.setAttribute("aria-valuemin", "1");
+    bar.append(back, title, dots);
+    head.appendChild(bar);
     var body = el("div", "lp-steps__body");
-    var nav = el("div", "lp-steps__nav");
-    var go = el("button", "ls-btn ls-btn--primary lp-steps__go", L.next || "");
-    go.type = "button";
-    nav.appendChild(go);
-    box.append(stage, body, nav);
+    box.append(head, body);
+    // "Next": the Dock's tag over the bar (dock.css .lsd-hint), as the Dock offers its next search there
+    me.next = function () { track("tap", { label: L.next || "", kind: "step", id: m.bank || m.id }); move(at + 1); };
 
     // the steps: { kind: text | demo | next, pane, part (a demo's area) }
     var pane = function (cls, child) { var p = el("div", "lp-steps__pane" + (cls ? " " + cls : "")); if (child) p.appendChild(child); p.hidden = true; body.appendChild(p); return p; };
@@ -362,24 +367,11 @@
     list.push({ kind: "next", pane: nextPane(out) });
     var at = 0, shown = null;
 
-    // the last step: the offer in large words, its yes first, then the other ways on
+    // the last step: the offer in large words; its yes first, then the other ways on, as the Dock's tags over the bar
+    var choices = (out.next ? [{ id: out.next.id, say: out.next.say, label: out.next.label, offer: true }] : [])
+      .concat((out.chips || []).filter(function (c) { return !out.next || !out.next.id || c.id !== out.next.id; }));
     function nextPane(o) {
-      var p = pane("lp-steps__next", wordsOf(o.after));
-      var row = el("div", "lp-steps__choices");
-      if (o.next) {
-        var yes = el("button", "ls-btn ls-btn--primary ls-btn--lg lp-steps__yes", o.next.label);
-        yes.type = "button";
-        yes.addEventListener("click", function (e) { e.stopPropagation(); act({ id: o.next.id, say: o.next.say, label: o.next.label }, "offer"); });
-        row.appendChild(yes);
-      }
-      (o.chips || []).filter(function (c) { return !o.next || !o.next.id || c.id !== o.next.id; }).forEach(function (c) {
-        var b = el("button", "ls-chip lp-steps__chip", c.label);
-        b.type = "button";
-        b.addEventListener("click", function (e) { e.stopPropagation(); act(c, "chip"); });
-        row.appendChild(b);
-      });
-      p.appendChild(row);
-      return p;
+      return pane("lp-steps__next", wordsOf(o.after));
     }
     function drawDots() {
       dots.textContent = "";
@@ -407,8 +399,11 @@
           if (k >= 0 && k !== at) { me.manual = true; at = k; drawDots(); back.hidden = false; }
         });
       }
-      if (shown.go) shown.go(part);
+      // a demo on the Dock's arc is drawn once it is on the screen (its cards measure themselves), and stops when it goes
+      if (shown.start) requestAnimationFrame(function () { if (S === me && list[at].kind === "demo") { shown.start(); if (shown.go) shown.go(part); } });
+      else if (shown.go) shown.go(part);
     }
+    me.stop = function () { if (shown && shown.stop) shown.stop(); };
     var indexOfPart = function (n) { for (var k = 0; k < list.length; k++) if (list[k].kind === "demo" && list[k].part === n) return k; return -1; };
     // the screen said how many areas it has: one step each
     function parts(n) {
@@ -425,10 +420,14 @@
       at = k;
       var s = list[at];
       Array.prototype.forEach.call(body.children, function (p) { p.hidden = p !== s.pane; });
+      box.classList.toggle("is-demo", s.kind === "demo");
       if (s.kind === "demo") openDemo(s.part);
+      else me.stop();
       drawDots();
       back.hidden = at === 0;
-      nav.hidden = s.kind === "next";
+      // "Next" over the bar on every step but the last, which has its own choices
+      if (s.kind === "next") hints(choices, choices.length);
+      else hints([{ label: L.next || "", step: true }]);
       E.scroll.scrollTop = 0;
       plan();
     }
@@ -441,7 +440,6 @@
       me.auto = setTimeout(function () { if (S === me && !me.manual) show(at + 1); }, READ_MS + n * READ_WORD_MS);
     }
     var move = function (k) { me.manual = true; clearTimeout(me.auto); show(k); };
-    go.addEventListener("click", function (e) { e.stopPropagation(); track("tap", { label: go.textContent, kind: "step", id: m.bank || m.id }); move(at + 1); });
     back.addEventListener("click", function (e) { e.stopPropagation(); move(at - 1); });
     // a tap on the bar: the segment under it
     dots.addEventListener("click", function (e) {
@@ -453,7 +451,7 @@
     // a swipe sideways (not on a row of cards, which scrolls itself): on to the next step, or back
     var sx = null, sy = 0;
     body.addEventListener("touchstart", function (e) {
-      var t = e.target.closest ? e.target.closest(".lp-rail__track, input, textarea") : null;
+      var t = e.target.closest ? e.target.closest(".lsd-arc, input, textarea") : null;
       sx = t || e.touches.length > 1 ? null : e.touches[0].clientX;
       sy = e.touches[0].clientY;
     }, { passive: true });
@@ -479,6 +477,8 @@
 
     state.mod = m.bank || m.id;
     E.ans.hidden = false;
+    // the steps take the whole screen over the bar: their head on top, the arc across it (pitch.css [data-steps])
+    E.box.setAttribute("data-steps", "1");
     E.demo.appendChild(box);
     show(0);
   }
@@ -554,6 +554,9 @@
   var hello = "/api/hello?" + ["name", "store", "lang"].filter(function (k) { return params.get(k); }).map(function (k) { return k + "=" + encodeURIComponent(params.get(k)); }).join("&") +
     // the visitor's own hour and weekday, so the greeting is by their clock
     "&h=" + new Date().getHours() + "&d=" + new Date().getDay();
+  // the chat is open as the page opens (cfg.openOnEntry: false keeps it closed, its first words over the launcher)
+  var ON_ENTRY = cfg.openOnEntry !== false;
+  if (ON_ENTRY) { open(); thinking(true); }
   api("GET", hello)
     .then(function (out) {
       state.vid = out.vid;
@@ -562,9 +565,19 @@
       localStorage.setItem(VID_KEY, out.vid);
       if (window.LetsPitchStatus) window.LetsPitchStatus(out);
       E.ans.hidden = false;
-      out.lines.forEach(function (line) { E.say.appendChild(el("span", "lp-line", line)); });
       state.chips = state.baseChips = out.chips;
       state.baseMost = out.chipsMost || null;
+      if (ON_ENTRY) {
+        thinking(false);
+        track("open");
+        phStart();
+        return speak(out.lines).then(function () {
+          // came with a store not read yet: read it now, so the demos are ready (its products come as the first demo)
+          if (out.pendingStore) return loadStore(out.pendingStore);
+          hints(out.chips);
+        });
+      }
+      out.lines.forEach(function (line) { E.say.appendChild(el("span", "lp-line", line)); });
       // the chat starts the conversation: a moment after the page settles, its first words rise over the launcher
       setTimeout(function () {
         if (state.open) return;

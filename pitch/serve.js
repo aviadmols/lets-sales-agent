@@ -6,7 +6,8 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { SHARED_FILES, sharedFilesMissing, letsFile, letsCommit, LETS_REF } from "./lib/lets.js";
+import { SHARED_FILES, sharedFilesMissing, letsFile, letsCommit, LETS_REF, dockArcScript } from "./lib/lets.js";
+import { usageSummary } from "./lib/claude.js";
 import { readStore, fillStore, readCurrency } from "./lib/catalog.js";
 import { findShowcases, letsSearch, topWords } from "./lib/showcase.js";
 import { searchWindow, photoSearch, similarInStock, railOf, soldOutPick } from "./lib/search-window.js";
@@ -19,7 +20,7 @@ import { storePages } from "./lib/pages.js";
 import { renderPanel } from "./lib/panel/index.js";
 import { letsSite } from "./lib/site.js";
 import { lead, knownLead, allLeads, forget, storeFor, keepStore, addMessage, save, newVisitorId } from "./lib/memory.js";
-import { opening, storeIntro, searchIntro, searchNamedIntro, answersIntro, scanIntro, freeTurn, readPhoto, claudeState, chipsFor, isDemoStore } from "./lib/brain.js";
+import { opening, storeIntro, storeHow, searchIntro, searchNamedIntro, answersIntro, scanIntro, freeTurn, readPhoto, claudeState, chipsFor, isDemoStore } from "./lib/brain.js";
 import { moduleOf, nextFor, offerLine, whyLines, introLines, howLines, resolve, answerLines, skipped, pass, FLOW } from "./lib/bank.js";
 import { readAbout } from "./lib/about.js";
 import { langOf, inLang, screenMeta, screenContent, inChat, chatLang, chatLangOf, chatDir, chatContent } from "./lib/language.js";
@@ -148,7 +149,9 @@ function offer(l, id, store = null) {
 // names one, with its params; the runner builds the module from the visitor's store, live
 const RUNNERS = {
   // what was read in the store: its products with their prices, side by side (the row, M.rail)
-  store: async (store) => ({ lines: storeIntro(store), data: { rail: railOf(sampleProducts(store, RAIL_MOST).filter((p) => p.price > 0)) } }),
+  // what we care about first (the experience, the look), their products on the Dock's arc, then what was read and what
+  // else we care about (speed, understanding the shopper, the right thing for each)
+  store: async (store) => ({ lines: storeIntro(store), how: storeHow(store), data: { rail: railOf(sampleProducts(store, RAIL_MOST).filter((p) => p.price > 0)) } }),
 
   // the searches checked on their live store, as bylets.com's personal pages show them (#found): the query as typed,
   // what their search returned, what Let's returned, and why it missed (content/site-modules.json). Only real checks.
@@ -320,7 +323,8 @@ async function showDemo(l, store, id, query, passed = new Set()) {
   const lines = (l.asked === m.id && !run.said && answerLines(m.id)) || (run.said ? run.lines : [...whyLines(m.id), ...run.lines]);
   const said = say(l, lines, { kind: "module", module: m.id });
   // the module's steps (pitch.js stepper): these words, the demo, how it works (bank "how"), what comes next
-  const how = run.said ? [] : say(l, howLines(m.id), { kind: "how", module: m.id });
+  // (a runner may say its own: run.how)
+  const how = run.said ? [] : say(l, run.how || howLines(m.id), { kind: "how", module: m.id });
   if (!l.shown.includes(m.id)) l.shown.push(m.id);
   save();
   return { lines: said, module: { id: m.runs, bank: m.id, name: m.name, data }, how, labels: { next: line("flow.next"), back: line("flow.back"), of: line("flow.step_of") }, ...nextStep(l, store, m.id) };
@@ -351,7 +355,7 @@ const routes = {
     // what comes next is known before the greeting, so the greeting can offer it (and its chip says yes to it)
     l.next = store ? nextFor(l, null, store) : null;
     l.asked = null; // a question from the last visit is not the last thing said now
-    const open = opening(l, store, how, { hour: q.h == null ? NaN : Number(q.h), day: q.d == null ? NaN : Number(q.d) });
+    const open = opening(l, store, how, { hour: q.h == null ? NaN : Number(q.h), day: q.d == null ? NaN : Number(q.d) }, !store && l.storeDomain ? l.storeDomain : null);
     open.lines = say(l, open.lines, { kind: "opening", how });
     save();
     letsSite(); // read bylets.com ahead of the first question
@@ -431,6 +435,11 @@ const routes = {
 
   // the admin panel (public/admin): its words, the visitors, one visitor's visits and conversation
   "GET /api/admin/words": () => content("admin.json"),
+  // what the calls to Claude cost in tokens since the server started, by kind (claude.js usageSummary)
+  "GET /api/admin/usage": ({ q }) => {
+    adminOnly(q);
+    return usageSummary();
+  },
   "GET /api/admin/list": ({ q }) => {
     adminOnly(q);
     return adminList();
@@ -488,6 +497,17 @@ http
         return res.writeHead(404).end("LETS file not found: " + e.message);
       }
       res.writeHead(200, { "content-type": TYPES[path.extname(url.pathname)], "cache-control": "no-store" });
+      return res.end(body);
+    }
+    // the Dock's arc, built from its LETS files (lets.js dockArcScript)
+    if (url.pathname === "/lets/dock-arc.js") {
+      let body;
+      try {
+        body = dockArcScript();
+      } catch (e) {
+        return res.writeHead(404).end("LETS file not found: " + e.message);
+      }
+      res.writeHead(200, { "content-type": TYPES[".js"], "cache-control": "no-store" });
       return res.end(body);
     }
     // bylets.com's demo cards (their rules, read from the site) and its icons

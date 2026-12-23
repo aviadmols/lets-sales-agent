@@ -70,54 +70,34 @@
     return (startMs || 0) + n * 45 + 220;
   }
 
-  // ---------------------------------------------------------------- a row of cards, side by side
-  // One row for every demo that shows things side by side: the store's products, a search's results, a sold-out
-  // product's like in stock (the drawer's own product card, ls-card), and a dashboard screen's areas (M.panel). It
-  // scrolls sideways (a swipe, snapping to a card), and its cards rise one after the other as the drawer's turns do.
+  // ---------------------------------------------------------------- a row of cards: the Dock's arc
+  // Every demo that shows things side by side: the store's products, a search's results, a sold-out product's like in
+  // stock, and a dashboard screen's areas (M.panel), each on the Dock's arc (M.arc, arc.js).
   // r (server, search-window.js railOf): { items: [{ title, img, url, priceText, out, sale }], words, dir, lang }
-  var RAIL_STEP_MS = 70;
-  function railRoot(kit, d, cls) {
-    var root = screenOf(kit.el("div", "ls lp-rail" + (cls ? " " + cls : "")), d);
-    var track = kit.el("div", "lp-rail__track");
-    root.appendChild(track);
-    root.lpAdd = function (item) {
-      item.classList.add("lp-rail__item");
-      item.style.animationDelay = (kit.reduced ? 0 : track.children.length * RAIL_STEP_MS) + "ms";
-      track.appendChild(item);
-      return item;
-    };
-    return root;
-  }
-  function railCard(kit, p, w) {
-    var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
-    var href = p.url ? ' href="' + esc(p.url) + '" target="_blank" rel="noopener"' : "";
-    var badge = p.out ? w.outBadge : p.sale ? w.onSaleBadge : "";
-    var item = kit.el("div");
-    item.innerHTML = '<article class="ls-card' + (p.out ? " is-out" : "") + '">' +
-      '<div class="ls-card__media"><a class="ls-card__link"' + href + ' tabindex="-1" aria-hidden="true"><img src="' + esc(sized(p.img, 480)) + '" alt="' + esc(p.title) + '" loading="lazy" decoding="async"></a>' +
-      (badge ? '<span class="ls-card__badge' + (!p.out && p.sale ? " ls-card__badge--sale" : "") + '">' + esc(badge) + "</span>" : "") + "</div>" +
-      '<a class="ls-card__title" dir="auto"' + href + ">" + esc(p.title) + "</a>" +
-      '<div class="ls-card__row">' + (p.priceText ? '<span class="ls-price">' + esc(p.priceText) + "</span>" : "") + "</div></article>";
-    return item;
-  }
   // their own search beside Let's, in a line: "בחיפוש שלכם: 0 תוצאות · לבדוק · Let's מצא 21" (the window's own words)
   function compareNote(theirs, total, L, esc, icon) {
     var tc = theirs.count, said = tc == null ? L("theirsUnknown") : tc === 0 ? L("theirsNone") : L("theirs", { n: tc });
     return '<div class="ls-note">' + icon("info") + "<span>" + esc(said) + (theirs.url ? ' · <a class="ls-btn ls-btn--link" href="' + esc(theirs.url) + '" target="_blank" rel="noopener">' + esc(L("theirsCheck")) + "</a>" : "") + " · " + esc(L("letsFound", { n: total })) + "</span></div>";
   }
-  // products in a row: shown once the drawer's stylesheet (its card) is in
+  // products as the Dock shows them: big cards on its arc (M.arc, arc.js), each with its price and the plus. The arc is
+  // drawn once its row is on the screen: start() (pitch.js stepper, when its step shows), stop() when it goes.
   function rail(kit, r, cls) {
-    var root = railRoot(kit, r, cls);
-    (r.items || []).forEach(function (p) { root.lpAdd(railCard(kit, p, r.words || {})); });
-    var ready = new Promise(function (done) { withDrawerCss(root, function () { kit.scrollDown(); setTimeout(done, kit.reduced ? 0 : 300 + (r.items || []).length * RAIL_STEP_MS); }); });
-    return { el: root, ready: ready };
+    var root = screenOf(kit.el("div", "ls lp-rail" + (cls ? " " + cls : "")), r);
+    var arc = M.arc(kit, r.items || [], { words: r.words, dir: r.dir, lens: kit.lens, root: kit.root, plus: true });
+    root.appendChild(arc.el);
+    var started, ready = new Promise(function (done) { started = done; setTimeout(done, 3000); });
+    return {
+      el: root, ready: ready, arc: arc,
+      start: function () { arc.start(); setTimeout(started, kit.reduced ? 0 : 900); },
+      stop: arc.stop,
+    };
   }
   M.rail = rail;
 
   // ---------------------------------------------------------------- what was read in the store: its products, priced
   M.store = function (kit, d) {
     var r = rail(kit, d.rail || {});
-    return { card: r.el, ready: r.ready };
+    return { card: r.el, ready: r.ready, start: r.start, stop: r.stop };
   };
 
   // ---------------------------------------------------------------- Let's search window: the drawer's results, its tags, its filters
@@ -827,7 +807,7 @@
     var head = kit.el("div", "lp-rail__head");
     head.innerHTML = '<div hidden>' + ((d.rail && d.rail.sprite) || "") + "</div>" + compareNote(d.theirs || {}, d.total, L, esc, icon);
     r.el.insertBefore(head, r.el.firstChild);
-    return { card: r.el, ready: r.ready };
+    return { card: r.el, ready: r.ready, start: r.start, stop: r.stop };
   }
 
   M.search = function (kit, d) {
@@ -938,13 +918,13 @@
   // its area scaled to the card; a press opens the screen full size. d: { name, src, screen, dir, lang }.
   // Each area is a step of the module (pitch.js stepper): parts() how many, go(n) brings area n into view, onParts(fn)
   // says when the count is known, onSee(fn) which area a swipe of the row brought into view.
-  var PANEL_W = 1280, PANEL_H = 2400, AREA_TALL = 1.3, SEE_MS = 140;
+  // The areas are cards on the Dock's arc (M.arc), each area whole inside its card: scaled down to fit, never cut.
+  var PANEL_W = 1280, PANEL_H = 2400;
   M.panel = function (kit, d) {
     var src = d.src + "&h=" + new Date().getHours();
-    var root = railRoot(kit, d, "lp-rail--panel");
+    var root = screenOf(kit.el("div", "ls lp-rail lp-rail--panel"), d);
     var frames = [];
-    function card(n) {
-      var item = kit.el("div", "lp-area");
+    function frameOf(n) {
       var frame = document.createElement("iframe");
       frame.className = "lp-area__frame";
       frame.title = d.name;
@@ -953,64 +933,66 @@
       frame.style.width = PANEL_W + "px";
       frame.style.height = PANEL_H + "px";
       frame.src = src + "&area=" + n;
-      // a swipe over the picture moves the row; a press opens the screen
-      var hit = link(kit, "lp-area__hit", src);
-      hit.setAttribute("aria-label", d.name);
-      item.append(frame, hit);
-      frames[n] = { item: item, frame: frame };
-      root.lpAdd(item);
-      return item;
+      frames[n] = { frame: frame, box: null, m: null };
+      return frame;
     }
-    // the area where it is in its page, scaled to the card: the card as tall as the area, up to AREA_TALL its width
-    function place(f, m) {
-      var w = f.item.clientWidth;
-      if (!w || !m.w) return;
-      var s = w / m.w;
-      f.item.style.height = Math.min(m.h * s, w * AREA_TALL) + "px";
-      f.item.classList.toggle("is-cut", m.h * s > w * AREA_TALL);
+    // the area where it is in its page, scaled to fit its card whole and set in its middle
+    function place(f) {
+      var m = f.m, box = f.box;
+      if (!m || !box || !m.w) return;
+      var w = box.clientWidth, h = box.clientHeight;
+      if (!w || !h) return;
+      var s = Math.min(w / m.w, h / m.h);
+      var ox = (w - m.w * s) / 2, oy = (h - m.h * s) / 2;
       f.frame.style.height = Math.ceil(m.y + m.h + 8) + "px";
-      f.frame.style.transform = "translate(" + -m.x * s + "px," + -m.y * s + "px) scale(" + s + ")";
-      f.m = m;
-      f.item.classList.add("is-in");
+      f.frame.style.transform = "translate(" + (ox - m.x * s) + "px," + (oy - m.y * s) + "px) scale(" + s + ")";
+      box.classList.add("is-placed");
     }
-    var first, count = 1, told = [], seeing = [];
+    // the first area is read off screen first: it says how many there are, then the arc is drawn with one card each
+    var probe = frameOf(0);
+    var hold = kit.el("div", "lp-area__probe");
+    hold.appendChild(probe);
+    root.appendChild(hold);
+    var arc = null, want = false, first, count = 1, told = [], seeing = [];
     var ready = new Promise(function (r) { first = r; setTimeout(r, 4000); });
+    function build(n) {
+      count = Math.max(1, n);
+      var items = [];
+      for (var i = 0; i < count; i++) items.push({ title: "", url: src, img: "" });
+      arc = M.arc(kit, items, {
+        dir: d.dir, lens: kit.lens, root: kit.root, cls: "lp-arc--panel",
+        content: function (i, a) {
+          var frame = i === 0 ? probe : frameOf(i);
+          frames[i].box = a;
+          a.setAttribute("aria-label", d.name);
+          a.classList.add("lp-area");
+          return frame;
+        },
+      });
+      hold.remove();
+      root.appendChild(arc.el);
+      arc.onNear(function (k) { seeing.forEach(function (fn) { fn(k); }); });
+      told.forEach(function (fn) { fn(count); });
+      if (want) { arc.start(); frames.forEach(function (f) { if (f) place(f); }); }
+      first();
+    }
     function heard(e) {
       var m = e.data;
       if (!m || m.lp !== "panel-area") return;
       var f = frames[m.area];
       if (!f || e.source !== f.frame.contentWindow) return;
-      if (m.none) { f.item.remove(); first(); return; }
-      place(f, m);
-      if (m.area === 0) {
-        count = Math.max(1, m.count);
-        for (var n = 1; n < count; n++) if (!frames[n]) card(n);
-        told.forEach(function (fn) { fn(count); });
-        first();
-      }
+      if (m.none) { if (!arc) build(0); return; }
+      f.m = m;
+      if (!arc && m.area === 0) build(m.count);
+      else place(f);
     }
     window.addEventListener("message", heard);
-    if (window.ResizeObserver) new ResizeObserver(function () { frames.forEach(function (f) { if (f && f.m) place(f, f.m); }); }).observe(root);
-    card(0);
-    // the area at the row's start edge (the right one in Hebrew)
-    var track = root.firstChild, rtl = function () { return getComputedStyle(track).direction === "rtl"; };
-    function edge(n) { var r = n.getBoundingClientRect(), t = track.getBoundingClientRect(); return rtl() ? r.right - t.right : r.left - t.left; }
-    function go(n) {
-      var f = frames[n];
-      if (!f) return;
-      track.scrollBy({ left: edge(f.item), behavior: kit.reduced ? "auto" : "smooth" });
-    }
-    var seeT = 0;
-    track.addEventListener("scroll", function () {
-      clearTimeout(seeT);
-      seeT = setTimeout(function () {
-        var best = 0, gap = Infinity;
-        frames.forEach(function (f, n) { var g = f && Math.abs(edge(f.item)); if (f && g < gap) { gap = g; best = n; } });
-        seeing.forEach(function (fn) { fn(best); });
-      }, SEE_MS);
-    }, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(function () { frames.forEach(function (f) { if (f) place(f); }); }).observe(root);
     return {
-      card: root, ready: ready, go: go,
+      card: root, ready: ready,
+      go: function (n) { if (arc) arc.center(n); },
+      start: function () { want = true; if (arc) { arc.start(); frames.forEach(function (f) { if (f) place(f); }); } },
+      stop: function () { want = false; if (arc) arc.stop(); },
       parts: function () { return count; },
       onParts: function (fn) { told.push(fn); },
       onSee: function (fn) { seeing.push(fn); },
@@ -1166,10 +1148,13 @@
       var head = kit.el("div", "lp-rail__head lp-rail__head--t", (d.words && d.words.similarInStock) || "");
       r.el.insertBefore(head, r.el.firstChild);
       box.appendChild(r.el);
+      alike = r;
+      requestAnimationFrame(r.start);
       kit.scrollDown();
       opened = r.ready;
       return opened;
     }
+    var alike = null;
     btn.addEventListener("click", function (e) { e.stopPropagation(); openAlike(); });
     // the pointer: over the row, a press, and the row opens
     var ready = pageReady.then(function () {
@@ -1196,7 +1181,11 @@
         }, 500);
       });
     });
-    return { card: box, ready: ready };
+    return {
+      card: box, ready: ready,
+      start: function () { if (alike) alike.arc.resume(); },
+      stop: function () { if (alike) alike.stop(); },
+    };
   }
 
   // ---------------------------------------------------------------- how was it: five stars

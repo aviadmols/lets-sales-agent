@@ -65,7 +65,7 @@ export async function storeAnswer(store, question) {
     system: prompt.text,
     messages: [{ role: "user", content: JSON.stringify(input) }],
     output_config: { effort: "low", format: zodOutputFormat(Answer) },
-  });
+  }, "answer");
   if (out?.found && out.answer) {
     const ref = out.refs.map((r) => passages[Number(String(r).replace(/\D/g, "")) - 1]).find(Boolean) || passages[0];
     return { question, outcome: "answered", answer: out.answer, source: { title: ref.title, url: ref.url }, prompt: prompt.name };

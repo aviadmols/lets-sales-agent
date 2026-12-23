@@ -69,7 +69,7 @@ export async function readAbout(store) {
       system: content("agents/store-unique.md"),
       messages: [{ role: "user", content: `Store: ${store.name}\nPage: ${page.url}\n\n${page.text}` }],
       output_config: { effort: "low", format: zodOutputFormat(Unique) },
-    });
+    }, "about");
     return (store.about = { url: page.url, title: page.title, unique: out?.unique || null, points: out?.points || [], at });
   } catch (e) {
     console.error("about:", e.message);

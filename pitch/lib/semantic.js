@@ -63,7 +63,7 @@ async function shopperSearches(store, products) {
     system: WRITE(),
     messages: [{ role: "user", content: `Store language: ${langOf(store) === "he" ? "Hebrew" : "English"}\n${JSON.stringify(list)}` }],
     output_config: { effort: "low", format: zodOutputFormat(Searches) },
-  });
+  }, "searches");
   return out?.products || [];
 }
 

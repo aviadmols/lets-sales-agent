@@ -101,7 +101,8 @@
   var asked = new URLSearchParams(location.search).get("area");
   var area = asked === null || asked === "" ? NaN : Number(asked);
   if (!Number.isInteger(area) || area < 0) return;
-  var AREAS_MOST = 8, THIN = 56, AREA_W = 420;
+  // (an area laid out this wide: its big numbers and rows fit whole; the card scales it down)
+  var AREAS_MOST = 8, THIN = 56, AREA_W = 560;
   var visible = function (el) { var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
   var big = function (el) { return visible(el) && el.getBoundingClientRect().height >= THIN; };
   var HEAD = /^(HEADER)$/;

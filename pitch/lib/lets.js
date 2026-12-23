@@ -39,7 +39,48 @@ export const SHARED_FILES = {
   // Let's Gift's stage (its ink band, the segmented bar of its steps, the back button, the step's line): the look of a
   // module's steps in the chat (pitch.js stepper)
   "/lets/gift.css": "apps/api/public/lets-search/gift/gift.css",
+  // the gift on its own (gift.solo, the new look): its header, back button and thin progress line, over the chat's steps
+  "/lets/gift-solo.css": "apps/api/public/lets-search/gift/solo.css",
 };
+
+// ---------------------------------------------------------------- the Dock's arc, for the chat's rows of cards
+// Let's Dock draws products as big cards on a gentle arc that turns slowly and swipes (dock/03-arc.js). That file is a
+// part of the Dock's one function: it reads the Dock's state (DK), its frame's constants (DOCK_*, dock/00-frame.js) and a
+// few of the drawer's helpers by name. Built here from those two files as they are on LETS_REF, never edited: the
+// constants it uses taken from 00-frame.js, then 03-arc.js whole, inside a function that is handed the rest (the chat's
+// own small stand-ins: public/arc.js) and gives back the arc's functions. Served at /lets/dock-arc.js.
+const DOCK = `${SEARCH}/lets-search/dock`;
+// the names 03-arc.js uses that the Dock's other parts define, handed in by public/arc.js
+const ARC_GIVEN = ["DK", "DIR", "win", "doc", "rec", "pid", "decode", "safeUrl", "esc", "t", "off", "sized", "money", "cardPrice", "shopPrice",
+  "dockHas", "dockCardWant", "dockPickerClose", "dockColourAt", "dockCartClick", "dockPlusShow", "countClick", "itemOf", "variantsOf",
+  "S", "SWATCH", "CFG", "SHOPIFY", "DOCK_WOO_ATTRIBUTE", "DOCK_VARIANT_PARAM"];
+const ARC_GIVES = ["ARC", "dockArc", "dockArcStop", "dockWireArc", "dockMeasure", "dockPose", "dockCenter", "dockNearest", "dockFrame", "dockLeave"];
+let arcScript;
+export function dockArcScript() {
+  if (arcScript) return arcScript;
+  const arc = letsFile(`${DOCK}/03-arc.js`);
+  const frame = letsFile(`${DOCK}/00-frame.js`);
+  const given = new Set(ARC_GIVEN);
+  // (one const may name several: const DOCK_A = 1, DOCK_B = 2)
+  const defined = new Set([...arc.matchAll(/\b(DOCK_[A-Z_]+)\s*=(?!=)/g)].map((m) => m[1]));
+  const used = [...new Set([...arc.matchAll(/\bDOCK_[A-Z_]+\b/g)].map((m) => m[0]))].filter((n) => !defined.has(n) && !given.has(n));
+  const consts = used.map((n) => {
+    const m = frame.match(new RegExp(`^\\s*const ${n} = .*;.*$`, "m"));
+    if (!m) throw new Error(`dock-arc: ${n} is not in dock/00-frame.js`);
+    return m[0].trim();
+  });
+  for (const n of ARC_GIVES) if (!new RegExp(`\\b(function ${n}\\b|const ${n}\\b)`).test(arc)) throw new Error(`dock-arc: ${n} is not in dock/03-arc.js`);
+  arcScript = [
+    `/* Built by the pitch's server (lib/lets.js dockArcScript) from LETS ${LETS_REF}: ${DOCK}/00-frame.js (its constants) and ${DOCK}/03-arc.js (whole). */`,
+    `window.LetsDockArc = function (env) {`,
+    `  var ${ARC_GIVEN.map((n) => `${n} = env.${n}`).join(", ")};`,
+    ...consts.map((c) => "  " + c),
+    arc,
+    `  return { ${ARC_GIVES.join(", ")}, DOCK_PLUS: typeof DOCK_PLUS === "undefined" ? "" : DOCK_PLUS, DOCK_CHECK: typeof DOCK_CHECK === "undefined" ? "" : DOCK_CHECK };`,
+    `};`,
+  ].join("\n");
+  return arcScript;
+}
 
 // The search window's words and icons, as the drawer itself has them: its WORDS literal (drawer/02-words.js) and its
 // icon sprite (drawer/08-shadow-root.js), read from the source and evaluated alone, in a sandbox with nothing in it.

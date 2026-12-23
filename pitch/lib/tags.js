@@ -116,7 +116,7 @@ async function placeNames(store, names) {
     system: colourNamesPrompt().text,
     messages: [{ role: "user", content: JSON.stringify(input) }],
     output_config: { effort: "low", format: zodOutputFormat(Placed) },
-  }).catch(() => null);
+  }, "colours").catch(() => null);
   if (!out) return;
   const shadeKeys = new Set(V.shades.map((s) => s.key));
   const patternKeys = new Set(V.patterns.map((p) => p.key));

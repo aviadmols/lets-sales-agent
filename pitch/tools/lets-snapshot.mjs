@@ -14,6 +14,8 @@ const TAKE = [
   "apps/api/app/Modules/Search/resources/search",
   // Let's Gift's stylesheet: the stage and segmented bar of the chat's steps (lets.js SHARED_FILES /lets/gift.css)
   "apps/api/public/lets-search/gift/gift.css",
+  // ...and the gift on its own (gift.solo): its thin progress line over the steps (lets.js SHARED_FILES /lets/gift-solo.css)
+  "apps/api/public/lets-search/gift/solo.css",
   "apps/api/app/Modules/Admin/resources/css",
   "apps/api/app/Modules/Admin/resources/views",
   "apps/api/app/Modules/Admin/Filament/Merchant/Pages",

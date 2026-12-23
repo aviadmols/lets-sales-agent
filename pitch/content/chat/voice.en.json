@@ -66,6 +66,26 @@
       "Remind me of your store's address?",
       "Send me a store address and we'll pick it up."
     ],
+    "reading": [
+      [
+        ":greeting :)",
+        "I'm going over :store right now, I'll show you what I found in a moment."
+      ],
+      [
+        "Hey :)",
+        "One sec, I'm reading :store's products and will show you right away."
+      ]
+    ],
+    "reading_named": [
+      [
+        ":greeting, :name :)",
+        "I'm going over :store right now, I'll show you what I found in a moment."
+      ],
+      [
+        "Hey :name.",
+        "One sec, I'm reading :store's products and will show you right away."
+      ]
+    ],
     "new": [
       [
         "Hey, I'm from Let's.",
@@ -92,13 +112,17 @@
         "No demo store here. Send your own store's address and we'll look at it."
       ]
     ],
+    "back_glad": [
+      "So good to see you again!",
+      "Really glad you're back!"
+    ],
     "back_left": [
-      "Glad you're back. There are a few things you haven't seen yet: :list. Carry on?",
-      "Good to have you back. I didn't get to show you a few things: :list. Carry on?"
+      "There are a few things you haven't seen yet: :list. What would you like me to show you today?",
+      "I still didn't get to show you a few things, like :list. What would you like to see today?"
     ],
     "back_most": [
-      "I think I've shown you most of it, but happy to go through a few more with you:",
-      "You've seen most of what there is. If you like, we can go over a few more together:"
+      "You've seen most of what there is, so what would you like me to show you today?",
+      "We've been through most of it. What would you like to see today?"
     ],
     "revisit": [
       {
@@ -161,6 +185,14 @@
         "Imagine it's yours."
       ]
     ],
+    "ethos": [
+      [
+        "For us it all starts with the experience: searching should be fun, and look as good and beautiful as it can.",
+        "We're real design freaks, way too sensitive to anything that doesn't look right. Here's how your products look with us:"
+      ]
+    ],
+    "ethos_more": "And beyond the looks, we focus on speed, on understanding what a shopper really means, and on matching each one to exactly what they need.",
+    "read_short": "I read :store, :count.",
     "read": [
       "I went through :store: :count, here's what stands out:",
       "I scanned :store: :count.",
