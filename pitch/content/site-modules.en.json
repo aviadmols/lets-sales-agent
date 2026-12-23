@@ -48,8 +48,8 @@
     "lede": "You keep doing what you're good at. We make sure people find it.",
     "steps": [
       {
-        "title": "We set it up",
-        "text": "An app that opens from the search field you already have. Your theme stays as it is."
+        "title": "A simple install",
+        "text": "You install the app, and the system does the rest: it reads your products and gets to work. Your theme stays as it is."
       },
       {
         "title": "We run it together",
@@ -63,8 +63,8 @@
     "offer_title": "What every store gets from us",
     "ticks": [
       {
-        "b": "Both founders work on your store, personally.",
-        "text": ""
+        "b": "We're in direct contact with you.",
+        "text": "We stay with you and help with whatever you need. Both founders work on your store, personally."
       },
       {
         "b": "Your own searches, live.",
