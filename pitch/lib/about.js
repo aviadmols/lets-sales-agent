@@ -1,13 +1,14 @@
 // The store's About page, read live while it is being read: found from the home page's own links (אודות, הסיפור
 // שלנו, About...), else at the usual addresses. Claude reads it for what makes the store itself (its story, how it
 // makes its products, who is behind it), for one true good word (pitch/content/agents/store-unique.md).
-// Kept with the store as store.about: { url, title, unique, points, at }. Without the page or Claude, unique is null.
+// Kept with the store as store.about: { url, title, unique, unique_en, points, at }. Without the page or Claude, unique is null.
 
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { ask } from "./claude.js";
 import { get, plain } from "./pages.js";
 import { content } from "./words.js";
+import { chatLang } from "./language.js";
 
 const KEEP_MS = 24 * 60 * 60 * 1000;
 const LINK_WORDS = /אודות|הסיפור שלנו|הסיפור|מי אנחנו|קצת עלינו|עלינו|about|our story|who we are/i;
@@ -55,24 +56,29 @@ async function findAbout(store) {
 
 const Unique = z.object({
   unique: z.string().nullable().describe("One short Hebrew line, founder to founder, about what makes this store itself; null when the page says nothing specific"),
+  unique_en: z.string().nullable().describe("The same line in English, the same register; null when unique is null"),
   points: z.array(z.string()).describe("Up to 3 short facts from the page that set the store apart, in Hebrew"),
 });
 
-// Reads the store's About page once a day; never throws. store.about.unique is the good word, or null.
+// Reads the store's About page once a day; never throws. store.about.unique is the good word (Hebrew), unique_en the
+// same in English, or null; aboutLine gives it in the chat's language.
 export async function readAbout(store) {
   if (store.about && Date.now() - Date.parse(store.about.at) < KEEP_MS) return store.about;
   const at = new Date().toISOString();
   try {
     const page = await findAbout(store);
-    if (!page) return (store.about = { url: null, title: null, unique: null, points: [], at });
+    if (!page) return (store.about = { url: null, title: null, unique: null, unique_en: null, points: [], at });
     const out = await ask({
       system: content("agents/store-unique.md"),
       messages: [{ role: "user", content: `Store: ${store.name}\nPage: ${page.url}\n\n${page.text}` }],
       output_config: { effort: "low", format: zodOutputFormat(Unique) },
     }, "about");
-    return (store.about = { url: page.url, title: page.title, unique: out?.unique || null, points: out?.points || [], at });
+    return (store.about = { url: page.url, title: page.title, unique: out?.unique || null, unique_en: out?.unique_en || null, points: out?.points || [], at });
   } catch (e) {
     console.error("about:", e.message);
-    return (store.about = { url: null, title: null, unique: null, points: [], at });
+    return (store.about = { url: null, title: null, unique: null, unique_en: null, points: [], at });
   }
 }
+
+// the good word in the chat's language (language.js chatLang); null when this store was read before English was kept
+export const aboutLine = (store) => (chatLang() === "en" ? store.about?.unique_en : store.about?.unique) || null;

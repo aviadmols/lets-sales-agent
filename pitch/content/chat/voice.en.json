@@ -192,7 +192,7 @@
     "ethos": [
       [
         "For us it all starts with the experience: searching should be fun, and look as good and beautiful as it can.",
-        "We're real design freaks, way too sensitive to anything that doesn't look right. Here's how your products look with us:"
+        "We're real design freaks, way too sensitive to anything that doesn't look right."
       ]
     ],
     "ethos_more": "And beyond the looks, we focus on speed, on understanding what a shopper really means, and on matching each one to exactly what they need.",
@@ -201,7 +201,8 @@
       "I went through :store: :count, here's what stands out:",
       "I scanned :store: :count.",
       "I read :store, :count. Here's what I found:"
-    ]
+    ],
+    "shown": "Here's how your products look with us:"
   },
   "search": {
     "semantic": [

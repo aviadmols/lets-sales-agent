@@ -7,6 +7,7 @@ import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { ask, claudeState } from "./claude.js";
 import { captionPrompt } from "./lets.js";
+import { aboutLine } from "./about.js";
 import { sampleProducts } from "./semantic.js";
 import { faqAnswer } from "./site.js";
 import { memoryForAgent, memoryOf } from "./recall.js";
@@ -139,20 +140,21 @@ export function praise(store) {
   return pick(options);
 }
 
-// What the chat says when the store has just been read, before showing it: a true good word first, then the count.
-// The store's demo opens with what we care about most: the experience, and that it looks its best (voice.json
-// store.ethos). Its products come next, on the Dock's arc.
+// The store's demo, in order: about us first, then the store. What we care about most: the experience, and that it
+// looks its best (voice.json store.ethos); then what else we care about (store.ethos_more: speed, understanding, the
+// right fit), leading into the store's products on the Dock's arc (store.shown).
 export function storeIntro() {
   return lines("store.ethos");
 }
-// ...and after them (the step "how"): what was read in the store (what makes it itself, from its About page:
-// lib/about.js), then what else we care about (voice.json store.ethos_more: speed, understanding, the right fit)
+export const storeMore = () => [line("store.ethos_more"), line("store.shown")];
+// ...and after the products (the step "how"): only what was read in the store (what makes it itself, from its About
+// page in the chat's language: lib/about.js; else a true good word on what was read; else what was read)
 export function storeHow(store) {
   const n = store.productCount;
   const count = n ? line(store.countIsMinimum ? "store.count_more" : "store.count", { n: n.toLocaleString("he-IL") }) : line("store.unreadable");
   const p = { store: store.name, count };
-  const read = isDemoStore(store) ? lines("store.demo", p).join(" ") : store.about?.unique || praise(store) || line("store.read_short", p);
-  return [read, line("store.ethos_more")];
+  const read = isDemoStore(store) ? lines("store.demo", p).join(" ") : aboutLine(store) || praise(store) || line("store.read_short", p);
+  return [read];
 }
 
 export function searchIntro(showcase, store, query) {

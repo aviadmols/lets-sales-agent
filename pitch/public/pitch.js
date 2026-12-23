@@ -382,6 +382,7 @@
     var demoPane = pane("lp-steps__demo", rate ? wordsOf(out.lines) : null);
     var list = [];
     if (!rate && out.lines && out.lines.length) list.push({ kind: "text", lines: out.lines, pane: pane(null, wordsOf(out.lines)) });
+    if (out.more && out.more.length) list.push({ kind: "text", lines: out.more, pane: pane(null, wordsOf(out.more)) });
     list.push({ kind: "demo", part: 0, pane: demoPane });
     if (out.how && out.how.length) list.push({ kind: "text", lines: out.how, pane: pane(null, wordsOf(out.how)) });
     list.push({ kind: "next", pane: nextPane(out) });

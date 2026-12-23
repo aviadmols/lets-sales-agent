@@ -20,7 +20,7 @@ import { storePages } from "./lib/pages.js";
 import { renderPanel } from "./lib/panel/index.js";
 import { letsSite } from "./lib/site.js";
 import { lead, knownLead, allLeads, forget, storeFor, keepStore, addMessage, save, newVisitorId } from "./lib/memory.js";
-import { opening, storeIntro, storeHow, searchIntro, searchNamedIntro, answersIntro, scanIntro, freeTurn, readPhoto, claudeState, chipsFor, isDemoStore } from "./lib/brain.js";
+import { opening, storeIntro, storeMore, storeHow, searchIntro, searchNamedIntro, answersIntro, scanIntro, freeTurn, readPhoto, claudeState, chipsFor, isDemoStore } from "./lib/brain.js";
 import { moduleOf, nextFor, offerLine, whyLines, introLines, howLines, resolve, answerLines, skipped, pass, FLOW } from "./lib/bank.js";
 import { readAbout } from "./lib/about.js";
 import { langOf, inLang, screenMeta, screenContent, inChat, chatLang, chatLangOf, chatDir, chatContent } from "./lib/language.js";
@@ -151,7 +151,7 @@ const RUNNERS = {
   // what was read in the store: its products with their prices, side by side (the row, M.rail)
   // what we care about first (the experience, the look), their products on the Dock's arc, then what was read and what
   // else we care about (speed, understanding the shopper, the right thing for each)
-  store: async (store) => ({ lines: storeIntro(store), how: storeHow(store), data: { rail: railOf(sampleProducts(store, RAIL_MOST).filter((p) => p.price > 0)) } }),
+  store: async (store) => ({ lines: storeIntro(store), more: storeMore(), how: storeHow(store), data: { rail: railOf(sampleProducts(store, RAIL_MOST).filter((p) => p.price > 0)) } }),
 
   // the searches checked on their live store, as bylets.com's personal pages show them (#found): the query as typed,
   // what their search returned, what Let's returned, and why it missed (content/site-modules.json). Only real checks.
@@ -325,9 +325,11 @@ async function showDemo(l, store, id, query, passed = new Set()) {
   // the module's steps (pitch.js stepper): these words, the demo, how it works (bank "how"), what comes next
   // (a runner may say its own: run.how)
   const how = run.said ? [] : say(l, run.how || howLines(m.id), { kind: "how", module: m.id });
+  // a runner may have a second step of words before the demo (run.more)
+  const more = run.said || !run.more ? [] : say(l, run.more, { kind: "module", module: m.id });
   if (!l.shown.includes(m.id)) l.shown.push(m.id);
   save();
-  return { lines: said, module: { id: m.runs, bank: m.id, name: m.name, data }, how, labels: { next: line("flow.next"), back: line("flow.back"), of: line("flow.step_of") }, ...nextStep(l, store, m.id) };
+  return { lines: said, more, module: { id: m.runs, bank: m.id, name: m.name, data }, how, labels: { next: line("flow.next"), back: line("flow.back"), of: line("flow.step_of") }, ...nextStep(l, store, m.id) };
 }
 
 // the last step of a module: what the chat offers next, its yes, and the other ways on
