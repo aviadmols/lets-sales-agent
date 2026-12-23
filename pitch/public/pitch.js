@@ -298,12 +298,18 @@
     var line = el("span", "lp-line" + (cls ? " " + cls : ""));
     (into || E.say).appendChild(line);
     var n = 0;
-    String(text).split(/(\s+)/).forEach(function (w) {
-      if (!w) return;
-      if (/^\s+$/.test(w)) { line.appendChild(document.createTextNode(w)); return; }
-      var s = wordEl(w, "lsd-aw");
-      s.style.animationDelay = n++ * WORD_MS + "ms";
-      line.appendChild(s);
+    // **words** (as Claude marks them) are written bold; a "**" left without its pair is dropped
+    var parts = String(text).split("**");
+    if (parts.length % 2 === 0) parts = [parts.join("")];
+    parts.forEach(function (part, i) {
+      var into = i % 2 ? line.appendChild(el("b", "")) : line;
+      part.split(/(\s+)/).forEach(function (w) {
+        if (!w) return;
+        if (/^\s+$/.test(w)) { into.appendChild(document.createTextNode(w)); return; }
+        var s = wordEl(w, "lsd-aw");
+        s.style.animationDelay = n++ * WORD_MS + "ms";
+        into.appendChild(s);
+      });
     });
     scrollDown();
     if (!state.open) setUnread(state.unread + 1);
