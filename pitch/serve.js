@@ -152,7 +152,8 @@ const RUNNERS = {
   // what was read in the store: its products with their prices, side by side (the row, M.rail)
   // what we care about first (the experience, the look), their products on the Dock's arc, then what was read and what
   // else we care about (speed, understanding the shopper, the right thing for each)
-  store: async (store) => ({ lines: storeIntro(store), more: storeMore(), how: storeHow(store), data: { rail: railOf(sampleProducts(store, RAIL_MOST).filter((p) => p.price > 0)) } }),
+  // the store first, as read (right after it was read), then us, then its products on our arc
+  store: async (store) => ({ first: storeHow(store), lines: storeIntro(store), more: storeMore(), how: [], data: { rail: railOf(sampleProducts(store, RAIL_MOST).filter((p) => p.price > 0)) } }),
 
   // the searches checked on their live store, as bylets.com's personal pages show them (#found): the query as typed,
   // what their search returned, what Let's returned, and why it missed (content/site-modules.json). Only real checks.
@@ -216,6 +217,7 @@ const RUNNERS = {
     return { lines: introLines(m), data: { section, ...JSON.parse(fill(JSON.stringify(W), { store: name })) } };
   },
 
+  // their own search is read off its first page of results (lib/scan.js: Shopify's suggestions give at most 10)
   search: async (store, { query: q, focus = null }, l, m) => {
     let query = q;
     let showcase = null;
@@ -234,14 +236,14 @@ const RUNNERS = {
     const results = found.slice(0, 3).map((p) => row(p, p.id === showcase?.productId && seen.length ? line("search.seen_in_photo", { seen: seen.join(", ") }) : p.type || ""));
     // a module that opens the window on one of its parts says so in its own words (pitch/bank search.*)
     const lines = m?.intro ? introLines(m, { query }) : q ? searchNamedIntro(q) : searchIntro(showcase, store, query);
-    const base = { query, kind: showcase?.kind || "typed", theirs: { count: theirs.count, status: theirs.status, url: theirs.url || null, from: theirs.from || null }, results, total: lets.count, focus };
+    const base = { query, kind: showcase?.kind || "typed", theirs: { count: theirs.count, many: theirs.count >= THEIRS_MOST, status: theirs.status, url: theirs.url || null, from: theirs.from || null }, results, total: lets.count, focus };
     // a module of one part of the window (focus: saved, cart, notify, share, photo): Let's search window under it, with
     // its tags and filters, on the same search (search-window.js)
     if (focus) return { lines, data: { ...base, cards: found.map(productCard), window: searchWindow(store, query), labels: screenContent("screens.json").search } };
     // the search itself: what Let's found, as cards side by side (M.rail), and how
     // their own search did beside it (the window's own words for it)
     // and after it, what Let's gets right, on this store's own words (brain.js searchHow)
-    return { lines, how: searchHow(store, showcase), data: { ...base, rail: railOf(found.slice(0, RAIL_MOST)), compare: pickWords(screenContent("search-window.json"), "theirs", "theirsNone", "theirsUnknown", "theirsCheck", "letsFound") } };
+    return { lines, how: searchHow(store, showcase), data: { ...base, rail: railOf(found.slice(0, RAIL_MOST)), compare: pickWords(screenContent("search-window.json"), "theirs", "theirsMany", "theirsNone", "theirsUnknown", "theirsCheck", "letsFound", "compareDemo") } };
   },
 
   answers: async (store) => {
@@ -323,15 +325,17 @@ async function showDemo(l, store, id, query, passed = new Set()) {
   // (unless the runner has words of its own to say instead: run.said, when no module is left to open in its place)
   // ...and its why (bank "why") leads it: said here, when it opens, not under the demo before it
   const lines = (l.asked === m.id && !run.said && answerLines(m.id)) || (run.said ? run.lines : [...whyLines(m.id), ...run.lines]);
+  // (said in the order shown: a runner's first step of words before its words, run.first)
+  const first = run.said || !run.first ? [] : say(l, run.first, { kind: "module", module: m.id });
   const said = say(l, lines, { kind: "module", module: m.id });
+  // a runner may have a second step of words before the demo (run.more)
+  const more = run.said || !run.more ? [] : say(l, run.more, { kind: "module", module: m.id });
   // the module's steps (pitch.js stepper): these words, the demo, how it works (bank "how"), what comes next
   // (a runner may say its own: run.how)
   const how = run.said ? [] : say(l, run.how || howLines(m.id), { kind: "how", module: m.id });
-  // a runner may have a second step of words before the demo (run.more)
-  const more = run.said || !run.more ? [] : say(l, run.more, { kind: "module", module: m.id });
   if (!l.shown.includes(m.id)) l.shown.push(m.id);
   save();
-  return { lines: said, more, module: { id: m.runs, bank: m.id, name: m.name, data }, how, labels: { next: line("flow.next"), back: line("flow.back"), of: line("flow.step_of") }, ...nextStep(l, store, m.id) };
+  return { first, lines: said, more, module: { id: m.runs, bank: m.id, name: m.name, data }, how, labels: { next: line("flow.next"), back: line("flow.back"), of: line("flow.step_of") }, ...nextStep(l, store, m.id) };
 }
 
 // the last step of a module: what the chat offers next, its yes, and the other ways on
@@ -339,6 +343,8 @@ function nextStep(l, store, id) {
   const o = offer(l, id, store);
   return { after: say(l, [o.after]), next: o.next, chips: chipsFor(l, store, id) };
 }
+
+const THEIRS_MOST = 10;
 
 const routes = {
   "GET /api/hello": ({ q }) => {

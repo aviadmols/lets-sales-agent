@@ -14,5 +14,7 @@
   "oosPageExample": "Everything is in stock in your store, so for example: say this product sold out.",
   "oosExampleTag": "Example: say it sold out",
   "letsFound": "Let's found :n",
-  "demoEmail": "dana@example.com"
+  "demoEmail": "dana@example.com",
+  "theirsMany": "Your search: :n+ results",
+  "compareDemo": "A demo on the products we read from your site"
 }

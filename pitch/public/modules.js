@@ -81,8 +81,10 @@
   // r (server, search-window.js railOf): { items: [{ title, img, url, priceText, out, sale }], words, dir, lang }
   // their own search beside Let's, in a line: "בחיפוש שלכם: 0 תוצאות · לבדוק · Let's מצא 21" (the window's own words)
   function compareNote(theirs, total, L, esc, icon) {
-    var tc = theirs.count, said = tc == null ? L("theirsUnknown") : tc === 0 ? L("theirsNone") : L("theirs", { n: tc });
-    return '<div class="ls-note">' + icon("info") + "<span>" + esc(said) + (theirs.url ? ' · <a class="ls-btn ls-btn--link" href="' + esc(theirs.url) + '" target="_blank" rel="noopener">' + esc(L("theirsCheck")) + "</a>" : "") + " · " + esc(L("letsFound", { n: total })) + "</span></div>";
+    var tc = theirs.count, said = tc == null ? L("theirsUnknown") : tc === 0 ? L("theirsNone") : L(theirs.many ? "theirsMany" : "theirs", { n: tc });
+    // the chat's search runs on the products read from the store's site: a demo, and it says so
+    var demo = L("compareDemo");
+    return '<div class="ls-note">' + icon("info") + "<span>" + (demo ? esc(demo) + " · " : "") + esc(said) + (theirs.url ? ' · <a class="ls-btn ls-btn--link" href="' + esc(theirs.url) + '" target="_blank" rel="noopener">' + esc(L("theirsCheck")) + "</a>" : "") + " · " + esc(L("letsFound", { n: total })) + "</span></div>";
   }
   // products as the Dock shows them: big cards on its arc (M.arc, arc.js), each with its price and the plus. The arc is
   // drawn once its row is on the screen: start() (pitch.js stepper, when its step shows), stop() when it goes.

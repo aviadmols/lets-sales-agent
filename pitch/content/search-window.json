@@ -15,5 +15,7 @@
   "oosExampleTag": "לדוגמה: נניח שזה אזל",
   "waUrl": "https://wa.me/?text=",
   "letsFound": "Let's מצא :n",
-  "demoEmail": "dana@example.com"
+  "demoEmail": "dana@example.com",
+  "theirsMany": "בחיפוש שלכם: :n+ תוצאות",
+  "compareDemo": "הדגמה על המוצרים שקראנו מהאתר שלכם"
 }
