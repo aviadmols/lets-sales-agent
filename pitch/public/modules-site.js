@@ -46,9 +46,10 @@
       q.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-lets-search"/></svg>';
       q.appendChild(kit.el("span", null, it.query)).setAttribute("dir", "auto");
       var rows = kit.el("ol", "kk-rows");
-      // what their search returned: nothing (a showcase is a search their store answered with 0)
+      // what their search returned: nothing (a showcase is a search their store answered with 0), or its own words when
+      // it returned products, not the ones asked for (a search with a price: its label, serve.js foundItem)
       var off = kit.el("li", "is-off");
-      off.append(kit.el("span", null, d.theirsZero), kit.el("b", null, String(it.theirs.count)));
+      off.append(kit.el("span", null, it.theirs.label || d.theirsZero), kit.el("b", null, String(it.theirs.count)));
       rows.appendChild(off);
       // what Let's returned: how many, and the first
       if (it.lets.first) {

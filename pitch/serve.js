@@ -31,6 +31,7 @@ import { adminList, adminLead } from "./lib/admin.js";
 import { callTurn, callOpen } from "./lib/call.js";
 import { clientEvent, served } from "./lib/events.js";
 import { runSearch, normalizeUrl } from "../lib/scan.js";
+import { heroSearch } from "./lib/hero-search.js";
 import { landingOf, allLandings, newLanding, viewed, spotlightOf, seen, greeting, landingHtml, saveLandings, words as landingWords } from "./lib/landing.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -106,6 +107,21 @@ function prepare(store) {
   }
   return preparing.get(store.domain);
 }
+// a search checked on the store's site, as the "found" demo shows it: the search, its count there, what Let's found
+// first, and why the store's search missed it (site-modules.json found.verdict, by its kind)
+function foundItem(store, s) {
+  const W = chatContent("site-modules.json").found;
+  const first = store.products.find((x) => x.id === (s.productId || s.lets.ids?.[0])) || store.products.find((x) => x.title === s.lets.first);
+  const v = W.verdict[s.kind] || W.verdict.other;
+  const params = { query: s.query, base: s.base || "", price: s.price || "", over: s.store.over ?? "", shown: s.store.seen ?? "", count: s.store.count ?? "" };
+  return {
+    query: s.query,
+    kind: s.kind,
+    theirs: { count: s.store.count ?? 0, url: s.store.url || null, label: s.kind === "priced_many" ? W.theirs_many : null },
+    lets: { count: s.lets.count, first: first ? { title: first.title, image: first.image, url: first.url } : null },
+    verdict: { title: fill(v.title, params), text: fill(v.text, params) },
+  };
+}
 const ABOUT_WAIT_MS = 5000;
 // the store demo's words written for the store (lib/store-story.js): waited for this long, else our own lines
 const STORY_WAIT_MS = 8000;
@@ -173,26 +189,17 @@ const RUNNERS = {
     if (skipped("found", store) && (isDemoStore(store) || /let.?s/i.test(store.searchApp || ""))) return RUNNERS.search(store, {}, l, moduleOf("search"));
     await within(prepare(store), PREPARE_WAIT_MS);
     const W = chatContent("site-modules.json").found;
-    const byId = new Map(store.products.map((x) => [x.id, x]));
     // the search module opens on the first of them: after it, the others (when there are others)
     const all = store.showcases || [];
     const fresh = l.shown.includes("search") && all.length > 1 ? all.slice(1) : all;
-    const items = fresh.slice(0, 3).map((s) => {
-      const first = byId.get(s.productId || s.lets.ids?.[0]) || store.products.find((x) => x.title === s.lets.first);
-      const v = W.verdict[s.kind] || W.verdict.other;
-      const params = { query: s.query, base: s.base || "" };
-      return {
-        query: s.query,
-        theirs: { count: s.store.count ?? 0, url: s.store.url || null },
-        lets: { count: s.lets.count, first: first ? { title: first.title, image: first.image, url: first.url } : null },
-        verdict: { title: fill(v.title, params), text: fill(v.text, params) },
-      };
-    });
+    const items = fresh.slice(0, 3).map((s) => foundItem(store, s));
     // nothing missed (checked, all found), or the checks are still running
     // nothing to show is never a step: the module passes its turn (showDemo)
-    if (!items.length) return { lines: store.showcasesAt ? W.none_done : W.none, data: { items }, said: true };
     const date = new Date(store.showcasesAt || Date.now()).toLocaleDateString(chatLang() === "he" ? "he-IL" : "en-US", { day: "numeric", month: "long", year: "numeric" });
-    return { lines: introLines(m), data: { title: W.title, lede: fill(W.lede, { date }), theirsZero: W.theirs_zero, letsFound: W.lets_found, items } };
+    // (its words also when it has nothing: a store's page shows its own search under them, lib/hero-search.js)
+    const head = { title: W.title, lede: fill(W.lede, { date }), theirsZero: W.theirs_zero, letsFound: W.lets_found };
+    if (!items.length) return { lines: store.showcasesAt ? W.none_done : W.none, data: { ...head, items }, said: true };
+    return { lines: introLines(m), data: { ...head, items } };
   },
 
   // how Let's tags the store's products by itself, with LETS's own reading (lib/tags.js): a few products and their tags;
@@ -370,9 +377,9 @@ async function makeLanding(url) {
   return inChat(lang, () =>
     inLang(store, async () => {
       const story = isDemoStore(store) ? null : await within(writeStory(store, storeHow(store)[0]).catch(() => null), LANDING_STORY_WAIT_MS);
-      const spotlight = await spotlightOf(store);
+      const [spotlight, priced] = await Promise.all([spotlightOf(store), heroSearch(store).catch(() => null)]);
       keepStore(store);
-      return newLanding(store, lang, { url: store.origin, hero: story?.first ? { first: story.first } : null, spotlight });
+      return newLanding(store, lang, { url: store.origin, hero: story?.first ? { first: story.first } : null, spotlight, heroSearch: priced });
     }),
   );
 }
@@ -395,7 +402,16 @@ async function landingPage(slug) {
     inLang(store, async () => {
       const scratch = { id: "page", shown: [], visits: [], messages: [] };
       const f = await RUNNERS.found(store, {}, scratch, moduleOf("found")).catch(() => null);
-      const found = f && !f.said && f.data?.items?.length ? f.data : null;
+      let found = f && !f.said && f.data?.items?.length ? f.data : null;
+      // the search with a price (lib/hero-search.js) first: the page's headline. A page made before it: measured now, for
+      // its next view
+      if (page.heroSearch && Array.isArray(f?.data?.items)) found = { ...f.data, items: [foundItem(store, page.heroSearch), ...(found?.items || [])].slice(0, 3) };
+      else if (!("heroSearch" in page)) {
+        page.heroSearch = null;
+        inChat(page.lang, () => inLang(store, () => heroSearch(store)))
+          .then((h) => { page.heroSearch = h; saveLandings(); })
+          .catch(() => {});
+      }
       const together = (await RUNNERS.page(store, { section: "together" }, scratch, moduleOf("together"))).data;
       const us = (await RUNNERS.page(store, { section: "us" }, scratch, moduleOf("us"))).data;
       const features = landingFeatures(store);

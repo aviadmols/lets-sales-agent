@@ -2,6 +2,8 @@
   "fine_meta": "A private page made by Let's for the :store team",
   "eyebrow": "A note for the :store team",
   "hero_found": ["We searched your store", "for \":query\".", "<em>It found nothing.</em>"],
+  "hero_priced": ["We searched your store", "for \":query\".", "<em>It didn't get the price.</em>"],
+  "hero_search": { "query": ":base under :price" },
   "hero_plain": ["We built Let's", "on :store's products.", "<em>See for yourself.</em>"],
   "hero_lede": "Hi, we're Tomer and Aviad from Let's. We went shopping on :store and searched it the way shoppers do. Everything on this page is built on your own products.",
   "hero_cta": "See what we found",

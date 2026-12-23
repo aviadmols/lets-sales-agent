@@ -4,6 +4,7 @@
     "title": "We searched your store like shoppers do.",
     "lede": "Checked on your live store, :date.",
     "theirs_zero": "Your search: no results",
+    "theirs_many": "Your search: results",
     "lets_found": "Let's: :count",
     "none": [
       "I haven't finished checking searches on your store yet.",
@@ -29,6 +30,14 @@
       "עם ה' הידיעה": {
         "title": "One extra letter",
         "text": "\":query\" with a different word form, and the search didn't find \":base\"."
+      },
+      "priced": {
+        "title": "What they want, and for how much",
+        "text": "A shopper wrote what they're after and how much they'll spend, and the search found nothing. Let's reads the price and shows only what costs up to :price."
+      },
+      "priced_many": {
+        "title": "What they want, and for how much",
+        "text": "The search returned :count results, and :over of the first :shown cost more than :price. Let's reads the price and shows only what costs up to :price."
       },
       "semantic": {
         "title": "Described in a shopper's words",

@@ -128,7 +128,8 @@ export function indexItems(products, captions = {}) {
   return products.map((p) => ({
     id: p.id,
     title: p.title,
-    keywords: [p.type, p.vendor, ...(captions[p.id]?.words || [])].filter(Boolean).join(" "),
+    // its colours too, the store's own names for them (its colour option), as LETS reads them
+    keywords: [p.type, p.vendor, ...(p.colours || []), ...(captions[p.id]?.words || [])].filter(Boolean).join(" "),
     tags: p.tags.map((t) => [t, 0.5]),
     kinds: p.type ? [p.type] : [],
   }));

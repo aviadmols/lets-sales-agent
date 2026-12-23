@@ -195,7 +195,8 @@ export function landingHtml(o) {
   const name = page.name;
   const p = { store: name };
   const first = o.found?.items?.[0];
-  const heroTitle = first ? titleLines(W.hero_found, { query: first.query }) : titleLines(W.hero_plain, p);
+  // a search their store answered with products over the price said: the title says so, not "found nothing"
+  const heroTitle = first ? titleLines(first.kind === "priced_many" ? W.hero_priced : W.hero_found, { query: first.query }) : titleLines(W.hero_plain, p);
   const tab = (id, label, on, extra = "") => `<button class="pm__tab" role="tab" type="button" aria-selected="${on}"${on ? "" : ' tabindex="-1"'} data-tab="${esc(id)}" data-part="${esc(id)}"${extra}>${esc(label)}</button>`;
   const features = o.features
     .map((f, i) => tab(`feature.${f.id}`, f.name, i === 0))
