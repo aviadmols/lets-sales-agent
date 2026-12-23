@@ -31,6 +31,7 @@ import { adminList, adminLead } from "./lib/admin.js";
 import { callTurn, callOpen } from "./lib/call.js";
 import { clientEvent, served } from "./lib/events.js";
 import { runSearch, normalizeUrl } from "../lib/scan.js";
+import { landingOf, allLandings, newLanding, viewed, spotlightOf, seen, greeting, landingHtml, saveLandings, words as landingWords } from "./lib/landing.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, "..");
@@ -356,10 +357,148 @@ function nextStep(l, store, id) {
 
 const THEIRS_MOST = 10;
 
+// ---------------------------------------------------------------- a store's own page (lib/landing.js)
+// Made from a store's address: the store read whole, its searches checked (prepare), a line written about it, and the
+// Spotlight demo built on its products; then saved, with its address /for/<slug>.
+const LANDING_STORY_WAIT_MS = 15000;
+async function makeLanding(url) {
+  // the store is read as a visitor's would be, for no visitor
+  const scratch = { id: "page", shown: [], visits: [], messages: [] };
+  const store = await loadStore(scratch, url);
+  await within(prepare(store), PREPARE_WAIT_MS);
+  const lang = langOf(store) === "he" ? "he" : "en";
+  return inChat(lang, () =>
+    inLang(store, async () => {
+      const story = isDemoStore(store) ? null : await within(writeStory(store, storeHow(store)[0]).catch(() => null), LANDING_STORY_WAIT_MS);
+      const spotlight = await spotlightOf(store);
+      keepStore(store);
+      return newLanding(store, lang, { url: store.origin, hero: story?.first ? { first: story.first } : null, spotlight });
+    }),
+  );
+}
+
+// the features played in a phone on the page: those this store has (bank skip_when), the colour filter only with colours
+function landingFeatures(store) {
+  return landingWords()
+    .features.filter((id) => moduleOf(id) && !skipped(id, store))
+    .filter((id) => id !== "colors" || store.products.some((p) => p.colours?.length))
+    .map((id) => ({ id, name: moduleOf(id).name, how: howLines(id).join(" ") }));
+}
+
+async function landingPage(slug) {
+  const page = landingOf(slug);
+  if (!page) throw new Problem("not found", 404);
+  const store = storeFor(page.domain);
+  if (!store) throw new Problem("not found", 404);
+  const site = await letsSite();
+  return inChat(page.lang, () =>
+    inLang(store, async () => {
+      const scratch = { id: "page", shown: [], visits: [], messages: [] };
+      const f = await RUNNERS.found(store, {}, scratch, moduleOf("found")).catch(() => null);
+      const found = f && !f.said && f.data?.items?.length ? f.data : null;
+      const together = (await RUNNERS.page(store, { section: "together" }, scratch, moduleOf("together"))).data;
+      const us = (await RUNNERS.page(store, { section: "us" }, scratch, moduleOf("us"))).data;
+      const features = landingFeatures(store);
+      // its parts, in order: what the chat may point to (lib/landing.js greeting)
+      const parts = [...(found ? ["found"] : []), "show.search", "show.spotlight", ...features.map((x) => `feature.${x.id}`), ...landingWords().panel_tabs.map((t) => `panel.${t.screen}`), "together", "us", "talk"];
+      if (JSON.stringify(parts) !== JSON.stringify(page.parts)) {
+        page.parts = parts;
+        saveLandings();
+      }
+      return landingHtml({ page, store, site, lang: page.lang, dir: page.lang === "he" ? "rtl" : "ltr", found, together, us, features, hero: page.hero });
+    }),
+  );
+}
+
+// a visitor of a store's page: their store is the page's
+function pageVisitor(vid) {
+  const l = leadOf(vid);
+  const page = landingOf(l.page?.slug);
+  const store = page && storeFor(page.domain);
+  if (!store) throw new Problem(line("problem.no_store"));
+  return { l, page, store };
+}
+
+// a demo played in a phone on the page: its data only, nothing said into the conversation; kept a few hours per store
+const PHONE_RUNS = new Set(["search", "colors", "oos", "pdp", "answers"]);
+const PHONE_KEEP_MS = 6 * 60 * 60 * 1000;
+const phoneKept = new Map();
+
 const routes = {
+  // a store's page made from its address (the admin page public/admin/pages.html)
+  "POST /api/admin/landing": async ({ q, body }) => {
+    adminOnly(q);
+    if (!String(body.url || "").trim()) throw new Problem("url");
+    const page = await makeLanding(String(body.url).trim());
+    return { slug: page.slug, path: `/for/${page.slug}`, name: page.name, lang: page.lang };
+  },
+  "GET /api/admin/landings": ({ q }) => {
+    adminOnly(q);
+    return allLandings().map((p) => ({ slug: p.slug, path: `/for/${p.slug}`, name: p.name, domain: p.domain, lang: p.lang, at: p.at, views: p.views || 0, visitors: (p.visitors || []).length, lastView: p.lastView || null }));
+  },
+
+  "GET /api/landing/demo": async ({ q }) => {
+    const { l, store } = pageVisitor(q.vid);
+    const m = moduleOf(resolve(String(q.id || "")));
+    if (!m || !PHONE_RUNS.has(m.runs)) throw new Problem(line("problem.no_module"), 404);
+    const key = `${store.domain}|${chatLang()}|${m.id}`;
+    const kept = phoneKept.get(key);
+    if (kept && Date.now() - kept.at < PHONE_KEEP_MS) return kept.out;
+    const run = await inLang(store, () => RUNNERS[m.runs](store, { ...(m.params || {}) }, l, m));
+    const out = run.said ? { module: null } : { module: { id: m.runs, bank: m.id, name: m.name, data: { ...run.data, ...inLang(store, screenMeta) } }, words: chatContent("chat/front.json") };
+    phoneKept.set(key, { at: Date.now(), out });
+    return out;
+  },
+
+  // Spotlight on the store's products: the questions, their answers and products (made with the page: lib/landing.js)
+  "GET /api/landing/spotlight": async ({ q }) => {
+    const { page, store } = pageVisitor(q.vid);
+    if (!page.spotlight) {
+      page.spotlight = await inChat(page.lang, () => inLang(store, () => spotlightOf(store)));
+      saveLandings();
+    }
+    return { spotlight: page.spotlight, words: chatContent("chat/front.json"), ...inLang(store, screenMeta) };
+  },
+
+  // what the visitor saw or tapped on the page (public/landing/landing.js), for the chat's greeting
+  "POST /api/landing/seen": ({ body }) => {
+    const l = leadOf(body.vid);
+    if (!l.page?.slug) return { ok: false };
+    const ok = seen(l, body.id, body.kind === "tap" ? "tap" : "saw");
+    if (ok) save();
+    return { ok };
+  },
+
+  // the chat opened on the page: its words by what the visitor did there (nothing new: the conversation stays)
+  "GET /api/landing/hi": ({ q }) => {
+    const l = leadOf(q.vid);
+    const page = landingOf(l.page?.slug);
+    if (!page) throw new Problem(line("problem.no_store"));
+    const g = greeting(l, page);
+    if (!g.fresh) return { fresh: false };
+    l.page.greeted = new Date().toISOString();
+    const lines = say(l, g.lines, { kind: "page_greet" });
+    save();
+    return { fresh: true, lines, chips: g.chips };
+  },
+
   "GET /api/hello": ({ q }) => {
     const vid = q.vid || newVisitorId();
     const l = lead(vid);
+    // on a store's own page (lib/landing.js): the page's store, in the page's language, a short line over the launcher
+    const page = landingOf(q.landing);
+    if (page) {
+      l.storeDomain = page.domain;
+      l.lang = page.lang;
+      if (l.page?.slug !== page.slug) l.page = { slug: page.slug, seen: {} };
+      l.visits.push({ at: new Date().toISOString(), how: "page", page: page.slug });
+      viewed(page, vid);
+      return inChat(page.lang, () => {
+        const lines = say(l, [landingWords().chat.hello], { kind: "opening", how: "page" });
+        save();
+        return { vid, how: "page", lang: chatLang(), dir: chatDir(), words: chatContent("chat/front.json"), lines, chips: [], name: l.name, store: { name: page.name, domain: page.domain }, pendingStore: null, claude: claudeState(), lets: `${LETS_REF} · ${letsCommit()}` };
+      });
+    }
     // a personal link (simulated here; in the store it comes from Lead Journey's ?j=)
     if (q.name) {
       l.name = q.name;
@@ -564,6 +703,17 @@ http
         return res.writeHead(e.status || 500, { "content-type": TYPES[".html"] }).end(`<p dir="rtl" style="font-family:sans-serif">${String(e.message).replace(/</g, "&lt;")}</p>`);
       }
     }
+    // a store's own page (lib/landing.js): private, never indexed
+    const forPage = /^\/for\/([a-z0-9-]+)\/?$/.exec(url.pathname);
+    if (forPage) {
+      try {
+        const html = await landingPage(forPage[1]);
+        return res.writeHead(200, { "content-type": TYPES[".html"], "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" }).end(html);
+      } catch (e) {
+        if (!(e instanceof Problem)) console.error(e);
+        return res.writeHead(e.status || 500, { "content-type": TYPES[".html"] }).end("not found");
+      }
+    }
     const key = `${req.method} ${url.pathname}`;
     if (routes[key]) {
       let body = {};
@@ -591,7 +741,7 @@ http
       }
       return;
     }
-    const page = url.pathname === "/" ? "index.html" : url.pathname === "/admin" || url.pathname === "/admin/" ? "admin/index.html" : url.pathname;
+    const page = url.pathname === "/" ? "index.html" : url.pathname === "/admin" || url.pathname === "/admin/" ? "admin/index.html" : url.pathname === "/admin/pages" ? "admin/pages.html" : url.pathname;
     const file = path.normalize(path.join(here, "public", page));
     if (!file.startsWith(path.join(here, "public"))) return res.writeHead(404).end();
     serveFile(res, file);

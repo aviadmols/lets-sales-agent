@@ -1,0 +1,86 @@
+{
+  "fine_meta": "A private page made by Let's for the :store team",
+  "eyebrow": "A note for the :store team",
+  "hero_found": ["We searched your store", "for \":query\".", "<em>It found nothing.</em>"],
+  "hero_plain": ["We built Let's", "on :store's products.", "<em>See for yourself.</em>"],
+  "hero_lede": "Hi, we're Tomer and Aviad from Let's. We went shopping on :store and searched it the way shoppers do. Everything on this page is built on your own products.",
+  "hero_cta": "See what we found",
+  "hero_cta_plain": "See it on your store",
+
+  "why_title": ["Nobody shops for a product", "<em>by its name.</em>"],
+  "why_lede": "They search the way they talk, with typos and on the wrong keyboard.",
+  "why_end": "Your products have great names. New shoppers don't know them yet.",
+
+  "show_title": "This is how it looks on your store.",
+  "show_lede": "On :store's products, on a phone. Pick a view and watch.",
+  "seg_label": "Choose a view",
+  "seg_search": "Search",
+  "seg_spotlight": "Spotlight",
+  "beta": "Beta",
+  "spot_note": "A demo on :n products from your store",
+
+  "features_title": "Everything inside.",
+  "features_lede": "Each one runs here on your own store. Pick one and watch.",
+  "features_label": "Features",
+
+  "panel_title": ["Know what", "your shoppers want."],
+  "panel_lede": "Your panel, on your products. The numbers in it are sample data.",
+  "panel_label": "Panel views",
+  "panel_tabs": [
+    { "screen": "home", "label": "Today" },
+    { "screen": "searches", "label": "Searches" },
+    { "screen": "improvements", "label": "Improvements" },
+    { "screen": "shoppers", "label": "Shoppers" },
+    { "screen": "knowledge", "label": "Knowledge" },
+    { "screen": "settings", "label": "Settings" }
+  ],
+
+  "talk_title": "We'd love to show you.",
+  "talk_lede": "Give us twenty minutes, and we'll show you these searches working on your own catalog.",
+  "talk_cta": "Book a call",
+  "talk_say": "I'd like to book a call",
+  "founders": "Tomer & Aviad",
+  "founders_role": "Founders of Let's",
+  "fine": "A private page, made by Let's for the :store team. Only people with this link can see it: it isn't linked from anywhere or listed on search engines.",
+
+  "spotlight": {
+    "colour_q": ":type in :colour?",
+    "colour_a": "There are :n, in :colour:",
+    "kind_q": "What :type do you have?",
+    "kind_a": "Here are :n :type:",
+    "price_q": "A gift under :price",
+    "price_a": "I found :n under :price:",
+    "ship_q": "How long does shipping take?"
+  },
+
+  "parts": {
+    "hero": "the opening",
+    "found": "the searches we ran on your store",
+    "why": "how shoppers search",
+    "show.search": "the search on a phone",
+    "show.spotlight": "Spotlight",
+    "panel": "the panel",
+    "panel.home": "the Today screen",
+    "panel.searches": "the Searches screen",
+    "panel.improvements": "the Improvements screen",
+    "panel.shoppers": "the Shoppers screen",
+    "panel.knowledge": "the Knowledge screen",
+    "panel.settings": "the settings",
+    "together": "how we work together",
+    "us": "who we are",
+    "talk": "booking a call"
+  },
+
+  "chat": {
+    "hello": "Any question about what you saw here? I'm around.",
+    "hi_none": "Hi, this is the page we made for :store. How can we help? What would you like to know?",
+    "hi_seen": "I saw you went over :saw. How can we help? What else would you like to know?",
+    "hi_tapped": "I saw you went over :saw, and tapped :tapped. How can we help? What else would you like to know?",
+    "hi_only_tapped": "I saw you tapped :tapped. How can we help? What else would you like to know?",
+    "again": "See again: :name",
+    "unseen": "Not seen yet: :name",
+    "call": "Book a call",
+    "and": " and ",
+    "comma": ", "
+  }
+}

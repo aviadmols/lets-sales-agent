@@ -135,6 +135,10 @@ async function readSite() {
   const css = cssUrl ? await page(entities(cssUrl)) : "";
   // its "doc" mark beside an answer's source, and Let's search mark in a searched query (the found module)
   const icons = ["i-doc", "i-lets-search"].map((id) => home.match(new RegExp(`<symbol id="${id}"[\\s\\S]*?<\\/symbol>`))?.[0] || "").join("");
+  // a store's own page (lib/landing.js) is drawn with the site's look itself: its stylesheet and its font, linked where
+  // they are, and its logo and icons as the home page has them
+  const fontUrl = home.match(/id=['"]lets-font-css['"][^>]*href=['"]([^'"]+)['"]/)?.[1];
+  const sprite = (home.match(/<symbol id="[^"]+"[\s\S]*?<\/symbol>/g) || []).join("");
   return {
     at: Date.now(),
     about: [text(home), text(pricing), text(faqPage)].join("\n\n").slice(0, 14000),
@@ -142,6 +146,10 @@ async function readSite() {
     css: demoCss(css),
     page: pageCss(css),
     icons,
+    bundle: cssUrl ? entities(cssUrl) : "",
+    font: fontUrl ? entities(fontUrl) : "",
+    logo: home.match(/<a class="sh__logo"[^>]*>([\s\S]*?)<\/a>/)?.[1] || "",
+    sprite,
   };
 }
 

@@ -1,0 +1,90 @@
+{
+  "_": "The words of a store's own page (lib/landing.js, /for/<slug>), drawn like bylets.com's personal pages (e.g. /for-howler/) with the site's own look. :name placeholders are filled by the code. Keep it true: nothing here may claim what was not checked on the store.",
+  "title": "Let's · :store",
+  "fine_meta": "דף פרטי ש-Let's הכינו לצוות של :store",
+  "eyebrow": "מכתב קטן לצוות של :store",
+  "hero_found": ["חיפשנו אצלכם", "\":query\".", "<em>החיפוש לא מצא כלום.</em>"],
+  "hero_plain": ["בנינו את Let's", "על המוצרים של :store.", "<em>תראו בעצמכם.</em>"],
+  "hero_lede": "היי, אנחנו תומר ואביעד מ-Let's. נכנסנו ל-:store וחיפשנו כמו שקונים מחפשים. כל מה שתראו בדף הזה נבנה על המוצרים שלכם.",
+  "hero_cta": "מה מצאנו",
+  "hero_cta_plain": "איך זה נראה אצלכם",
+
+  "why_title": ["אף אחד לא מחפש מוצר", "<em>לפי השם שלו.</em>"],
+  "why_lede": "הם מחפשים כמו שהם מדברים, עם שגיאות, ובמקלדת הלא נכונה.",
+  "why_end": "למוצרים שלכם יש שמות טובים. קונים חדשים עוד לא מכירים אותם.",
+
+  "show_title": "ככה זה נראה אצלכם.",
+  "show_lede": "על המוצרים של :store, בטלפון. בחרו מצב וצפו.",
+  "seg_label": "בחירת תצוגה",
+  "seg_search": "חיפוש",
+  "seg_spotlight": "ספוטלייט",
+  "beta": "בטא",
+  "spot_note": "הדגמה על :n מוצרים מהחנות שלכם",
+
+  "features_title": "הכול בפנים.",
+  "features_lede": "כל אחד מהם רץ כאן על החנות שלכם. בחרו וצפו.",
+  "features_label": "הפיצ'רים",
+  "features": ["search.cart", "search.saved", "search.photo", "search.notify", "search.share", "colors", "search.oos", "answers"],
+
+  "panel_title": ["לדעת מה", "הקונים רוצים."],
+  "panel_lede": "ככה ייראה הפאנל שלכם, על המוצרים שלכם. המספרים בו לדוגמה.",
+  "panel_label": "תצוגות הפאנל",
+  "panel_tabs": [
+    { "screen": "home", "label": "היום" },
+    { "screen": "searches", "label": "מה מחפשים" },
+    { "screen": "improvements", "label": "שיפורים" },
+    { "screen": "shoppers", "label": "הקונים" },
+    { "screen": "knowledge", "label": "ידע" },
+    { "screen": "settings", "label": "הגדרות" }
+  ],
+
+  "talk_title": "נשמח להראות לכם.",
+  "talk_lede": "עשרים דקות, ונראה לכם את החיפושים האלה רצים על הקטלוג שלכם.",
+  "talk_cta": "לקבוע שיחה",
+  "talk_say": "אני רוצה לקבוע שיחה",
+  "founders": "תומר ואביעד",
+  "founders_role": "המייסדים של Let's",
+  "fine": "דף פרטי ש-Let's הכינו לצוות של :store. רק מי שיש לו את הלינק רואה אותו: הוא לא מקושר משום מקום ולא מופיע במנועי חיפוש.",
+  "copyright": "© Let's · Search Beyond",
+
+  "spotlight": {
+    "colour_q": ":type בצבע :colour?",
+    "colour_a": "יש :n כאלה, בצבע :colour:",
+    "kind_q": "מה יש לכם ב:type?",
+    "kind_a": "הנה :n מ:type:",
+    "price_q": "מתנה עד :price",
+    "price_a": "מצאתי :n מוצרים עד :price:",
+    "ship_q": "תוך כמה זמן מגיע משלוח?"
+  },
+
+  "parts": {
+    "hero": "הפתיחה",
+    "found": "החיפושים שבדקנו אצלכם",
+    "why": "איך קונים מחפשים",
+    "show.search": "החיפוש בטלפון",
+    "show.spotlight": "ספוטלייט",
+    "panel": "הפאנל",
+    "panel.home": "מסך היום",
+    "panel.searches": "מסך מה מחפשים",
+    "panel.improvements": "מסך השיפורים",
+    "panel.shoppers": "מסך הקונים",
+    "panel.knowledge": "מסך הידע",
+    "panel.settings": "ההגדרות",
+    "together": "איך עובדים איתנו",
+    "us": "מי אנחנו",
+    "talk": "קביעת שיחה"
+  },
+
+  "chat": {
+    "hello": "יש שאלה על מה שראית בדף? אני כאן.",
+    "hi_none": "היי, זה הדף שהכנו ל-:store. איך אנחנו יכולים לעזור? מה תרצה לדעת?",
+    "hi_seen": "ראיתי שעברת על :saw. איך אנחנו יכולים לעזור? מה תרצה לדעת עוד?",
+    "hi_tapped": "ראיתי שעברת על :saw, ולחצת על :tapped. איך אנחנו יכולים לעזור? מה תרצה לדעת עוד?",
+    "hi_only_tapped": "ראיתי שלחצת על :tapped. איך אנחנו יכולים לעזור? מה תרצה לדעת עוד?",
+    "again": "לראות שוב: :name",
+    "unseen": "עוד לא ראית: :name",
+    "call": "לקבוע שיחה",
+    "and": " ו",
+    "comma": ", "
+  }
+}

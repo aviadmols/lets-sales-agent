@@ -155,6 +155,22 @@
     hints(state.chips);
     phStart();
     scrollDown();
+    if (cfg.landing) pageGreeting();
+  }
+  // on a store's own page (cfg.landing, lib/landing.js): opened, the chat says what the visitor went over and tapped on
+  // the page and asks how to help; its tags take them back to those parts (cfg.goTo). Nothing new done on the page since
+  // the last time: the conversation is left as it is.
+  function pageGreeting() {
+    // opened to say something (cfg.say: the page's "book a call"): that is the conversation, no greeting over it
+    if (state.saying) { state.saying = false; return; }
+    if (!state.vid || state.busy || S) return;
+    api("GET", "/api/landing/hi").then(function (out) {
+      if (!out || !out.fresh || !state.open || state.busy || S) return;
+      newTurn().then(function () { return speak(out.lines); }).then(function () {
+        state.baseChips = out.chips;
+        hints(out.chips, out.chips.length);
+      });
+    }).catch(function () {});
   }
   function close() {
     if (!state.open) return;
@@ -208,8 +224,10 @@
   // ---------------------------------------------------------------- tags over the bar
   // what a tag does: a module ({ id }), words sent as a message ({ say }), an address opened in a new tab ({ url })
   function act(c, kind) {
-    track("tap", { label: c.label, kind: kind, id: c.id || null });
+    track("tap", { label: c.label, kind: kind, id: c.id || c.page || null });
     if (c.url) { window.open(c.url, "_blank", "noopener"); return; }
+    // a part of the page the chat floats on (a store's own page): the chat closes and the page shows it
+    if (c.page && cfg.goTo) { close(); cfg.goTo(c.page); return; }
     if (c.say) send(c.say);
     else choose(c.id);
   }
@@ -582,10 +600,43 @@
     });
   }
 
+  // ---------------------------------------------------------------- played (Spotlight in a phone on a store's page)
+  // cfg.played(p): the chat, open, driven by a script (public/landing/phone.js), never by a visitor: its bar, its tags,
+  // its words and the Dock's arc, as a shopper would see them. No conversation, nothing sent.
+  if (cfg.played) {
+    paint();
+    state.vid = cfg.vid || null;
+    E.box.dir = cfg.dir || "rtl";
+    E.box.lang = cfg.lang || "he";
+    var arcNow = null;
+    open();
+    cfg.played({
+      E: E, root: root, kit: kit,
+      // the tags over the bar (as words only: a tag's tap is played)
+      hints: function (labels) { hints(labels.map(function (t) { return { label: t }; }), labels.length); },
+      // a new turn: the words and the products before it go
+      clear: function () { if (arcNow) { arcNow.stop(); arcNow = null; } return newTurn(); },
+      write: function (lines) { return speak(lines); },
+      // products on the Dock's arc, coming out of the bar's lens
+      arc: function (rail) {
+        if (arcNow) arcNow.stop();
+        E.ans.hidden = false;
+        var r = MODULES.rail(kit, rail);
+        E.demo.appendChild(r.el);
+        arcNow = r;
+        requestAnimationFrame(function () { r.start(); });
+        return r.ready;
+      },
+      thinking: thinking,
+    });
+    return;
+  }
+
   // ---------------------------------------------------------------- start
   paint();
   var params = new URLSearchParams(location.search);
   var hello = "/api/hello?" + ["name", "store", "lang"].filter(function (k) { return params.get(k); }).map(function (k) { return k + "=" + encodeURIComponent(params.get(k)); }).join("&") +
+    (cfg.landing ? "&landing=" + encodeURIComponent(cfg.landing) : "") +
     // the visitor's own hour and weekday, so the greeting is by their clock
     "&h=" + new Date().getHours() + "&d=" + new Date().getDay();
   // the chat is open as the page opens (cfg.openOnEntry: false keeps it closed, its first words over the launcher)
@@ -638,6 +689,8 @@
 
   cfg.open = open;
   cfg.close = close;
+  // words sent as the visitor's own (a store's page: its "book a call" button)
+  cfg.say = function (text) { state.saying = !state.open; open(); send(text); };
   cfg.reset = function () {
     return api("POST", "/api/forget", {}).then(function () { localStorage.removeItem(VID_KEY); });
   };

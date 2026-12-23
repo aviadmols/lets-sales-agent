@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Let's · דפים לחנויות</title>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; font-family: "Google Sans", "Heebo", system-ui, sans-serif; color: #0b0b0c; background: #f6f6f7; }
+    main { max-width: 860px; margin: 0 auto; padding: 48px 20px 80px; }
+    h1 { margin: 0 0 6px; font-size: 34px; font-weight: 600; letter-spacing: -.02em; }
+    .lede { margin: 0 0 28px; color: #6b6b70; }
+    form { display: flex; gap: 10px; padding: 8px; background: #fff; border-radius: 999px; box-shadow: 0 0 0 1px rgb(11 11 12 / .08); }
+    input { flex: 1; min-width: 0; border: 0; padding: 0 18px; font: inherit; font-size: 16px; background: none; outline: none; }
+    button { height: 46px; padding: 0 22px; border: 0; border-radius: 999px; font: inherit; font-weight: 500; color: #fff; background: #0b0b0c; cursor: pointer; }
+    button[disabled] { opacity: .5; cursor: wait; }
+    .msg { min-height: 24px; margin: 14px 4px 0; color: #6b6b70; }
+    .msg a { color: #0b0b0c; font-weight: 500; }
+    .err { color: #b3261e; }
+    ul { list-style: none; margin: 36px 0 0; padding: 0; display: grid; gap: 10px; }
+    li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 16px 20px; background: #fff; border-radius: 16px; box-shadow: 0 0 0 1px rgb(11 11 12 / .06); }
+    li b { font-weight: 500; }
+    li small { color: #6b6b70; }
+    li a { grid-row: span 2; align-self: center; color: #0b0b0c; font-weight: 500; }
+    .copy { height: 32px; padding: 0 12px; font-size: 13px; color: #0b0b0c; background: #f0f0f2; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>דף לחנות</h1>
+  <p class="lede">מכניסים כתובת של חנות, ומקבלים דף ייעודי לשלוח לצוות שלה: החיפושים שבדקנו אצלם, Let's על המוצרים שלהם בטלפון, והפאנל שלהם.</p>
+  <form id="make">
+    <input name="url" type="text" inputmode="url" placeholder="yourstore.com" required dir="ltr" autocomplete="off">
+    <button type="submit">ליצור דף</button>
+  </form>
+  <p class="msg" id="msg" role="status"></p>
+  <ul id="list"></ul>
+</main>
+<script src="/admin/pages.js"></script>
+</body>
+</html>

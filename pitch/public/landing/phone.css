@@ -1,0 +1,15 @@
+/* A phone on a store's page (phone.js): one of the chat's demos at a phone's size, full screen. Only its frame is set
+   here; the demo's look is Let's own (components.css, drawer.css, dock.css) and the chat's (pitch.css). */
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { font-family: var(--lsp-font, "Google Sans", "Heebo", system-ui, sans-serif); color: var(--ink, #0b0b0c);
+  background: linear-gradient(165deg, #f4f9e4 0%, #fbf7f1 45%, #f8ede4 100%); -webkit-font-smoothing: antialiased; }
+.lp-ph { position: relative; height: 100%; padding: 54px 12px 24px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
+.lp-ph__demo { width: 100%; margin: 0; padding: 0; transition: opacity .6s ease, transform .6s ease; }
+.lp-ph__demo.is-going { opacity: 0; transform: translateY(8px); }
+.lp-ph__demo .card { max-width: none; }
+/* the search window as a phone shows it: the whole screen's width and height */
+.lp-ph .lp-lsw, .lp-ph .lp-lsw--clip, .lp-ph .lp-oos { width: 100%; }
+.lp-ph .lp-lsw > .ls-drawer, .lp-ph .lp-lsw--clip > .ls-drawer { max-height: calc(100vh - 90px); min-height: calc(100vh - 90px); border-radius: 22px; }
+.lp-ph .lp-search--play { align-items: stretch; }
+/* played again by itself: no ↻ */
+.lp-ph .lp-replay { display: none; }
