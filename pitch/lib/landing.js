@@ -151,13 +151,7 @@ export function partName(id) {
   return null;
 }
 
-function list(names) {
-  const C = words().chat;
-  if (names.length < 2) return names.join("");
-  return names.slice(0, -1).join(C.comma) + C.and + names[names.length - 1];
-}
-
-// The chat's first words when the visitor opens it on the page: what they went over and what they tapped, then the
+// The chat's first words when the visitor opens it on the page: glad they are here, a part worth seeing they missed, the
 // question; its tags take them back to what they tapped (or saw last), to a part they have not seen yet, or to a call.
 // fresh: whether anything was done on the page since the last greeting (else the conversation is left as it is)
 export function greeting(l, page) {
@@ -167,19 +161,25 @@ export function greeting(l, page) {
   const recent = (a, b) => String(b.last).localeCompare(String(a.last));
   const tapped = all.filter((s) => s.taps > 0).sort(recent);
   const saw = all.filter((s) => !s.taps && s.id !== "hero" && s.id !== "panel").sort(recent);
-  const p = { store: page.name, saw: list(saw.slice(0, 3).map((s) => s.name)), tapped: list(tapped.slice(0, 2).map((s) => s.name)) };
-  const text = tapped.length && saw.length ? C.hi_tapped : tapped.length ? C.hi_only_tapped : saw.length ? C.hi_seen : C.hi_none;
+  // the words never say what the visitor did here: a warm line, the same for all (content/landing.json chat), with a
+  // recommendation when they have not seen one of the parts that matter most (chat.must_see, first first). The tags go by
+  // what they did, each named by its part alone (a name of the page's own, first letter up)
+  const label = (s, name) => { const t = fill(s, { name }); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const seenIt = (id) => Object.keys(l.page?.seen || {}).some((k) => k === id || (id.startsWith("panel") && k.startsWith("panel")));
+  const missed = (C.must_see || []).find((m) => (page.parts || []).includes(m.id) && !seenIt(m.id));
   const chips = [];
-  const back = tapped[0] || saw[0];
-  if (back) chips.push({ label: fill(C.again, { name: back.name }), page: back.id });
-  const unseen = (page.parts || []).find((id) => !l.page?.seen?.[id] && partName(id) && id !== back?.id);
-  if (unseen) chips.push({ label: fill(C.unseen, { name: partName(unseen) }), page: unseen });
+  const back = [...tapped, ...saw].find((s) => s.id !== "talk");
+  if (back) chips.push({ label: label(C.again, back.name), page: back.id });
+  const unseen = missed ? null : (page.parts || []).find((id) => !l.page?.seen?.[id] && partName(id) && id !== back?.id && id !== "talk");
+  if (missed) chips.push({ label: missed.tag, page: missed.id });
+  else if (unseen) chips.push({ label: label(C.unseen, partName(unseen)), page: unseen });
   chips.push({ label: C.call, say: W.talk_say });
+  const text = [C.hi_lead, missed ? fill(C.recommend, { what: missed.what }) : "", C.hi_ask].filter(Boolean).join(" ");
   const fresh = !l.page?.greeted || String(l.page.at || "") > l.page.greeted;
   // under the words, the store's products on the Dock's arc (Spotlight's own), said to be a part of the store only
   const rail = page.spotlight?.opening;
   const sample = rail?.items?.length ? { rail, note: fill(C.sample, { n: rail.items.length }) } : null;
-  return { lines: [fill(text, p)], chips, fresh, sample };
+  return { lines: [fill(text, { store: page.name })], chips, fresh, sample };
 }
 
 // ---------------------------------------------------------------- the page

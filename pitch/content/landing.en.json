@@ -75,15 +75,18 @@
 
   "chat": {
     "hello": "Any question about what you saw here? I'm around.",
-    "hi_none": "Hi, this is the page we made for :store. How can we help? What would you like to know?",
-    "hi_seen": "I saw you went over :saw. How can we help? What else would you like to know?",
-    "hi_tapped": "I saw you went over :saw, and tapped :tapped. How can we help? What else would you like to know?",
-    "hi_only_tapped": "I saw you tapped :tapped. How can we help? What else would you like to know?",
-    "again": "See again: :name",
-    "unseen": "Not seen yet: :name",
+    "hi_lead": "Glad this caught your interest.",
+    "recommend": "We'd also recommend a look at :what.",
+    "hi_ask": "We're here to tell you more, what would you like to hear about?",
+    "must_see": [
+      { "id": "found", "what": "what we found when we searched your store", "tag": "What we found" },
+      { "id": "show.spotlight", "what": "how Spotlight looks on your products", "tag": "Spotlight" },
+      { "id": "panel.home", "what": "how our panel looks", "tag": "The panel" },
+      { "id": "show.search", "what": "how our search looks on a phone", "tag": "Search on a phone" }
+    ],
+    "again": ":name",
+    "unseen": ":name",
     "call": "Book a call",
-    "sample": "A partial search: :n sample products from the site, we haven't scanned all of them yet",
-    "and": " and ",
-    "comma": ", "
+    "sample": "A partial search: :n sample products from the site, we haven't scanned all of them yet"
   }
 }
