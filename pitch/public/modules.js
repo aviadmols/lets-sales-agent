@@ -67,7 +67,7 @@
       part.split(/(\s+)/).forEach(function (w) {
         if (!w) return;
         if (/^\s+$/.test(w)) { to.appendChild(document.createTextNode(w)); return; }
-        var s = kit.el("span", "lsd-aw", w);
+        var s = kit.wordEl ? kit.wordEl(w, "lsd-aw") : kit.el("span", "lsd-aw", w);
         s.style.animationDelay = (startMs || 0) + n++ * 45 + "ms";
         to.appendChild(s);
       });

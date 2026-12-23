@@ -237,3 +237,8 @@
 .lp-rate__star:focus-visible { outline: 2px solid var(--ls-fg, #0b0b0c); outline-offset: 2px; }
 .lp-rate.is-picked .lp-rate__star { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .lp-rate__star { animation: none; } .lp-steps .g-line .ls-w { animation: none; } }
+
+/* ---------- an address in a written line: a link (pitch.js wordEl), whole and left to right inside a Hebrew line ---------- */
+.lp-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; unicode-bidi: isolate; overflow-wrap: anywhere; cursor: pointer; }
+.lp-link:hover { text-decoration-thickness: 2px; }
+.lp-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }

@@ -268,7 +268,7 @@
     String(text).split(/(\s+)/).forEach(function (w) {
       if (!w) return;
       if (/^\s+$/.test(w)) { line.appendChild(document.createTextNode(w)); return; }
-      var s = el("span", "lsd-aw", w);
+      var s = wordEl(w, "lsd-aw");
       s.style.animationDelay = n++ * WORD_MS + "ms";
       line.appendChild(s);
     });
@@ -294,7 +294,7 @@
   }
 
   // lens: the bar's circle, where the arc's cards come out of (dock/03-arc.js dockArrive); root: this chat's tree
-  var kit = { el: el, api: api, scrollDown: scrollDown, reduced: RM, word: word, lens: E.orb, root: root };
+  var kit = { el: el, wordEl: wordEl, api: api, scrollDown: scrollDown, reduced: RM, word: word, lens: E.orb, root: root };
 
   // ---------------------------------------------------------------- a module, as steps (Let's Gift's stage: gift.css)
   // What it is (its words), the demo (a dashboard screen: each of its areas a step), how it works (bank "how"), and
@@ -314,6 +314,22 @@
     kit.rated = null;
     E.box.removeAttribute("data-steps");
   }
+  // one written word: an address (http...) is a link to it, shown without its "https://", in its own direction so
+  // it stays whole in a Hebrew line; punctuation after it stays outside the link
+  var URL_WORD = /^(https?:\/\/\S+?)([.,;:!?)\]"'״]*)$/;
+  function wordEl(w, cls) {
+    var m = URL_WORD.exec(w);
+    if (!m) return el("span", cls, w);
+    var s = el("span", cls);
+    var a = el("a", "lp-link", m[1].replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""));
+    a.href = m[1];
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.dir = "ltr";
+    s.appendChild(a);
+    if (m[2]) s.appendChild(document.createTextNode(m[2]));
+    return s;
+  }
   // lines as the gift's step line: word by word (gift.css .g-line .ls-w)
   function wordsOf(lines) {
     var box = el("div", "g-q lp-steps__q");
@@ -323,7 +339,7 @@
       String(line).split(/(\s+)/).forEach(function (w) {
         if (!w) return;
         if (/^\s+$/.test(w)) { p.appendChild(document.createTextNode(w)); return; }
-        var s = el("span", "ls-w", w);
+        var s = wordEl(w, "ls-w");
         s.style.setProperty("--i", n++);
         p.appendChild(s);
       });
