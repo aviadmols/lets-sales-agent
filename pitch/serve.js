@@ -23,6 +23,7 @@ import { lead, knownLead, allLeads, forget, storeFor, keepStore, addMessage, sav
 import { opening, storeIntro, storeMore, storeHow, searchHow, searchIntro, searchNamedIntro, answersIntro, scanIntro, freeTurn, readPhoto, claudeState, chipsFor, isDemoStore } from "./lib/brain.js";
 import { moduleOf, nextFor, offerLine, whyLines, introLines, howLines, resolve, answerLines, skipped, pass, FLOW } from "./lib/bank.js";
 import { readAbout } from "./lib/about.js";
+import { writeStory } from "./lib/store-story.js";
 import { langOf, inLang, screenMeta, screenContent, inChat, chatLang, chatLangOf, chatDir, chatContent } from "./lib/language.js";
 import { noteStore, noteNoSite, remember, forVisitor, memoryOf } from "./lib/recall.js";
 import { line, content, fill, pick } from "./lib/words.js";
@@ -105,6 +106,8 @@ function prepare(store) {
   return preparing.get(store.domain);
 }
 const ABOUT_WAIT_MS = 5000;
+// the store demo's words written for the store (lib/store-story.js): waited for this long, else our own lines
+const STORY_WAIT_MS = 8000;
 const within = (promise, ms) => Promise.race([promise, new Promise((r) => setTimeout(r, ms))]);
 
 async function loadStore(l, url) {
@@ -152,8 +155,15 @@ const RUNNERS = {
   // what was read in the store: its products with their prices, side by side (the row, M.rail)
   // what we care about first (the experience, the look), their products on the Dock's arc, then what was read and what
   // else we care about (speed, understanding the shopper, the right thing for each)
-  // the store first, as read (right after it was read), then us, then its products on our arc
-  store: async (store) => ({ first: storeHow(store), lines: storeIntro(store), more: storeMore(), how: [], data: { rail: railOf(sampleProducts(store, RAIL_MOST).filter((p) => p.price > 0)) } }),
+  // the store first, as read (right after it was read), then us, then its products on our arc: written for this store
+  // (lib/store-story.js) when Claude writes them in time, else our own lines (voice.json store.*)
+  store: async (store) => {
+    const data = { rail: railOf(sampleProducts(store, RAIL_MOST).filter((p) => p.price > 0)) };
+    const seen = storeHow(store);
+    const story = isDemoStore(store) ? null : await within(writeStory(store, seen[0]).then((s) => (keepStore(store), s)), STORY_WAIT_MS);
+    if (story) return { first: [story.first], lines: story.us, more: [story.more, story.shown], how: [], data };
+    return { first: seen, lines: storeIntro(store), more: storeMore(), how: [], data };
+  },
 
   // the searches checked on their live store, as bylets.com's personal pages show them (#found): the query as typed,
   // what their search returned, what Let's returned, and why it missed (content/site-modules.json). Only real checks.
