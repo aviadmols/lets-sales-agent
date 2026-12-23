@@ -176,7 +176,10 @@ export function greeting(l, page) {
   if (unseen) chips.push({ label: fill(C.unseen, { name: partName(unseen) }), page: unseen });
   chips.push({ label: C.call, say: W.talk_say });
   const fresh = !l.page?.greeted || String(l.page.at || "") > l.page.greeted;
-  return { lines: [fill(text, p)], chips, fresh };
+  // under the words, the store's products on the Dock's arc (Spotlight's own), said to be a part of the store only
+  const rail = page.spotlight?.opening;
+  const sample = rail?.items?.length ? { rail, note: fill(C.sample, { n: rail.items.length }) } : null;
+  return { lines: [fill(text, p)], chips, fresh, sample };
 }
 
 // ---------------------------------------------------------------- the page

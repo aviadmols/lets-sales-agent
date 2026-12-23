@@ -479,7 +479,7 @@ const routes = {
     l.page.greeted = new Date().toISOString();
     const lines = say(l, g.lines, { kind: "page_greet" });
     save();
-    return { fresh: true, lines, chips: g.chips };
+    return { fresh: true, lines, chips: g.chips, sample: g.sample };
   },
 
   "GET /api/hello": ({ q }) => {

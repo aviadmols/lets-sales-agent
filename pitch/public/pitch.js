@@ -167,10 +167,24 @@
     api("GET", "/api/landing/hi").then(function (out) {
       if (!out || !out.fresh || !state.open || state.busy || S) return;
       newTurn().then(function () { return speak(out.lines); }).then(function () {
+        if (out.sample && state.open) pageSample(out.sample);
         state.baseChips = out.chips;
         hints(out.chips, out.chips.length);
       });
     }).catch(function () {});
+  }
+  // the store's products on the Dock's arc, a note over them that they are a sample: a partial search, not all the store
+  var sampleArc = null;
+  function pageSample(s) {
+    var r = MODULES.rail(kit, s.rail);
+    var note = el("div", "ls-note");
+    note.innerHTML = '<svg class="ls-icon" aria-hidden="true"><use href="#ls-i-info"/></svg>';
+    note.appendChild(el("span", "", s.note));
+    r.el.insertBefore(note, r.el.firstChild);
+    E.demo.appendChild(r.el);
+    sampleArc = r;
+    requestAnimationFrame(function () { r.start(); });
+    scrollDown();
   }
   function close() {
     if (!state.open) return;
@@ -272,6 +286,7 @@
     state.turn++;
     hints([]);
     stepsEnd();
+    if (sampleArc) { sampleArc.stop(); sampleArc = null; }
     E.ans.hidden = false;
     E.say.textContent = "";
     E.demo.textContent = "";

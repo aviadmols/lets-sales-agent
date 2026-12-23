@@ -80,6 +80,7 @@
     "again": "See again: :name",
     "unseen": "Not seen yet: :name",
     "call": "Book a call",
+    "sample": "A partial search: :n sample products from the site, we haven't scanned all of them yet",
     "and": " and ",
     "comma": ", "
   }
