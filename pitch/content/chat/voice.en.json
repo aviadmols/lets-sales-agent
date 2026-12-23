@@ -261,7 +261,11 @@
         ":store already runs on Let's.",
         "Here's \":query\" there:"
       ]
-    ]
+    ],
+    "how_slip": "Let's gets any wording: type \":slip\" instead of \":word\" and you still find what you meant.",
+    "how_slip_plain": "Let's gets any wording, typos included.",
+    "how_meaning": "Search \":query\" and you find :product, even when those words aren't in its name.",
+    "how_meaning_plain": "Search in your own words and you get to the right product, even when those words aren't in its name."
   },
   "answers": {
     "asked": "I asked like a shopper: \":question\"",

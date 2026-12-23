@@ -6,7 +6,8 @@
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { ask, claudeState } from "./claude.js";
-import { captionPrompt } from "./lets.js";
+import { captionPrompt, searchEngine } from "./lets.js";
+import { typoExample } from "./showcase.js";
 import { aboutLine } from "./about.js";
 import { sampleProducts } from "./semantic.js";
 import { faqAnswer } from "./site.js";
@@ -155,6 +156,21 @@ export function storeHow(store) {
   const p = { store: store.name, count };
   const read = isDemoStore(store) ? lines("store.demo", p).join(" ") : aboutLine(store) || praise(store) || line("store.read_short", p);
   return [read];
+}
+
+// After the search (its "how" step), what Let's gets right, on this store's own words, each measured now: a slip on
+// one of its words that still finds it (showcase.js typoExample), and a search by meaning measured on its products
+// (a semantic showcase whose words aren't in the product's name). Without a measured example, the same said plainly.
+// `showcase`: the search just shown, so its word isn't the example again.
+export function searchHow(store, showcase = null) {
+  const slip = typoExample(store, showcase?.base || null);
+  const meant = (store.showcases || []).find((s) => s.kind === "semantic" && s.productId);
+  const product = meant && store.products.find((p) => p.id === meant.productId);
+  const inName = product && searchEngine().normalize(meant.query).split(/\s+/).some((w) => w.length > 1 && searchEngine().normalize(product.title).includes(w));
+  return [
+    slip ? line("search.how_slip", slip) : line("search.how_slip_plain"),
+    product && !inName ? line("search.how_meaning", { query: meant.query, product: shortTitle(product.title) }) : line("search.how_meaning_plain"),
+  ];
 }
 
 export function searchIntro(showcase, store, query) {

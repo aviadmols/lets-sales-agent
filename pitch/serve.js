@@ -20,7 +20,7 @@ import { storePages } from "./lib/pages.js";
 import { renderPanel } from "./lib/panel/index.js";
 import { letsSite } from "./lib/site.js";
 import { lead, knownLead, allLeads, forget, storeFor, keepStore, addMessage, save, newVisitorId } from "./lib/memory.js";
-import { opening, storeIntro, storeMore, storeHow, searchIntro, searchNamedIntro, answersIntro, scanIntro, freeTurn, readPhoto, claudeState, chipsFor, isDemoStore } from "./lib/brain.js";
+import { opening, storeIntro, storeMore, storeHow, searchHow, searchIntro, searchNamedIntro, answersIntro, scanIntro, freeTurn, readPhoto, claudeState, chipsFor, isDemoStore } from "./lib/brain.js";
 import { moduleOf, nextFor, offerLine, whyLines, introLines, howLines, resolve, answerLines, skipped, pass, FLOW } from "./lib/bank.js";
 import { readAbout } from "./lib/about.js";
 import { langOf, inLang, screenMeta, screenContent, inChat, chatLang, chatLangOf, chatDir, chatContent } from "./lib/language.js";
@@ -239,7 +239,8 @@ const RUNNERS = {
     if (focus) return { lines, data: { ...base, cards: found.map(productCard), window: searchWindow(store, query), labels: screenContent("screens.json").search } };
     // the search itself: what Let's found, as cards side by side (M.rail), and how
     // their own search did beside it (the window's own words for it)
-    return { lines, data: { ...base, rail: railOf(found.slice(0, RAIL_MOST)), compare: pickWords(screenContent("search-window.json"), "theirs", "theirsNone", "theirsUnknown", "theirsCheck", "letsFound") } };
+    // and after it, what Let's gets right, on this store's own words (brain.js searchHow)
+    return { lines, how: searchHow(store, showcase), data: { ...base, rail: railOf(found.slice(0, RAIL_MOST)), compare: pickWords(screenContent("search-window.json"), "theirs", "theirsNone", "theirsUnknown", "theirsCheck", "letsFound") } };
   },
 
   answers: async (store) => {

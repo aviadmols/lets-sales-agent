@@ -56,6 +56,28 @@ function variants(word, engine) {
   return out;
 }
 
+// A slip on a word of this store's own catalogue that Let's still gets right, measured now: the slipped word, and the
+// word it stands for, when what Let's puts first really is what the word names. `avoid`: a word already shown. null if none.
+// The words tried: what the products are (their types, most common first), then the words their names use most.
+// A slip that is itself a word of the catalogue ("אורך" for "ארוך") is no slip, and is skipped.
+export function typoExample(store, avoid = null) {
+  const engine = searchEngine();
+  const titleOf = new Map(store.products.map((p) => [p.id, engine.normalize(p.title)]));
+  const known = new Set([...titleOf.values()].flatMap((t) => t.split(/\s+/)));
+  const types = new Map();
+  for (const p of store.products) for (const w of String(p.type || "").toLowerCase().split(/[^\p{L}]+/u)) if (/^[א-ת]{4,}$|^[a-z]{4,}$/.test(w)) types.set(w, (types.get(w) || 0) + 1);
+  const words = [...new Set([...[...types.entries()].sort((a, b) => b[1] - a[1]).map(([w]) => w), ...topWords(store.products)])];
+  for (const word of words) {
+    if (word === avoid) continue;
+    const slip = variants(word, engine).find((v) => v.kind === "שגיאת הקלדה");
+    if (!slip || slip.query === word || known.has(engine.normalize(slip.query))) continue;
+    const core = engine.normalize(word);
+    const lets = letsSearch(store, slip.query, 3);
+    if (lets.count && lets.ids.every((id) => titleOf.get(id)?.includes(core))) return { slip: slip.query, word };
+  }
+  return null;
+}
+
 const buildCache = new Map();
 // built again when more photos were read (their words join the index)
 export function engineIndex(store) {
