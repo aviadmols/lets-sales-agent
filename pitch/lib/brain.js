@@ -243,7 +243,8 @@ export async function freeTurn({ l, store, showcases, text, site, answersOnly = 
     store: store
       ? { name: store.name, is_our_demo_store: isDemoStore(store), about_page: store.about?.url ? { url: store.about.url, unique: store.about.unique, points: store.about.points } : null, platform: store.platform, products_read: store.productCount, current_search_app: store.searchApp, hebrew: store.hebrew }
       : null,
-    measured_searches: (showcases || []).map((s) => ({ query: s.query, their_results: s.store.count, lets_results: s.lets.count })),
+    // what each search stands for, as measured (never guessed: "kdcrho" is "לגברים" typed on the English keyboard)
+    measured_searches: (showcases || []).map((s) => ({ query: s.query, kind: s.kind, meant: s.base || null, price_said: s.price || null, their_results: s.store.count, their_first_over_price: s.store.over != null ? `${s.store.over} of the first ${s.store.seen}` : null, lets_results: s.lets.count })),
     already_shown: [...seenOf(l)],
     offered_next: l.next || null,
     recent: l.messages.slice(-12).map((m) => `${m.role === "me" ? "them" : "you"}: ${m.text}`),

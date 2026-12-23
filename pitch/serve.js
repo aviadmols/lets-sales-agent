@@ -576,8 +576,11 @@ const routes = {
     const store = l.storeDomain && storeFor(l.storeDomain);
     // on a store's own page (lib/landing.js) the chat only answers, about Let's or the store: no demo, no search, no
     // store read, no tags that open one (a call asked for still goes on as anywhere)
-    const onPage = !!(body.landing && landingOf(String(body.landing)));
-    const turn = await freeTurn({ l, store, showcases: store?.showcases, text, site: await letsSite(), answersOnly: onPage });
+    const page = body.landing ? landingOf(String(body.landing)) : null;
+    const onPage = !!page;
+    // on the page, its headline search first (lib/hero-search.js), as the page shows it
+    const showcases = [...(page?.heroSearch ? [page.heroSearch] : []), ...(store?.showcases || [])];
+    const turn = await freeTurn({ l, store, showcases, text, site: await letsSite(), answersOnly: onPage });
     if (onPage) Object.assign(turn, { show: "none", search_query: null, store_url: null, offers: turn.offers === "yes_no" ? "yes_no" : "none" });
     if (turn.visitor_name && !l.name) {
       l.name = turn.visitor_name;
