@@ -68,7 +68,8 @@ function demoRule(rule) {
 }
 // ...but not inside Let's own search window in the chat (.lp-lsw, the drawer whole): the site's card restyles a few of
 // its parts (a grey tab, a field, tags), and the drawer is shown as it is in a store
-const NOT_DRAWER = ":not(.lp-lsw *)";
+// (inside :where, so the rule weighs what it weighed: the chat's own rules over the card's still win as before)
+const NOT_DRAWER = ":where(:not(.lp-lsw *))";
 function outOfDrawer(rule) {
   const at = rule.indexOf("{");
   const sel = rule.slice(0, at).split(",").map((one) => {
