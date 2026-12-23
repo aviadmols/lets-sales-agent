@@ -987,6 +987,8 @@
       var f = frames[m.area];
       if (!f || e.source !== f.frame.contentWindow) return;
       if (m.none) { if (!arc) build(0); return; }
+      // measured while its card had no size: the last good measure stays
+      if (!m.w || !m.h) return;
       f.m = m;
       if (!arc && m.area === 0) build(m.count);
       else place(f);

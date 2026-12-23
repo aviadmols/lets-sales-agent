@@ -169,6 +169,9 @@
    clipped at the screen's sides, and a card out of sight takes no room; the cards still fly up out of the bar) */
 .lsd-arc.lp-arc { --cw: clamp(200px, min(26vw, calc((100vh - 430px) * .72)), 400px); width: 100%; overflow-x: clip; }
 .lp-arc .lsd-pc[data-far] { display: none; }
+/* ...but a dashboard area's card only turns invisible: its screen keeps its size (a screen laid out at no size finds
+   no area in it, and its card stays empty) */
+.lp-arc--panel .lsd-pc[data-far] { display: block; visibility: hidden; }
 @media (max-width: 700px) { .lsd-arc.lp-arc { --cw: min(64vw, calc((100vh - 450px) * .7)); } }
 .lp-rail__head { width: min(40em, calc(100vw - 32px)); margin: 0 auto 4px; }
 .lp-rail__head .ls-note { margin: 0; }
