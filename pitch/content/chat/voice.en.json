@@ -292,7 +292,8 @@
     "yes_short": "Yes",
     "next": "Next",
     "back": "Back",
-    "step_of": "Step :n of :m"
+    "step_of": "Step :n of :m",
+    "resume": "Pick up where we left off"
   },
   "ask": {
     "none": {

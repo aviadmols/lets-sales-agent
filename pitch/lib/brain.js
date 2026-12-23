@@ -87,7 +87,9 @@ export function opening(l, store, how, when, reading = null) {
       const with3 = (key, q) => hi.flatMap((a) => glad.flatMap((g) => all(key, q).map((c) => [a, g, c])));
       if (seenMost(l, store)) {
         out = fresh(l, with3("opening.back_most", p));
-        return { lines: out, chips: revisitChips(l), most: true };
+        // ...and, when something is still left, going on from where they stopped first
+        const resume = l.next ? [{ id: l.next, label: line("flow.resume") }] : [];
+        return { lines: out, chips: [...resume, ...revisitChips(l)].slice(0, FLOW.options), most: true };
       }
       out = fresh(l, with3("opening.back_left", p));
     }
@@ -95,8 +97,8 @@ export function opening(l, store, how, when, reading = null) {
     out = fresh(l, variants("opening.new").map((v) => fillLines(v, p)));
   }
   // the greeting asks to go on: its first chip is the yes to it ("כן, נמשיך"), then the rest
-  // (back: the greeting asks what to show today, so the first chip is the next demo by its name)
-  const yes = store && l.next ? [{ id: l.next, label: how === "back" ? moduleOf(l.next).chip || moduleOf(l.next).name : line("flow.yes") }] : [];
+  // (back: going on from where they stopped, the next demo in the flow)
+  const yes = store && l.next ? [{ id: l.next, label: line(how === "back" ? "flow.resume" : "flow.yes") }] : [];
   return { lines: out, chips: [...yes, ...chipsFor(l, store).filter((c) => c.id !== l.next)].slice(0, FLOW.options) };
 }
 
