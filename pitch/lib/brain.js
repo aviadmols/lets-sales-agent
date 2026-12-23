@@ -40,8 +40,19 @@ function fresh(l, options) {
   return chosen;
 }
 
-// a product's name the way a person says it: before any " - " / " | " / "," detail, at most four words
-const shortTitle = (t) => (t ? String(t).split(/\s[-–|]\s|,/)[0].trim().split(/\s+/).slice(0, 4).join(" ") : null);
+// a product's name the way a person says it: before any " - " / " | " / "," detail, at most seven words
+const shortTitle = (t) => (t ? String(t).split(/\s[-–|]\s|,/)[0].trim().split(/\s+/).slice(0, 7).join(" ") : null);
+// a name of its own: words beyond its type and who it's for ("טי שירט קצרה לגברים Loose Pocket": "Loose Pocket")
+const FOR_WHOM = /^(ל?גברים|ל?נשים|יוניסקס|ל?ילדים|ל?ילדות|ל?תינוקות|men'?s?|women'?s?|unisex|kids)$/i;
+function ownName(p) {
+  const type = new Set(String(p.type || "").toLowerCase().split(/\s+/));
+  return shortTitle(p.title).toLowerCase().split(/\s+/).some((w) => w && !type.has(w) && !FOR_WHOM.test(w));
+}
+// the product the return greeting names: the first their store demo showed that has a name of its own, else the first
+function namedProduct(store) {
+  const shown = sampleProducts(store, 12).filter((x) => x.price > 0);
+  return shortTitle((shown.find(ownName) || shown[0])?.title);
+}
 const daysSince = (iso) => (iso ? Math.floor((Date.now() - Date.parse(iso)) / 86400000) : 0);
 const all = (key, p) => variants(key).map((v) => fillLines(v, p).join(" "));
 
@@ -68,7 +79,7 @@ export function opening(l, store, how, when, reading = null) {
     else {
       // glad to see them, and a good word on one of their products: the first one their store demo showed
       // (never on our own demo store: it is not theirs). What is left to see is in the chips, not said again.
-      const product = isDemoStore(store) ? null : shortTitle(sampleProducts(store, 12).find((x) => x.price > 0)?.title);
+      const product = isDemoStore(store) ? null : namedProduct(store);
       const eye = product ? all("opening.back_eye", { ...p, product }) : [""];
       const glad = all("opening.back_glad", p).flatMap((g) => eye.map((e) => [g, e].filter(Boolean).join(" ")));
       const with3 = (key, q) => hi.flatMap((a) => glad.flatMap((g) => all(key, q).map((c) => [a, g, c])));
