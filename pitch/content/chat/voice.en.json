@@ -303,10 +303,6 @@
       "label": "What's Let's?",
       "say": "What's Let's?"
     },
-    "back": {
-      "label": "What if I come back?",
-      "say": "What happens if I leave and come back?"
-    },
     "price": {
       "label": "How much is it?",
       "say": "How much does it cost?"
