@@ -614,9 +614,11 @@
       var link = shareUrl(), said = T("shareText", { store: w.store || "", q: w.query });
       if (choice === "whatsapp") { window.open(L("waUrl") + encodeURIComponent(said + " " + link), "_blank", "noopener"); return; }
       var note = function () { var n = root.querySelector("[data-menu-note]"); if (n) n.textContent = T("shareCopied"); };
+      // played (lpPlay), nothing is put on the visitor's clipboard (the browser would ask them to allow it): "copied"
+      // is only shown. Their own press copies, as in a store.
+      if (playing) { note(); return; }
       var p = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(link) : Promise.reject();
-      // played (lpPlay), a copy the browser refuses is not asked for in a prompt: the visitor can press it themselves
-      p.then(note, function () { if (!playing) window.prompt(T("aiCopy"), link); });
+      p.then(note, function () { window.prompt(T("aiCopy"), link); });
     }
 
     var playing = false;
