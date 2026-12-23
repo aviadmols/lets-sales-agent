@@ -7,7 +7,7 @@ import { allLeads, save } from "./memory.js";
 const PER_VISIT = 400;
 // what the chat may send, and the fields each keeps (short strings only)
 const CLIENT = {
-  open: [], close: [], hide: [], show: [], leave: [],
+  open: [], close: [], hide: [], show: [], leave: [], nudge: [],
   tap: ["label", "kind", "id"],
   demo: ["action", "module"],
   error: ["message", "where"],

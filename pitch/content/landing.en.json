@@ -78,6 +78,11 @@
     "hi_lead": "Glad this caught your interest.",
     "recommend": "We'd also recommend a look at :what.",
     "hi_ask": "We're here to tell you more, what would you like to hear about?",
+    "nudge": "Wait, there's something here worth a look",
+    "active": "This is how Let's works on your store too: an active agent that knows when to step in and help, by what each shopper does on the site. Just like now.",
+    "missed": "You may have missed :what.",
+    "missed_part": "You may have missed :name.",
+    "see_it": "Want to see it?",
     "must_see": [
       { "id": "found", "what": "what we found when we searched your store", "tag": "What we found" },
       { "id": "show.spotlight", "what": "how Spotlight looks on your products", "tag": "Spotlight" },

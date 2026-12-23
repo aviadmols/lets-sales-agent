@@ -142,6 +142,7 @@
   function open() {
     if (state.open) return;
     state.open = true;
+    state.opened = true;
     track("open");
     E.box.setAttribute("data-open", "1");
     E.box.classList.add("is-open");
@@ -164,7 +165,7 @@
     // opened to say something (cfg.say: the page's "book a call"): that is the conversation, no greeting over it
     if (state.saying) { state.saying = false; return; }
     if (!state.vid || state.busy || S) return;
-    api("GET", "/api/landing/hi").then(function (out) {
+    api("GET", "/api/landing/hi" + (state.nudged ? "?nudged=1" : "")).then(function (out) {
       if (!out || !out.fresh || !state.open || state.busy || S) return;
       newTurn().then(function () { return speak(out.lines); }).then(function () {
         if (out.sample && state.open) pageSample(out.sample);
@@ -686,7 +687,8 @@
       }
       out.lines.forEach(function (line) { E.say.appendChild(el("span", "lp-line", line)); });
       // the chat starts the conversation: a moment after the page settles, its first words rise over the launcher
-      setTimeout(function () {
+      // (cfg.nudgeAfter: false, not by time: the page calls cfg.nudge when it is time)
+      if (cfg.nudgeAfter !== false) setTimeout(function () {
         if (state.open) return;
         setUnread(out.lines.length);
         hints([{ label: out.lines.join(" "), nudge: true }]);
@@ -711,6 +713,17 @@
 
   cfg.open = open;
   cfg.close = close;
+  // the chat reaching out by itself, at a moment the page chose (a store's page: deep in its scroll): a notification over
+  // the launcher, and opened, the greeting says it came by itself (pageGreeting, nudged)
+  cfg.nudge = function (text) {
+    // (not once the visitor opened the chat themselves: they know it is here)
+    if (state.open || state.nudged || state.opened) return;
+    state.nudged = true;
+    track("nudge");
+    setUnread(1);
+    hints([{ label: text, nudge: true }]);
+    setTimeout(function () { if (!state.open && state.chips[0] && state.chips[0].nudge) { hints([]); state.chips = state.baseChips; } }, cfg.nudgeFor || 12000);
+  };
   // words sent as the visitor's own (a store's page: its "book a call" button)
   cfg.say = function (text) { state.saying = !state.open; open(); send(text); };
   cfg.reset = function () {

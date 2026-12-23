@@ -490,7 +490,7 @@ const routes = {
     const l = leadOf(q.vid);
     const page = landingOf(l.page?.slug);
     if (!page) throw new Problem(line("problem.no_store"));
-    const g = greeting(l, page);
+    const g = greeting(l, page, { nudged: q.nudged === "1" });
     if (!g.fresh) return { fresh: false };
     l.page.greeted = new Date().toISOString();
     const lines = say(l, g.lines, { kind: "page_greet" });

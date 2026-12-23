@@ -154,7 +154,7 @@ export function partName(id) {
 // The chat's first words when the visitor opens it on the page: glad they are here, a part worth seeing they missed, the
 // question; its tags take them back to what they tapped (or saw last), to a part they have not seen yet, or to a call.
 // fresh: whether anything was done on the page since the last greeting (else the conversation is left as it is)
-export function greeting(l, page) {
+export function greeting(l, page, { nudged = false } = {}) {
   const W = words();
   const C = W.chat;
   const all = Object.entries(l.page?.seen || {}).map(([id, s]) => ({ id, ...s, name: partName(id) })).filter((s) => s.name);
@@ -174,8 +174,15 @@ export function greeting(l, page) {
   if (missed) chips.push({ label: missed.tag, page: missed.id });
   else if (unseen) chips.push({ label: label(C.unseen, partName(unseen)), page: unseen });
   chips.push({ label: C.call, say: W.talk_say });
-  const text = [C.hi_lead, missed ? fill(C.recommend, { what: missed.what }) : "", C.hi_ask].filter(Boolean).join(" ");
-  const fresh = !l.page?.greeted || String(l.page.at || "") > l.page.greeted;
+  // opened from its own notification (nudged, the page deep in its scroll): it says that is Let's, helping by itself at the
+  // right moment, and offers the part they may have missed, the tag to it first
+  let text = [C.hi_lead, missed ? fill(C.recommend, { what: missed.what }) : "", C.hi_ask].filter(Boolean).join(" ");
+  if (nudged) {
+    const offer = missed ? fill(C.missed, { what: missed.what }) : unseen ? fill(C.missed_part, { name: partName(unseen) }) : "";
+    text = [C.active, offer, offer ? C.see_it : C.hi_ask].filter(Boolean).join(" ");
+    if (offer) chips.unshift(chips.splice(back ? 1 : 0, 1)[0]);
+  }
+  const fresh = nudged || !l.page?.greeted || String(l.page.at || "") > l.page.greeted;
   // under the words, the store's products on the Dock's arc (Spotlight's own), said to be a part of the store only
   const rail = page.spotlight?.opening;
   const sample = rail?.items?.length ? { rail, note: fill(C.sample, { n: rail.items.length }) } : null;
@@ -293,8 +300,8 @@ ${first ? `<div id="found" class="lp-mount" data-part="found" data-mount="found"
 </main>
 <footer class="sf"><div class="sf__in"><div class="sf__start"><p class="sf__fine">${esc(W.copyright)}</p></div></div></footer>
 <script>
-window.LetsLanding = ${json({ slug: page.slug, lang: o.lang, dir: o.dir, sections: { found: o.found, together: o.together, us: o.us }, spotNote: fill(W.spot_note, { n: "{n}" }), talkSay: W.talk_say })};
-window.LetsPitch = { api: "", landing: ${json(page.slug)}, openOnEntry: false, nudgeAfter: 9000 };
+window.LetsLanding = ${json({ slug: page.slug, lang: o.lang, dir: o.dir, sections: { found: o.found, together: o.together, us: o.us }, spotNote: fill(W.spot_note, { n: "{n}" }), talkSay: W.talk_say, nudge: W.chat.nudge })};
+window.LetsPitch = { api: "", landing: ${json(page.slug)}, openOnEntry: false, nudgeAfter: false };
 </script>
 <script src="/lets/dock-arc.js"></script>
 <script src="/arc.js"></script>

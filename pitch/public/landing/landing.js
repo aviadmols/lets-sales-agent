@@ -222,4 +222,22 @@
       if (cfg.say) cfg.say(D.talkSay || "");
     });
   });
+
+  // ---------------------------------------------------------------- the chat reaching out, deep in the page
+  // Let's on the store helps by itself at the right moment: so does the chat here. Once the visitor went well down the
+  // page (NUDGE_AT of it), a moment later, once a visit: a notification over the launcher (pitch.js cfg.nudge); opened,
+  // it says so and offers a part they may have missed (lib/landing.js greeting, nudged).
+  var NUDGE_AT = 0.6, NUDGE_WAIT_MS = 1500, nudgeT = 0;
+  function deep() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    return h > 0 && window.scrollY / h >= NUDGE_AT;
+  }
+  function watch() {
+    if (nudgeT || !deep()) return;
+    nudgeT = setTimeout(function () {
+      window.removeEventListener("scroll", watch);
+      if (cfg.nudge && D.nudge) cfg.nudge(D.nudge);
+    }, NUDGE_WAIT_MS);
+  }
+  window.addEventListener("scroll", watch, { passive: true });
 })();
