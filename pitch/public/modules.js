@@ -77,7 +77,7 @@
 
   // ---------------------------------------------------------------- a row of cards: the Dock's arc
   // Every demo that shows things side by side: the store's products, a search's results, a sold-out product's like in
-  // stock, and a dashboard screen's areas (M.panel), each on the Dock's arc (M.arc, arc.js).
+  // stock, each on the Dock's arc (M.arc, arc.js).
   // r (server, search-window.js railOf): { items: [{ title, img, url, priceText, out, sale }], words, dir, lang }
   // their own search beside Let's, in a line: "בחיפוש שלכם: 0 תוצאות · לבדוק · Let's מצא 21" (the window's own words)
   function compareNote(theirs, total, L, esc, icon) {
@@ -921,89 +921,55 @@
   };
 
   // ---------------------------------------------------------------- a screen of the owner's dashboard
-  // The merchant panel (/panel, Let's own panel markup and stylesheets) as its areas, each a card in a row (M.rail): the
-  // screen opened once per area with ?area=N (public/panel/panel.js keeps only that area, at a card's width, and says
-  // where it is and how many there are). The first card says how many; the others follow. Each card is a picture of
-  // its area scaled to the card; a press opens the screen full size. d: { name, src, screen, dir, lang }.
-  // Each area is a step of the module (pitch.js stepper): parts() how many, go(n) brings area n into view, onParts(fn)
-  // says when the count is known, onSee(fn) which area a swipe of the row brought into view.
-  // The areas are cards on the Dock's arc (M.arc), each area whole inside its card: scaled down to fit, never cut.
-  var PANEL_W = 1280, PANEL_H = 2400;
+  // The merchant panel (/panel, Let's own panel markup and stylesheets) as the store sees it on a desktop, without its
+  // side menu (?view=chat, public/panel/panel.js): the screen laid out DESK_W wide and scaled to its card's width, its
+  // page scrolling inside. Each area of the screen is a step of the module (pitch.js stepper): parts() how many, go(n)
+  // brings area n to the top, onParts(fn) says when the count is known, onSee(fn) which area a scroll brought up.
+  // d: { name, src, screen, dir, lang }.
+  var DESK_W = 1280;
   M.panel = function (kit, d) {
-    var src = d.src + "&h=" + new Date().getHours();
-    var root = screenOf(kit.el("div", "ls lp-rail lp-rail--panel"), d);
-    var frames = [];
-    function frameOf(n) {
-      var frame = document.createElement("iframe");
-      frame.className = "lp-area__frame";
-      frame.title = d.name;
-      frame.tabIndex = -1;
-      frame.setAttribute("aria-hidden", "true");
-      frame.style.width = PANEL_W + "px";
-      frame.style.height = PANEL_H + "px";
-      frame.src = src + "&area=" + n;
-      frames[n] = { frame: frame, box: null, m: null };
-      return frame;
-    }
-    // the area where it is in its page, scaled to fit its card whole and set in its middle
-    function place(f) {
-      var m = f.m, box = f.box;
-      if (!m || !box || !m.w) return;
+    var root = screenOf(kit.el("div", "ls lp-desk"), d);
+    var box = kit.el("div", "lp-desk__screen");
+    var frame = document.createElement("iframe");
+    frame.className = "lp-desk__frame";
+    frame.title = d.name;
+    frame.src = d.src + "&view=chat&h=" + new Date().getHours();
+    box.appendChild(frame);
+    root.appendChild(box);
+    var count = 1, told = [], seeing = [], want = 0, first;
+    var ready = new Promise(function (r) { first = r; setTimeout(r, 4000); });
+    // the desktop screen at its own width, scaled down to the card; as tall as the card shows
+    function fit() {
       var w = box.clientWidth, h = box.clientHeight;
       if (!w || !h) return;
-      var s = Math.min(w / m.w, h / m.h);
-      var ox = (w - m.w * s) / 2, oy = (h - m.h * s) / 2;
-      f.frame.style.height = Math.ceil(m.y + m.h + 8) + "px";
-      f.frame.style.transform = "translate(" + (ox - m.x * s) + "px," + (oy - m.y * s) + "px) scale(" + s + ")";
-      box.classList.add("is-placed");
+      var s = w / DESK_W;
+      frame.style.width = DESK_W + "px";
+      frame.style.height = Math.ceil(h / s) + "px";
+      frame.style.transform = "scale(" + s + ")";
     }
-    // the first area is read off screen first: it says how many there are, then the arc is drawn with one card each
-    var probe = frameOf(0);
-    var hold = kit.el("div", "lp-area__probe");
-    hold.appendChild(probe);
-    root.appendChild(hold);
-    var arc = null, want = false, first, count = 1, told = [], seeing = [];
-    var ready = new Promise(function (r) { first = r; setTimeout(r, 4000); });
-    function build(n) {
-      count = Math.max(1, n);
-      var items = [];
-      for (var i = 0; i < count; i++) items.push({ title: "", url: src, img: "" });
-      arc = M.arc(kit, items, {
-        dir: d.dir, lens: kit.lens, root: kit.root, cls: "lp-arc--panel",
-        content: function (i, a) {
-          var frame = i === 0 ? probe : frameOf(i);
-          frames[i].box = a;
-          a.setAttribute("aria-label", d.name);
-          a.classList.add("lp-area");
-          return frame;
-        },
-      });
-      hold.remove();
-      root.appendChild(arc.el);
-      arc.onNear(function (k) { seeing.forEach(function (fn) { fn(k); }); });
-      told.forEach(function (fn) { fn(count); });
-      if (want) { arc.start(); frames.forEach(function (f) { if (f) place(f); }); }
-      first();
+    function goTo(n, now) {
+      want = n;
+      if (frame.contentWindow) frame.contentWindow.postMessage({ lp: "panel-go", area: n, now: !!now }, "*");
     }
     function heard(e) {
       var m = e.data;
-      if (!m || m.lp !== "panel-area") return;
-      var f = frames[m.area];
-      if (!f || e.source !== f.frame.contentWindow) return;
-      if (m.none) { if (!arc) build(0); return; }
-      // measured while its card had no size: the last good measure stays
-      if (!m.w || !m.h) return;
-      f.m = m;
-      if (!arc && m.area === 0) build(m.count);
-      else place(f);
+      if (!m || m.lp !== "panel-areas" || e.source !== frame.contentWindow) return;
+      if (m.count) {
+        count = m.count;
+        told.forEach(function (fn) { fn(count); });
+        box.classList.add("is-in");
+        goTo(Math.min(want, count - 1), true);
+        first();
+      }
+      if (m.see != null) seeing.forEach(function (fn) { fn(m.see); });
     }
     window.addEventListener("message", heard);
-    if (window.ResizeObserver) new ResizeObserver(function () { frames.forEach(function (f) { if (f) place(f); }); }).observe(root);
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(box);
+    requestAnimationFrame(fit);
     return {
       card: root, ready: ready,
-      go: function (n) { if (arc) arc.center(n); },
-      start: function () { want = true; if (arc) { arc.start(); frames.forEach(function (f) { if (f) place(f); }); } },
-      stop: function () { want = false; if (arc) arc.stop(); },
+      start: fit,
+      go: function (n) { goTo(n); },
       parts: function () { return count; },
       onParts: function (fn) { told.push(fn); },
       onSee: function (fn) { seeing.push(fn); },

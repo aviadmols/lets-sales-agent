@@ -20,6 +20,11 @@ button { font: inherit; }
 .fi-sidebar-item .fi-badge { display: inline-flex; align-items: center; justify-content: center; }
 
 .fi-main-ctn { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+/* the arrow icon (lib/panel kit-a.js ARROW, MORE): a line icon at the text's size wherever the panel's own rules don't
+   size it (beside a searched word, "was → now finds"); where they do, theirs win */
+.lp-d-flip { width: 1em; height: 1em; flex: none; vertical-align: -.125em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* in the chat (panel.js ?view=chat): the screen as on a desktop, without the side menu */
+.lp-chatview .fi-sidebar { display: none; }
 .fi-main { width: 100%; margin-inline: auto; padding: 22px 36px 56px; }
 .lp-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .lp-top-end { display: flex; align-items: center; gap: 12px; }

@@ -30,6 +30,7 @@
         window.scrollTo(0, 0);
         if (push) history.replaceState(null, "", screenUrl(id));
         if (window.parent !== window) window.parent.postMessage({ lp: "panel-screen", screen: id }, "*");
+        if (window.lpScreenShown) window.lpScreenShown();
       })
       .catch(function () { location.href = screenUrl(id); })
       .finally(function () { busy = false; });
@@ -93,16 +94,15 @@
 
   if (window.parent !== window) window.parent.postMessage({ lp: "panel-screen", screen: document.body.getAttribute("data-screen") }, "*");
 
-  // ---------------------------------------------------------------- one area of the screen (?area=N), for a card
-  // The chat shows a screen as its areas side by side, each a card (pitch modules.js M.panel): this page, opened with
-  // ?area=N, keeps only its Nth area, at a card's width, and tells the chat where it is and how many there are. An area:
-  // a section or an article of the screen, or a block with no big part in it; any other block is its parts. The
-  // screen's own head (its title, said in the chat) and the thin rows (tabs, a back button, a search line) are not areas.
-  var asked = new URLSearchParams(location.search).get("area");
-  var area = asked === null || asked === "" ? NaN : Number(asked);
-  if (!Number.isInteger(area) || area < 0) return;
-  // (an area laid out this wide: its big numbers and rows fit whole; the card scales it down)
-  var AREAS_MOST = 8, THIN = 56, AREA_W = 560;
+  // ---------------------------------------------------------------- the screen in the chat (?view=chat)
+  // The chat shows each screen as the store sees it on a desktop, without the panel's side menu (pitch modules.js
+  // M.panel): this page says how many areas the screen has, and brings area N to the top when the chat asks for it (each
+  // area a step of the chat), and says which area a scroll of the visitor's brought up. An area: a section or an
+  // article of the screen, or a block with no big part in it; any other block is its parts. The screen's own head and
+  // the thin rows (tabs, a back button, a search line) are not areas.
+  if (window.parent === window || new URLSearchParams(location.search).get("view") !== "chat") return;
+  document.documentElement.classList.add("lp-chatview");
+  var AREAS_MOST = 8, THIN = 56, GAP = 16;
   var visible = function (el) { var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
   var big = function (el) { return visible(el) && el.getBoundingClientRect().height >= THIN; };
   var HEAD = /^(HEADER)$/;
@@ -116,31 +116,35 @@
     });
     return out;
   }
-  function only(target) {
-    // every block beside the way down to it is put away; the blocks on the way lose their own layout
-    for (var el = target; el && el !== document.body; el = el.parentElement) {
-      Array.prototype.forEach.call(el.parentElement.children, function (sib) { if (sib !== el && !/^(SCRIPT|STYLE|LINK)$/.test(sib.tagName)) sib.style.display = "none"; });
-      if (el !== target) el.style.cssText += ";display:block;margin:0;padding:0;width:auto;max-width:none;min-height:0;height:auto;overflow:visible;position:static;transform:none;border:0;box-shadow:none;gap:0";
-    }
-    target.style.cssText += ";margin:0;width:" + Math.min(AREA_W, Math.ceil(target.getBoundingClientRect().width)) + "px;max-width:none;flex:none;max-height:none;position:relative";
-    document.documentElement.style.background = document.body.style.background = "transparent";
+  var all = [], seen = -1;
+  var tell = function (m) { window.parent.postMessage(Object.assign({ lp: "panel-areas" }, m), "*"); };
+  function count() {
+    all = areasIn(document.querySelector(".fi-page") || document.body, []);
+    seen = -1;
+    tell({ count: Math.max(1, all.length) });
   }
-  function tell(target, count) {
-    var r = target.getBoundingClientRect();
-    window.parent.postMessage({ lp: "panel-area", area: area, count: count, x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height }, "*");
-  }
-  function start() {
-    var page = document.querySelector(".fi-page") || document.body;
-    var all = areasIn(page, []);
-    var target = all[area];
-    if (!target) { window.parent.postMessage({ lp: "panel-area", area: area, count: all.length, none: true }, "*"); return; }
-    only(target);
-    requestAnimationFrame(function () {
-      tell(target, all.length);
-      if (window.ResizeObserver) new ResizeObserver(function () { tell(target, all.length); }).observe(target);
-    });
-  }
-  // laid out with its fonts, so the areas are where they will stay
-  var go = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { requestAnimationFrame(start); }); };
+  var topOf = function (el) { return Math.max(0, el.getBoundingClientRect().top + window.scrollY - GAP); };
+  window.addEventListener("message", function (e) {
+    var m = e.data;
+    if (e.source !== window.parent || !m || m.lp !== "panel-go") return;
+    var target = all[m.area];
+    if (!target) return;
+    seen = m.area;
+    // (the first from the screen's top: its bar, with the sample-data mark, in view)
+    window.scrollTo({ top: m.area === 0 ? 0 : topOf(target), behavior: m.now ? "auto" : "smooth" });
+  });
+  // the area at the top after a scroll of the visitor's own
+  var quiet = 0;
+  window.addEventListener("scroll", function () {
+    clearTimeout(quiet);
+    quiet = setTimeout(function () {
+      var at = 0;
+      all.forEach(function (el, i) { if (el.getBoundingClientRect().top <= window.innerHeight / 3) at = i; });
+      if (at !== seen) { seen = at; tell({ see: at }); }
+    }, 160);
+  }, { passive: true });
+  // another screen opened from inside this one (a link to a screen): its own areas
+  window.lpScreenShown = count;
+  var go = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { requestAnimationFrame(count); }); };
   if (document.readyState === "complete") go(); else window.addEventListener("load", go);
 })();

@@ -507,7 +507,7 @@
 
   // the visitor's own clicks inside a demo (not the demo's animation, which clicks by script), for the admin panel
   var DEMO_ACTS = [
-    [".lp-replay", "replay"], [".lp-pf__open", "open_panel"], [".lp-area__hit", "open_panel"], ['[data-share="link"]', "share_copy"], ['[data-share="whatsapp"]', "share_wa"],
+    [".lp-replay", "replay"], [".lp-pf__open", "open_panel"], ['[data-share="link"]', "share_copy"], ['[data-share="whatsapp"]', "share_wa"],
     ["[data-heart]", "heart"], ["[data-add]", "add_cart"], ["[data-ss-go]", "notify"], ["[data-photo-product],[data-photo],[data-file]", "photo"],
     [".ls-inline", "pdp_row"], ["[data-tab]", "tab"], ["a[href]", "link"],
   ];

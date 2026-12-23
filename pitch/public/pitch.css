@@ -169,9 +169,6 @@
    clipped at the screen's sides, and a card out of sight takes no room; the cards still fly up out of the bar) */
 .lsd-arc.lp-arc { --cw: clamp(200px, min(26vw, calc((100vh - 430px) * .72)), 400px); width: 100%; overflow-x: clip; }
 .lp-arc .lsd-pc[data-far] { display: none; }
-/* ...but a dashboard area's card only turns invisible: its screen keeps its size (a screen laid out at no size finds
-   no area in it, and its card stays empty) */
-.lp-arc--panel .lsd-pc[data-far] { display: block; visibility: hidden; }
 @media (max-width: 700px) { .lsd-arc.lp-arc { --cw: min(64vw, calc((100vh - 450px) * .7)); } }
 .lp-rail__head { width: min(40em, calc(100vw - 32px)); margin: 0 auto 4px; }
 .lp-rail__head .ls-note { margin: 0; }
@@ -179,14 +176,11 @@
 .lp-rail__none { margin: 10px 0 0; font-size: 14px; color: var(--ls-fg-muted); }
 /* a sold-out product's like, under its page: smaller cards */
 .lp-rail--alike .lsd-arc.lp-arc { --cw: min(40vw, 190px); }
-/* a dashboard screen's areas: each area whole in its card, on the panel's own ground; no name or price under it */
-.lp-arc--panel .lsd-pc__img { background: #f6f6f4; animation: none; }
-.lp-arc--panel .lsd-pc__meta { display: none; }
-.lp-area { position: relative; display: block; overflow: hidden; }
-.lp-area__frame { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; background: transparent; opacity: 0; transition: opacity .35s ease; }
-.lp-area.is-placed .lp-area__frame { opacity: 1; }
-/* the first area, read off screen to learn how many there are */
-.lp-area__probe { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+/* a dashboard screen as on a desktop (modules.js M.panel): laid out 1280 wide, scaled to the card, its page scrolling inside */
+.lp-desk { width: 100%; display: flex; justify-content: center; }
+.lp-desk__screen { position: relative; width: min(calc(100vw - 48px), 1180px); height: clamp(300px, calc(100vh - 300px), 820px); overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .35), 0 0 0 1px rgb(0 0 0 / .06); opacity: 0; transition: opacity .4s ease; }
+.lp-desk__screen.is-in { opacity: 1; }
+.lp-desk__frame { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
 /* a sold-out product's page, and its like in stock under it */
 .lp-oosp { position: relative; display: flex; flex-direction: column; gap: 14px; width: 100%; }
 .lp-pdp__tag--ex { border: 1px dashed currentColor; }
@@ -203,7 +197,7 @@
 .lp-oosp.is-alike .lp-pdp__page.is-wide .lp-pdp__buy { margin-top: 16px; height: 48px; }
 .lp-oosp.is-alike { gap: 10px; }
 .lp-oosp.is-alike .lp-pdp__page.is-wide .lp-pdp__gal { display: none; }
-@media (prefers-reduced-motion: reduce) { .lp-area__frame, .lp-pdp__gal, .lp-pdp__top { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .lp-desk__screen, .lp-pdp__gal, .lp-pdp__top { transition: none; } }
 
 /* ---------- a module as steps (pitch.js steps), over the whole screen above the bar: the gift's own head on top (gift
    solo.css: back, the name, the thin progress line along its bottom edge), the step in the middle (its words as the
@@ -227,7 +221,7 @@
 .lp-steps__pane[hidden] { display: none; }
 /* a demo's step: its cards across the screen; any other demo in the middle, as wide as the words */
 .lp-steps__pane.lp-steps__demo { width: 100%; }
-.lp-steps__demo > :not(.lp-rail) { width: min(40em, calc(100vw - 32px)); max-width: 100%; margin-inline: auto; }
+.lp-steps__demo > :not(.lp-rail):not(.lp-desk) { width: min(40em, calc(100vw - 32px)); max-width: 100%; margin-inline: auto; }
 .lp-steps__q .g-line + .g-line { margin-top: 10px; }
 @media (min-width: 720px) { .lp-steps__q .g-line { font-size: 24px; } }
 
