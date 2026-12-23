@@ -230,7 +230,7 @@ function standingFacts(site) {
 // answersOnly: the chat floats on the page made for the visitor's store (lib/landing.js), where the page itself shows
 // the demos: here it only answers questions about Let's and about their store, and offers nothing to show
 const ANSWERS_ONLY =
-  "This chat floats on the page we made for their store, which already shows the demos. Here you only answer their questions, about Let's or about their store, from the facts. Never offer to show a demo, a module or a search: show is none, offers is none or yes_no.";
+  "This chat floats on the page we made for their store, which already shows the demos. Here you answer their questions, about Let's or about their store, from the facts, and never offer to show a demo or a module. When they ask to find or see products of their store, show is search with search_query (their products are shown under your reply); otherwise show is none. offers is none or yes_no.";
 
 export async function freeTurn({ l, store, showcases, text, site, answersOnly = false }) {
   const facts = {

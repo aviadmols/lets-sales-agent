@@ -6,6 +6,12 @@
 
 /* the answer: one size, its lines one under the other */
 .lsd-ans__in { width: min(calc(40em + 24px), calc(100vw - 24px)); }
+/* products found under the words (a store's page: pitch.js pageSample): the arc across the whole screen, the words
+   and the note over it their own size */
+.lsd[data-wide="1"] .lsd-ans { padding-inline: 0; }
+.lsd[data-wide="1"] .lsd-ans__in { width: 100vw; max-width: 100vw; overflow-x: hidden; margin-inline: 0; padding-inline: 0; }
+.lsd[data-wide="1"] .lp-demo { margin-inline: 0; padding-inline: 0; }
+.lsd[data-wide="1"] .lsd-say { width: min(calc(40em + 24px), calc(100vw - 24px)); margin-inline: auto; }
 .lp-line { display: block; }
 .lp-line + .lp-line { margin-top: .25em; }
 .lp-err { color: #b42318; }

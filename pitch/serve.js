@@ -107,6 +107,15 @@ function prepare(store) {
   }
   return preparing.get(store.domain);
 }
+// a search in the chat on a store's page: what Let's finds among the products read, on the Dock's arc, with a note that
+// it is a partial search (content/landing.json chat.search_note); null when nothing is found
+function pageSearch(store, query) {
+  const found = letsSearch(store, query, RAIL_MOST);
+  const products = found.ids.map((id) => store.products.find((p) => p.id === id)).filter(Boolean);
+  if (!products.length) return null;
+  return { rail: inLang(store, () => railOf(products)), note: fill(landingWords().chat.search_note, { n: found.count }) };
+}
+
 // a search checked on the store's site, as the "found" demo shows it: the search, its count there, what Let's found
 // first, and why the store's search missed it (site-modules.json found.verdict, by its kind)
 function foundItem(store, s) {
@@ -495,7 +504,7 @@ const routes = {
     l.page.greeted = new Date().toISOString();
     const lines = say(l, g.lines, { kind: "page_greet" });
     save();
-    return { fresh: true, lines, chips: g.chips, sample: g.sample };
+    return { fresh: true, lines, chips: g.chips };
   },
 
   "GET /api/hello": ({ q }) => {
@@ -581,6 +590,8 @@ const routes = {
     // on the page, its headline search first (lib/hero-search.js), as the page shows it
     const showcases = [...(page?.heroSearch ? [page.heroSearch] : []), ...(store?.showcases || [])];
     const turn = await freeTurn({ l, store, showcases, text, site: await letsSite(), answersOnly: onPage });
+    // ...but when they search for products: the store's products Let's finds (on the products read: a partial search, said so)
+    const sample = onPage && store && turn.show === "search" && turn.search_query ? pageSearch(store, turn.search_query) : null;
     if (onPage) Object.assign(turn, { show: "none", search_query: null, store_url: null, offers: turn.offers === "yes_no" ? "yes_no" : "none" });
     if (turn.visitor_name && !l.name) {
       l.name = turn.visitor_name;
@@ -597,7 +608,7 @@ const routes = {
     }
     const reply = turn.reply ? say(l, [turn.reply], { by: turn.by })[0] : turn.reply;
     save();
-    return { reply, by: turn.by, show: turn.show === "none" ? null : turn.show, searchQuery: turn.search_query, storeUrl: turn.store_url, chips: onPage ? [] : yesFirst(l, store, turn) };
+    return { reply, by: turn.by, show: turn.show === "none" ? null : turn.show, searchQuery: turn.search_query, storeUrl: turn.store_url, chips: onPage ? [] : yesFirst(l, store, turn), sample };
   },
 
   // how it was, 1-5 stars (the "rate" module): kept on the visitor, with when. High: thanks. Low: what they didn't like

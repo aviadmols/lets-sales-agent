@@ -183,10 +183,7 @@ export function greeting(l, page, { nudged = false } = {}) {
     if (offer) chips.unshift(chips.splice(back ? 1 : 0, 1)[0]);
   }
   const fresh = nudged || !l.page?.greeted || String(l.page.at || "") > l.page.greeted;
-  // under the words, the store's products on the Dock's arc (Spotlight's own), said to be a part of the store only
-  const rail = page.spotlight?.opening;
-  const sample = rail?.items?.length ? { rail, note: fill(C.sample, { n: rail.items.length }) } : null;
-  return { lines: [fill(text, { store: page.name })], chips, fresh, sample };
+  return { lines: [fill(text, { store: page.name })], chips, fresh };
 }
 
 // ---------------------------------------------------------------- the page

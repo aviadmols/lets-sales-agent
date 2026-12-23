@@ -167,21 +167,24 @@
     if (!state.vid || state.busy || S) return;
     api("GET", "/api/landing/hi" + (state.nudged ? "?nudged=1" : "")).then(function (out) {
       if (!out || !out.fresh || !state.open || state.busy || S) return;
+      // (the words only: products come only when the visitor searches for some, pageSample)
       newTurn().then(function () { return speak(out.lines); }).then(function () {
-        if (out.sample && state.open) pageSample(out.sample);
         state.baseChips = out.chips;
         hints(out.chips, out.chips.length);
       });
     }).catch(function () {});
   }
-  // the store's products on the Dock's arc, a note over them that they are a sample: a partial search, not all the store
+  // what a search on a store's page found (serve.js /api/say, out.sample): the store's products on the Dock's arc across
+  // the whole screen, a note over them that the search is partial, not all the store's products were read
   var sampleArc = null;
   function pageSample(s) {
     var r = MODULES.rail(kit, s.rail);
-    var note = el("div", "ls-note");
+    var head = el("div", "lp-rail__head");
+    var note = head.appendChild(el("div", "ls-note"));
     note.innerHTML = '<svg class="ls-icon" aria-hidden="true"><use href="#ls-i-info"/></svg>';
     note.appendChild(el("span", "", s.note));
-    r.el.insertBefore(note, r.el.firstChild);
+    r.el.insertBefore(head, r.el.firstChild);
+    E.box.setAttribute("data-wide", "1");
     E.demo.appendChild(r.el);
     sampleArc = r;
     requestAnimationFrame(function () { r.start(); });
@@ -288,6 +291,7 @@
     hints([]);
     stepsEnd();
     if (sampleArc) { sampleArc.stop(); sampleArc = null; }
+    E.box.removeAttribute("data-wide");
     E.ans.hidden = false;
     E.say.textContent = "";
     E.demo.textContent = "";
@@ -608,7 +612,7 @@
     E.q.value = "";
     enterHide();
     newTurn().then(function () {
-      // on a store's own page: questions only, nothing shown (serve.js /api/say)
+      // on a store's own page: answers, and the store's products when they search for some; no demo (serve.js /api/say)
       return run(api("POST", "/api/say", cfg.landing ? { text: text, landing: cfg.landing } : { text: text }));
     }).then(function (out) {
       if (!out) return;
@@ -617,6 +621,7 @@
       if (out.storeUrl) return loadStore(out.storeUrl, out.reply, written);
       if (out.show) return openModule(out.show, out.searchQuery, out.reply, written);
       return written.then(function () {
+        if (out.sample && state.open) pageSample(out.sample);
         state.baseChips = out.chips;
         hints(out.chips);
       });

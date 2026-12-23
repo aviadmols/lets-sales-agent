@@ -92,6 +92,6 @@
     "again": ":name",
     "unseen": ":name",
     "call": "Book a call",
-    "sample": "A partial search: :n sample products from the site, we haven't scanned all of them yet"
+    "search_note": "A partial search: Let's found :n among the products we read from the site, we haven't scanned all of them yet"
   }
 }
