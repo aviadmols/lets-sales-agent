@@ -1,6 +1,6 @@
 {
   "_": "Without a model, the chat answers by these rules, first match wins. match: a regex on the visitor's message (case-insensitive). when: any | store (a store was read) | no_store. reply: variants, one not said yet is used; empty when a module brings its own words. show: a module id from pitch/bank, or \"next\" for the one just offered. store: \"demo\" opens our demo store. query: a regex whose match is cut from the message to leave the search words. Special ids: faq (bylets.com's own answers go here), no_store_reply, fallback.",
-  "name": "(?:אני|קוראים לי|שמי)\\s+([א-תa-z]{2,15})",
+  "name": "^אני\\s+([א-ת]{2,15})(?=\\s*(?:[,.!]|$))|(?:קוראים לי|שמי)\\s+([א-תa-z]{2,15})",
   "url_reply": [
     "שנייה, עובר על החנות..."
   ],

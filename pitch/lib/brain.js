@@ -262,7 +262,7 @@ function rules(text, l, store, site) {
   const I = chatContent("chat/intents.json");
   // (an email's domain is not a store's address)
   const url = t.replace(/[^\s@]+@\S+/g, " ").match(/(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?/i)?.[0] || null;
-  const name = t.match(new RegExp(I.name, "i"))?.[1] || null;
+  const name = t.match(new RegExp(I.name, "i"))?.slice(1).find(Boolean) || null;
   const base = { search_query: null, visitor_name: name, store_url: url, show: "none", offers: "none", wants_call: false, call_when: null };
   const said = new Set(l.messages.filter((m) => m.role === "bot").map((m) => m.text));
   const once = (options) => options.find((o) => !said.has(o)) ?? options.at(-1);
