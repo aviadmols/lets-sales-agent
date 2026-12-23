@@ -44,7 +44,7 @@
   function totals(t) {
     var box = $("totals");
     box.textContent = "";
-    [["visitors", "t_visitors"], ["returning", "t_returning"], ["talked", "t_talked"], ["withStore", "t_with_store"], ["rated", "t_rated"], ["today", "t_today"]].forEach(function (x) {
+    [["visitors", "t_visitors"], ["returning", "t_returning"], ["talked", "t_talked"], ["withStore", "t_with_store"], ["rated", "t_rated"], ["calls", "t_calls"], ["today", "t_today"]].forEach(function (x) {
       var c = el("div", "ad-total");
       c.append(el("b", null, String(t[x[0]])), el("span", null, w(x[1])));
       box.appendChild(c);
@@ -87,6 +87,8 @@
       if (r.link) meta.appendChild(el("span", "ad-chip ad-chip--link", w("filter_link")));
       // how they rated it (the "rate" module), as stars
       if (r.rating) { var rt = el("span", "ad-chip ad-chip--rate", r.rating.shown); rt.title = w("rated", { n: r.rating.stars }); meta.appendChild(rt); }
+      // a call asked for in the chat (lib/call.js): set, still being set, or let go
+      if (r.call) meta.appendChild(el("span", "ad-chip ad-chip--call" + (r.call.done ? "" : " is-open"), w(r.call.done ? "call_chip" : r.call.dropped ? "call_dropped" : "call_open")));
       meta.appendChild(el("span", null, w("seen", { n: r.seen }) + " · " + w("said", { n: r.said })));
       b.append(top, meta);
       // where the last visit stopped, in a word
@@ -120,6 +122,23 @@
     l.seen.forEach(function (m) { seen.appendChild(el("span", "ad-chip", m.name)); });
     who.append(left, seen);
     box.appendChild(who);
+    // the call they asked for: when suits them and how to reach them
+    if (l.call) {
+      var call = el("div", "ad-call");
+      call.appendChild(el("b", null, w("call_title") + (l.call.done ? "" : " · " + w(l.call.dropped ? "call_dropped" : "call_open"))));
+      [["call_when", l.call.when], ["call_phone", l.call.phone], ["call_email", l.call.email]].forEach(function (x) {
+        if (!x[1]) return;
+        var row = el("span");
+        row.append(el("span", null, w(x[0]) + ": "));
+        var v = x[0] === "call_when" ? el("strong", null, x[1]) : el("a", null, x[1]);
+        if (x[0] === "call_phone") v.href = "tel:" + x[1];
+        if (x[0] === "call_email") v.href = "mailto:" + x[1];
+        v.dir = "auto";
+        row.appendChild(v);
+        call.appendChild(row);
+      });
+      box.appendChild(call);
+    }
 
     l.visits.forEach(function (v) {
       var sec = el("section", "ad-visit");

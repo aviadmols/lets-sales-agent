@@ -4,6 +4,7 @@
 // PITCH_ADMIN_KEY (serve.js). The summary and the stop are rules on the data, not a model: a cause is "likely", and
 // its evidence is shown beside it.
 
+import { callOf } from "./call.js";
 import { allLeads, storeFor } from "./memory.js";
 import { seenOf, moduleOf } from "./bank.js";
 import { content, fill } from "./words.js";
@@ -223,6 +224,7 @@ export function adminList() {
         lastWords: [...l.messages].reverse().find((m) => m.role === "me")?.text || null,
         stop: stop ? { kind: stop.kind, label: stop.label } : null,
         rating: l.rating ? { stars: l.rating.stars, shown: starsOf(l.rating.stars), at: l.rating.at } : null,
+        call: callOf(l),
       };
     })
     .sort((a, b) => String(b.last).localeCompare(String(a.last)));
@@ -235,6 +237,7 @@ export function adminList() {
       withStore: rows.filter((r) => r.store).length,
       today: rows.filter((r) => Date.parse(r.last) > day).length,
       rated: rows.filter((r) => r.rating).length,
+      calls: rows.filter((r) => r.call?.done).length,
     },
     rows,
   };
@@ -254,6 +257,7 @@ export function adminLead(id) {
     storeName: (l.storeDomain && storeFor(l.storeDomain)?.name) || null,
     seen: [...seenOf(l)].map((id) => ({ id, name: modName(id) })),
     rating: l.rating ? { stars: l.rating.stars, shown: starsOf(l.rating.stars), at: l.rating.at } : null,
+    call: callOf(l),
     visits: vs.map((v) => {
       const next = v.n ? real[real.indexOf(v) + 1] || null : null;
       return {

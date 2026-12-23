@@ -206,6 +206,8 @@ const Turn = z.object({
   search_query: z.string().nullable().describe("When show is search and the visitor named something to search: the words a shopper of this store would type, in the language of the store's product names, Hebrew only when facts.store.hebrew (an English store: \"water bottle\", not \"בקבוק מים\")"),
   visitor_name: z.string().nullable().describe("The visitor's first name, only if they said it in this message"),
   store_url: z.string().nullable().describe("A store address the visitor gave in this message"),
+  wants_call: z.boolean().describe("They asked in this message for a call, a meeting or to talk with a person. The chat then asks their name, a time and a phone or email itself, one at a time"),
+  call_when: z.string().nullable().describe("When a call suits them, in their own words (\"מחר בעשר\", \"Tuesday afternoon\"), only if they said it in this message"),
   remember: z.array(z.string()).describe("New things worth remembering about this visitor for the rest of the conversation and their next visits (their business, role, what they care about or worry about, what they said no to). Short notes, only new ones; [] when none"),
 });
 
@@ -258,13 +260,17 @@ function rules(text, l, store, site) {
   const t = text.trim();
   // the intents in the chat's language (chat/intents.<lang>.json over intents.json)
   const I = chatContent("chat/intents.json");
-  const url = t.match(/(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?/i)?.[0] || null;
+  // (an email's domain is not a store's address)
+  const url = t.replace(/[^\s@]+@\S+/g, " ").match(/(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?/i)?.[0] || null;
   const name = t.match(new RegExp(I.name, "i"))?.[1] || null;
-  const base = { search_query: null, visitor_name: name, store_url: url, show: "none", offers: "none" };
+  const base = { search_query: null, visitor_name: name, store_url: url, show: "none", offers: "none", wants_call: false, call_when: null };
   const said = new Set(l.messages.filter((m) => m.role === "bot").map((m) => m.text));
   const once = (options) => options.find((o) => !said.has(o)) ?? options.at(-1);
 
   if (url) return { ...base, reply: once(I.url_reply) };
+  // a call asked for, with a store or without: the chat asks the rest itself (lib/call.js)
+  const call = I.rules.find((r) => r.call);
+  if (call && new RegExp(call.match, "i").test(t)) return { ...base, reply: "", wants_call: true };
   // the answer to "מה לא אהבת?": thanks, and that we learn every day (intents.json, negative.then)
   const neg = I.rules.find((r) => r.id === "negative");
   const lastBot = l.messages.filter((m) => m.role === "bot").at(-1)?.text;

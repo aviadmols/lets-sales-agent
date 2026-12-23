@@ -327,5 +327,18 @@
     "empty_message": "הודעה ריקה",
     "no_visitor": "חסר מזהה מבקר",
     "no_store": "קודם צריך כתובת של חנות"
+  },
+  "call": {
+    "_": "A call asked for in the chat (lib/call.js): its name, a time and a phone, one question at a time",
+    "start": "בשמחה, נקבע.",
+    "ask_name": "איך קוראים לך?",
+    "ask_when": "מתי נוח לך, :name? יום ושעה בערך.",
+    "ask_contact": "ואיך הכי נוח לחזור אליך? עדיף טלפון, אבל גם מייל זה מעולה.",
+    "again_name": "ואיך קוראים לך?",
+    "again_when": "ומתי נוח לך לשיחה?",
+    "again_contact": "לא קלטתי מספר או מייל. מה הטלפון שלך? אפשר גם מייל.",
+    "done": "סגור, :name. נחזור אליך ב-:contact, :when.",
+    "cancel_match": "לא משנה|לא עכשיו|עזוב|ביטול|בטל|תשכח",
+    "cancelled": "אין בעיה. אם תרצה בהמשך, רק תכתוב."
   }
 }

@@ -277,8 +277,9 @@
       "match": "\\bcall\\b|zoom|book|meeting|schedule",
       "when": "any",
       "reply": [
-        "Great. When suits you this week, 15 minutes?"
-      ]
+        ""
+      ],
+      "call": true
     },
     {
       "id": "fallback",

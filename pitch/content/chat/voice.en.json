@@ -327,5 +327,17 @@
     "empty_message": "Empty message",
     "no_visitor": "Missing visitor id",
     "no_store": "First I need a store address"
+  },
+  "call": {
+    "start": "Happy to.",
+    "ask_name": "What's your name?",
+    "ask_when": "When suits you, :name? A day and a rough time is enough.",
+    "ask_contact": "And how should we reach you? A phone number is best, email works too.",
+    "again_name": "And your name?",
+    "again_when": "And when would suit you for a call?",
+    "again_contact": "I didn't catch a number or an email. What's your phone? Email works too.",
+    "done": "Done, :name. We'll get back to you at :contact, :when.",
+    "cancel_match": "never ?mind|not now|cancel|forget it|skip it",
+    "cancelled": "No problem. If you'd like one later, just say."
   }
 }

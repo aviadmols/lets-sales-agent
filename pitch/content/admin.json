@@ -116,5 +116,13 @@
   "last_said": "המבקר כתב: \":text\"",
   "last_you": "הסוכן אמר: \":text\"",
   "last_module": "הוצגה ההדגמה :name",
-  "last_event": ":text"
+  "last_event": ":text",
+  "call_chip": "ביקש שיחה",
+  "call_open": "באמצע קביעת שיחה",
+  "call_dropped": "ויתר על השיחה",
+  "call_title": "שיחה שביקש",
+  "call_when": "מתי",
+  "call_phone": "טלפון",
+  "call_email": "מייל",
+  "t_calls": "ביקשו שיחה"
 }

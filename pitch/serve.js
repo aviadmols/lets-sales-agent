@@ -27,6 +27,7 @@ import { langOf, inLang, screenMeta, screenContent, inChat, chatLang, chatLangOf
 import { noteStore, noteNoSite, remember, forVisitor, memoryOf } from "./lib/recall.js";
 import { line, content, fill, pick } from "./lib/words.js";
 import { adminList, adminLead } from "./lib/admin.js";
+import { callTurn, callOpen } from "./lib/call.js";
 import { clientEvent, served } from "./lib/events.js";
 import { runSearch, normalizeUrl } from "../lib/scan.js";
 
@@ -409,6 +410,13 @@ const routes = {
     }
     remember(l, turn.remember);
     if (turn.store_url && isDemoStore(normalizeUrl(turn.store_url))) noteNoSite(l);
+    // a call asked for: its questions (name, time, phone) in place of the turn's reply, nothing shown, no buttons until set
+    const call = callTurn(l, text, turn);
+    if (call) {
+      const reply = say(l, [call.reply], { by: turn.by, kind: "call" })[0];
+      save();
+      return { reply, by: turn.by, show: null, searchQuery: null, storeUrl: null, chips: callOpen(l) ? [] : chipsFor(l, store) };
+    }
     const reply = turn.reply ? say(l, [turn.reply], { by: turn.by })[0] : turn.reply;
     save();
     return { reply, by: turn.by, show: turn.show === "none" ? null : turn.show, searchQuery: turn.search_query, storeUrl: turn.store_url, chips: yesFirst(l, store, turn) };

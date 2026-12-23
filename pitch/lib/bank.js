@@ -111,7 +111,7 @@ export function chipsFor(l, store, just = null) {
   // what was read from the store opens by itself: only what they chose to try counts
   const tried = [...seen].filter((m) => m !== "store").length;
   const late = tried >= FLOW.call_after || !ahead.length;
-  const questions = fresh(late ? ["price", "install", "call"] : ["price", "install"]);
+  const questions = fresh(late && !l.call ? ["price", "install", "call"] : ["price", "install"]);
   // asked how to install: the plugin's page in the Shopify App Store (pitch/content/knowledge/links.json)
   if (asked.has(ask.install.say)) questions.unshift({ url: content("knowledge/links.json").shopify_app, label: ask.app.label });
   // the owner was asked a question ("ask"): "I know" is an answer too
