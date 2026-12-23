@@ -58,14 +58,19 @@
     return a;
   }
   // words of a line that fade in one after the other, as the Dock writes
+  // **words** in an answer are shown bold, as the widget shows them, not with their asterisks
   function wordsIn(kit, node, text, startMs) {
     var n = 0;
-    String(text).split(/(\s+)/).forEach(function (w) {
-      if (!w) return;
-      if (/^\s+$/.test(w)) { node.appendChild(document.createTextNode(w)); return; }
-      var s = kit.el("span", "lsd-aw", w);
-      s.style.animationDelay = (startMs || 0) + n++ * 45 + "ms";
-      node.appendChild(s);
+    String(text).split(/(\*\*[^*\n]+?\*\*)/).forEach(function (part) {
+      var to = node;
+      if (/^\*\*[^*\n]+?\*\*$/.test(part)) { to = node.appendChild(kit.el("strong")); part = part.slice(2, -2); }
+      part.split(/(\s+)/).forEach(function (w) {
+        if (!w) return;
+        if (/^\s+$/.test(w)) { to.appendChild(document.createTextNode(w)); return; }
+        var s = kit.el("span", "lsd-aw", w);
+        s.style.animationDelay = (startMs || 0) + n++ * 45 + "ms";
+        to.appendChild(s);
+      });
     });
     return (startMs || 0) + n * 45 + 220;
   }
